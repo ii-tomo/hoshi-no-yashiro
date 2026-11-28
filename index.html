@@ -5358,8 +5358,27 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (!k || !SHIRABE[k.id]) return null;
     return k.hidden ? 'img/ryujin.webp' : sugataImg(k);
   }
-  let shirabe = null;   // 鳴っている調べ { out, timer, pads }
+  // 本物の曲（2026-11-28）。Muse の10秒の動画から音だけ取り出し、くり返しても切れ目が出ないようにした一節（docs/make_shirabe.py）。
+  // ここにある神は曲を鳴らす。無い神・読めないときは、上の SHIRABE（その場で生む調べ）。依頼文は docs/shirabe_muse_irai.md
+  const SHIRABE_KYOKU = new Set(['hi', 'kaze', 'yama', 'mizu', 'ho', 'kaminari', 'tsuki', 'hoshi', 'ryujin']);   // 九柱とも曲。水・風・月・雷は作り直した版（M1128-10〜13）
+  const KYOKU_HAJIME = { kaminari: .05, mizu: .05, kaze: .05, tsuki: .05 };   // 鳴りはじめを何秒で満たすか（ふだん1.5秒）。一節が鳴りはじめの音から始まる神は、すぐ鳴らす
+  const kyokuBuf = {};   // id → 読みこんだ曲（AudioBuffer）
+  function loadKyoku(id) {
+    if (kyokuBuf[id]) return Promise.resolve(kyokuBuf[id]);
+    return fetch('audio/shirabe-' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(b => audioCtx.decodeAudioData(b)).then(buf => (kyokuBuf[id] = buf));
+  }
+  function kyokuEdges(buf) {   // mp3 の前後に入る無音（エンコーダの詰め物）を除いた、くり返しの範囲
+    const d = buf.getChannelData(0), th = 1e-4, most = Math.floor(buf.sampleRate * 0.06);   // 詰め物は長くても数十ミリ秒。曲の中の静けさ（雷の神の間）は削らない
+    let a = 0, b = d.length - 1;
+    while (a < most && Math.abs(d[a]) < th) a++;
+    while (b > d.length - 1 - most && Math.abs(d[b]) < th) b--;
+    return [a / buf.sampleRate, (b + 1) / buf.sampleRate];
+  }
+  let shirabeSeq = 0;   // 曲を読みこむあいだに閉じられたら鳴らさない
+  let shirabe = null;   // 鳴っている調べ { out, timer, pads, kyoku }
   function stopShirabe() {
+    shirabeSeq++;
     if (!shirabe) return;
     const s = shirabe; shirabe = null;
     clearInterval(s.timer);
@@ -5375,6 +5394,27 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     ensureAudio();   // 「しらべを聴く」は本人が押したもの。音の入り切りにかかわらず鳴らす
     if (audioCtx.state === 'suspended') audioCtx.resume();
     stopShirabe();
+    if (SHIRABE_KYOKU.has(id)) {   // 曲のある神は曲。読めなければ、その場で生む調べ
+      const seq = shirabeSeq;
+      loadKyoku(id).then(buf => {
+        if (seq !== shirabeSeq) return;
+        const t = audioCtx.currentTime;
+        const out = audioCtx.createGain();
+        out.gain.setValueAtTime(0, t);
+        out.gain.linearRampToValueAtTime(1, t + (KYOKU_HAJIME[id] || 1.5));
+        out.connect(audioCtx.destination);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        [src.loopStart, src.loopEnd] = kyokuEdges(buf);
+        src.connect(out);
+        src.start(t, src.loopStart);
+        shirabe = { out, pads: [src], timer: 0, kyoku: true };
+      }).catch(() => { if (seq === shirabeSeq) startShirabeKikai(cfg); });
+      return;
+    }
+    startShirabeKikai(cfg);
+  }
+  function startShirabeKikai(cfg) {   // その場で生む調べ（機械の音）
     const t0 = audioCtx.currentTime;
     const out = audioCtx.createGain();
     out.gain.setValueAtTime(0, t0);
@@ -6619,6 +6659,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     ryuStep: (sec) => { if (ryu) { for (let i = 0; i < (sec || 1) * 20 && ryu; i++) { clockTime += 0.05; updateRyu(0.05, ryuBreath()); } updateDragons(); } return ryu && { time: Math.round(ryu.time), passes: ryu.passes.length, arriving: ryu.arriving, word: ryuWordEl.textContent }; },   // テスト用: 画面が隠れていても時間を進める
     ryuState: () => ({ state, save: save.ryu, flying: !!ryu, wait: ryu && ryu.wait, eizou: ryuTamagoVideo.className + ' ready=' + ryuTamagoVideo.readyState + ' t=' + ryuTamagoVideo.currentTime.toFixed(1), e: ryuSugataEl.querySelector('.rs-ryu').getAttribute('src'), sugata: ryuSugataEl.className + ' s=' + ryuSugataEl.style.getPropertyValue('--rs-s'), tsuku: { loaded: !!ryuTsukuBuf, playing: !!ryuTsukuNow }, end: document.getElementById('ryu-end-stats').textContent }),   // テスト用
     shirabe: (id) => { if (id) openShirabe(id); else closeShirabe(); return shirabe ? 'on' : 'off'; },   // テスト用: 神様のしらべをひらく（引数なしでとじる）
+    shirabeNow: () => shirabe ? (shirabe.kyoku ? 'kyoku ' + shirabe.pads[0].loopStart.toFixed(3) + '-' + shirabe.pads[0].loopEnd.toFixed(3) : 'kikai') : 'off',   // テスト用: 鳴っているのが曲か機械の音か
     kabegami: async (id) => { const img = new Image(); img.src = shirabeSrc(kamiById(id)); await img.decode(); const cv = drawSugataKabegami(img); return cv.toDataURL('image/jpeg', .6); },   // テスト用: 待ち受けの一枚
     save: () => save,
     skip: () => { if (state === 'session') { sessionTime = BREATHS_PER_VISIT * cycleTotal; } }, // テスト用: 呼吸を飛ばす
