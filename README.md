@@ -176,7 +176,7 @@
   * **境内の絵図**: 暮らしの章が、鳥居と参道の図に。16の設えの場所に灯り（場所は `KEIDAI_POS`）
   * **神様のしらべ・お姿をいただく**: 八柱と龍神様の詳細から。お姿をながめながら、その神の調べ（`SHIRABE`）。待ち受け用の一枚を保存
   * 2026-12-04 **守護神のお姿** — **公開済み（2026-12-04・本人「公開して」・push `a5e0c07..f07fde4`・本番で同じ画面を撮って確認）**。御朱印帳のお札の下「お姿をながめる」→ 音なしでお姿をながめ、「お姿をいただく」で待ち受けの一枚。しらべ（曲）はまだ。確かめ方: `_hoshi.shugoSugata(3)`。⚠️ `_hoshi.sugata` は八柱の絵を出すテスト用で別物（同じ名前を足すと、あとに書いたほうだけが効く。今回それで守護神のほうが効かなかった）
-    * 2026-12-04 **守護神のしらべ（十二柱の曲）— 試し用のアドレスだけ・本番は未公開**。Muse の曲（M1204-1358a〜l）から `audio/shirabe-guardian-<番号>.mp3`（`range=鳴りはじめ-鳴りおわり start=1.5` で作った）。お札の下が「しらべを聴く ─ お姿をながめる」になり、曲が鳴る。本人はリモートなので、枝 `claude/fire-deity-image-display-ixm4m9` を push して **https://claude-fire-deity-image-disp.hoshi-no-yashiro.pages.dev/kiku-shugoshin.html**（十二柱を聴きくらべるページ）で聴いてもらう。⚠️ **`kiku-shugoshin.html` は試し用。本番（main）に出す前に消す**
+    * 2026-12-04 **守護神のしらべ（十二柱の曲）— 公開済み（2026-12-04・本人が十二柱とも聴いて「いいね。これ採用で。アップして」）**。Muse の曲（M1204-1358a〜l）から `audio/shirabe-guardian-<番号>.mp3`（`range=鳴りはじめ-鳴りおわり start=1.5` で作った）。お札の下が「しらべを聴く ─ お姿をながめる」になり、曲が鳴る。本人はリモートなので、枝 `claude/fire-deity-image-display-ixm4m9` を push して **https://claude-fire-deity-image-disp.hoshi-no-yashiro.pages.dev/kiku-shugoshin.html**（十二柱を聴きくらべるページ）で聴いてもらう。`kiku-shugoshin.html` は試し用で、本番に出す前に消した（聴きくらべがまた要るときは `git show cb3805e:kiku-shugoshin.html` で戻せる）
     * 同じ日、縦長の画面（スマホ）でながめる画面のお姿の上の端がまっすぐ切れて見えていたのを直した（八柱のしらべも同じ画面）。影を画面全体でなく絵の縁にかける（`@media (orientation: portrait)`）。横長（パソコン）はそのまま。リモートの本人には Playwright で撮った3枚を Discord で見せた
   * **龍神様と、空をゆく**: 龍神様と縁を結んだ人だけ、スタート画面に出る。12呼吸で星へ。着くと鱗が一枚（一日一枚）、たまると龍の色がかわる
   * 確かめ方: `_hoshi.shirabe('ho')`／`http://localhost:8936/?sorayuku`／`_hoshi.shitsuraeAll()`
