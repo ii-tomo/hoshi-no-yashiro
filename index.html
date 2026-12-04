@@ -1213,7 +1213,7 @@
 </div>
 
 <video id="ryujin-video" playsinline preload="none"></video>
-<video id="ryu-tamago-video" playsinline preload="none"></video>
+<video id="ryu-tamago-video" playsinline preload="auto"></video>
 <div id="dragon-flash"></div>
 
 <!-- 守護神の顕現（絵は img/guardian-<番号>.webp・AI生成）。八柱のお姿（img/kami-<id>.webp）も、はじめての縁のときにここから浮かぶ -->
@@ -5667,8 +5667,32 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     ryuTamagoVideo.classList.remove('on');
     try { ryuTamagoVideo.pause(); } catch {}
   }
+  // 映像は、まるごと読みおえてから流す（2026-12-04）。読みながら流すと、電波が遅いときに途中で止まり、
+  // 卵が割れる前に時計で閉じていた（遅い3Gを試すと 10秒のうち 2.5秒まで。お友達「卵から誕生するシーン見れなかった？」）。
+  // 読みおえた映像は blob: のアドレスで枠に入れる。dataset.path は、いま枠に入れたい映像
+  const ryuEizouBlob = {};   // 映像のパス → 'yomu'（読んでいる）| blob: のアドレス | 'dame'（読めなかった。つぎに開いたとき、もう一度）
+  function setRyuEizou(path) {
+    ryuTamagoVideo.dataset.path = path;
+    const u = ryuEizouBlob[path];
+    if (u && u.startsWith('blob:')) {
+      if (ryuTamagoVideo.getAttribute('src') !== u) { ryuTamagoVideo.src = u; ryuTamagoVideo.load(); }
+      return;
+    }
+    if (u === 'yomu') return;
+    ryuEizouBlob[path] = 'yomu';
+    fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(b => {
+        ryuEizouBlob[path] = URL.createObjectURL(b);
+        if (ryuTamagoVideo.dataset.path === path) setRyuEizou(path);
+      })
+      .catch(() => { ryuEizouBlob[path] = 'dame'; });
+  }
+  function ryuEizouYometa(path) {   // その映像が、まるごと手元にあるか
+    const u = ryuEizouBlob[path];
+    return ryuTamagoVideo.dataset.path === path && !!u && u.startsWith('blob:') && ryuTamagoVideo.getAttribute('src') === u;
+  }
   function playRyuTamagoVideo() {
-    if (!ryuTamagoVideo.getAttribute('src') || ryuTamagoVideo.readyState < 3) return false;   // 読めていなければ、描いた卵で
+    if (!ryuEizouYometa(ryuTamagoVideo.dataset.path)) return false;   // 読みおえていなければ、描いた卵で
     ryuTamagoVideo.classList.add('on');
     ryuTamagoVideo.currentTime = 0;
     ryuTamagoVideo.muted = !soundOn;
@@ -5680,19 +5704,18 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return true;
   }
   const RYU_TAMAGO = './video/ryu-tamago.mp4';
-  const RYU_MATSU = 8;   // 誕生の映像が読めるまで待つのは、長くても8秒（2026-11-26。待たずに描いた卵へ進み、お友達が映像を見られなかった）
+  const RYU_MATSU = 20;   // 誕生の映像を読みおえるまで待つのは、長くても20秒（2026-11-26 は8秒。12-04 まるごと読む形にして20秒）。間に合わなければ、つぎの旅でもう一度
   // 誕生の映像を流す旅か。はじめての旅と、映像が間に合わず描いた卵で生まれた人の次の旅（一度だけ）。
   // 姿がかわる日は、育つ映像を先に（同じ映像の枠を使うので、誕生の映像はそのつぎの旅へ）
+  // eizou は 2＝最後まで見た。true（12-04 より前の記録）は途中で閉じていたかもしれないので、もう一度だけ流す
   function ryuTamagoNoTabi(rs) {
     if (!rs.hatched) return true;
-    if (rs.eizou) return false;
+    if (rs.eizou === 2) return false;
     return !(RYU_SEICHO[rs.uroko + 1] && rs.day !== localDate());
   }
   function openRyu() {
     ensureAudio();
-    if (ryuTamagoNoTabi(ryuSave()) && ryuTamagoVideo.getAttribute('src') !== RYU_TAMAGO) {   // 旅の前に、誕生の映像を読んでおく（2.5MB）
-      ryuTamagoVideo.src = RYU_TAMAGO; ryuTamagoVideo.load();
-    }
+    if (ryuTamagoNoTabi(ryuSave())) setRyuEizou(RYU_TAMAGO);   // 旅の前に、誕生の映像を読んでおく（2.5MB）
     state = 'ryu-intro';
     showOverlay('ryu-intro');
   }
@@ -5738,28 +5761,46 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     }
     // 姿がかわる日（鱗8枚・24枚）は、育つ映像を用意しておく（2026-11-17 本人「成長したのも動画に。1回だけ」）。無ければ、絵の入れ替えと光で
     const seicho = RYU_SEICHO[rs.uroko + 1];
-    if (seicho && rs.day !== localDate() && ryuTamagoVideo.getAttribute('src') !== seicho) {
-      ryuTamagoVideo.src = seicho; ryuTamagoVideo.load();
-    }
+    if (seicho && rs.day !== localDate()) setRyuEizou(seicho);   // 着くまで1分あまり。そのあいだに読みおえる
     // 龍神様の姿（絵）。はじめは雲のなか
     clearTimeout(ryuWordTimer); ryuTimers.forEach(clearTimeout); ryuTimers = [];
     setRyuSugata(rs.uroko);
     ryuSugataEl.className = 'on';
     const yukusaki = () => showRyuWord('<b>ゆく先は</b>' + h.name + '（' + h.wamei + '）', 5);
     const hikariNoKotoba = (sec) => showRyuWord('<b>雲のなかに</b><span>ひとつの光が、</span><span>やどっています</span>', sec);
-    // 誕生の映像（10秒）。おわりに、いまの龍神様の絵へひきつぐ。映像で生まれたら eizou を記す
+    // 誕生の映像（10秒）。おわりに、いまの龍神様の絵へひきつぐ。
+    // 時計ではなく、映像の進みに合わせる（2026-12-04）。最後まで流れたときだけ eizou を記す
     const eizouDe = (matta) => {
-      ryu.wait = 13;
-      if (matta) ryuLater(1.2, () => ryuSugataEl.classList.add('eizou'));   // 待っていた雲と卵は、映像が浮かぶのを待ってから消す
+      ryu.wait = 99;
+      if (matta) ryuLater(1.2, () => { if (ryuTamagoVideo.classList.contains('on')) ryuSugataEl.classList.add('eizou'); });   // 待っていた雲と卵は、映像が浮かぶのを待ってから消す
       else { ryuSugataEl.classList.add('eizou'); hikariNoKotoba(3.4); }
-      ryuLater(5.6, () => {
-        rs.hatched = true; rs.eizou = true; persist();
-        showRyuWord(umare ? '<b>龍神様が</b><span>お生まれになりました</span>'
-                          : '<b>龍神様が</b><span>お生まれになった</span><span>ときのおすがたです</span>', 4.2);   // 描いた卵で生まれた人に、あとから見せるとき
-      });
-      ryuLater(9.4, () => { ryuSugataEl.classList.add('mieru'); ryuTamagoVideo.style.opacity = '0'; });
-      ryuLater(11.0, hideRyuTamagoVideo);
-      ryuLater(11.8, () => { ryuSugataEl.classList.remove('mieru'); yukusaki(); });
+      let saigo = -1, tomari = 0, kotoba = false;
+      const yamete = () => {   // 流れなかった・止まったまま: いまのやり方で。eizou は記さないので、つぎの旅でもう一度
+        hideRyuTamagoVideo();
+        ryuSugataEl.classList.remove('eizou');
+        if (!rs.hatched) egaite(); else arawasu();
+      };
+      const miru = () => {
+        const v = ryuTamagoVideo, t = v.currentTime, nagasa = v.duration || 10;
+        if (!v.classList.contains('on')) return yamete();
+        if (t > saigo + 0.01) { saigo = t; tomari = 0; } else if ((tomari += 0.2) > 5) return yamete();
+        if (!kotoba && t >= 5.6) {
+          kotoba = true;
+          rs.hatched = true; persist();
+          showRyuWord(umare ? '<b>龍神様が</b><span>お生まれになりました</span>'
+                            : '<b>龍神様が</b><span>お生まれになった</span><span>ときのおすがたです</span>', 4.2);   // 描いた卵で生まれた人に、あとから見せるとき
+        }
+        if (v.ended || t >= nagasa - 0.6) {
+          rs.hatched = true; rs.eizou = 2; persist();
+          ryuSugataEl.classList.add('mieru'); v.style.opacity = '0';
+          ryuLater(1.6, hideRyuTamagoVideo);
+          ryuLater(2.4, () => { ryuSugataEl.classList.remove('mieru'); yukusaki(); });
+          ryu.wait = 3.6;
+          return;
+        }
+        ryuLater(0.2, miru);
+      };
+      ryuLater(0.2, miru);
     };
     const egaite = () => {   // 映像が読めないときの、描いた卵
       ryu.wait = 11.5;
@@ -5780,14 +5821,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       ryuLater(0.4, () => ryuSugataEl.classList.add('hare', 'mieru'));
       ryuLater(5.2, () => { ryuSugataEl.classList.remove('mieru'); yukusaki(); });
     };
-    const tamagoNoTabi = ryuTamagoNoTabi(rs) && ryuTamagoVideo.getAttribute('src') === RYU_TAMAGO;
+    const tamagoNoTabi = ryuTamagoNoTabi(rs) && ryuTamagoVideo.dataset.path === RYU_TAMAGO;
     if (tamagoNoTabi && playRyuTamagoVideo()) eizouDe(false);
     else if (tamagoNoTabi) {
-      // 映像がまだ読めていない（電波が弱い・iPhone は押されるまで読まないことがある）。
-      // 押したこの場で一度だけ再生して止め、読みこみを始めさせる。待つあいだは、雲のなかに光がやどる場面
-      ryuTamagoVideo.volume = 0;
-      const p = ryuTamagoVideo.play();
-      if (p) p.then(() => { if (!ryuTamagoVideo.classList.contains('on')) ryuTamagoVideo.pause(); }).catch(() => {});
+      // 映像をまだ読みおえていない（電波が弱い）。待つあいだは、雲のなかに光がやどる場面
+      setRyuEizou(RYU_TAMAGO);   // 読めなかった（'dame'）ときは、ここで読みなおす
       ryu.wait = 99;
       hikariNoKotoba(RYU_MATSU + 1);
       if (umare) ryuLater(0.4, () => ryuSugataEl.classList.add('tamago'));
@@ -5795,8 +5833,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       const matsu = () => {
         if (playRyuTamagoVideo()) return eizouDe(true);
         if ((matta += 0.25) < RYU_MATSU) return ryuLater(0.25, matsu);
-        try { ryuTamagoVideo.pause(); } catch {}
-        if (umare) egaite(); else arawasu();   // 間に合わなければ、いまのやり方で。eizou は記さないので、つぎの旅でもう一度
+        if (umare) egaite(); else arawasu();   // 間に合わなければ、いまのやり方で。eizou は記さないので、つぎの旅でもう一度（読みつづけた分は、そのまま使う）
       };
       ryuLater(0.25, matsu);
     }
@@ -5867,7 +5904,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         const nu = ryuSave().uroko + 1;
         setRyuSugata(nu); ryuPika(); playSuzu(true);
         if (nu === RYU_MAN && playRyujinVideo()) r.arriveEnd += RYUJIN_VIDEO.hold;   // 育ちきった日は、龍神様の映像がもう一度
-        else if (RYU_SEICHO[nu] && ryuTamagoVideo.getAttribute('src') === RYU_SEICHO[nu] && playRyuTamagoVideo()) {   // 姿がかわる日は、育つ映像（10秒・一度だけ）
+        else if (RYU_SEICHO[nu] && ryuEizouYometa(RYU_SEICHO[nu]) && playRyuTamagoVideo()) {   // 姿がかわる日は、育つ映像（10秒・一度だけ）
           const nagasa = ryuTamagoVideo.duration || 10;   // 映像の長さに合わせる（8枚の映像は、はじめの天秤を切って7.6秒）
           r.arriveEnd += nagasa + 0.5;
           ryuSugataEl.classList.remove('mieru');
@@ -6689,7 +6726,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     ryu: (uroko) => { save.counts.ryujin = save.counts.ryujin || 1; if (uroko != null) { ryuSave().uroko = uroko; ryuSave().day = ''; } persist(); openRyu(); },   // テスト用: 龍神様と縁を結んだことにして「空をゆく」をひらく（引数で鱗の数）
     ryuSkip: () => { if (ryu) { ryu.wait = 0; ryu.time = RYU.breaths * (RYU.in + RYU.out) - 0.5; } },
     ryuEgaita: () => { ryuSave().hatched = true; delete ryuSave().eizou; persist(); },   // テスト用: 描いた卵で生まれたことにする（つぎの旅で誕生の映像が一度流れる）
-    ryuTamago: () => { ryuTamagoVideo.removeAttribute('src'); ryuSave().hatched = false; delete ryuSave().eizou; ryuSave().uroko = 0; ryuSave().day = ''; persist(); },   // テスト用: 卵からやり直す   // テスト用: 着くところまで飛ばす
+    ryuTamago: () => { ryuTamagoVideo.removeAttribute('src'); delete ryuTamagoVideo.dataset.path; for (const k in ryuEizouBlob) delete ryuEizouBlob[k]; ryuSave().hatched = false; delete ryuSave().eizou; ryuSave().uroko = 0; ryuSave().day = ''; persist(); },   // テスト用: 卵からやり直す   // テスト用: 着くところまで飛ばす
     ryuStep: (sec) => { if (ryu) { for (let i = 0; i < (sec || 1) * 20 && ryu; i++) { clockTime += 0.05; updateRyu(0.05, ryuBreath()); } updateDragons(); } return ryu && { time: Math.round(ryu.time), passes: ryu.passes.length, arriving: ryu.arriving, word: ryuWordEl.textContent }; },   // テスト用: 画面が隠れていても時間を進める
     ryuState: () => ({ state, save: save.ryu, flying: !!ryu, wait: ryu && ryu.wait, eizou: ryuTamagoVideo.className + ' ready=' + ryuTamagoVideo.readyState + ' t=' + ryuTamagoVideo.currentTime.toFixed(1), e: ryuSugataEl.querySelector('.rs-ryu').getAttribute('src'), sugata: ryuSugataEl.className + ' s=' + ryuSugataEl.style.getPropertyValue('--rs-s'), tsuku: { loaded: !!ryuTsukuBuf, playing: !!ryuTsukuNow }, end: document.getElementById('ryu-end-stats').textContent }),   // テスト用
     shirabe: (id) => { if (id) openShirabe(id); else closeShirabe(); return shirabe ? 'on' : 'off'; },   // テスト用: 神様のしらべをひらく（引数なしでとじる）
