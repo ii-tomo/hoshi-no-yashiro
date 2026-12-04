@@ -1432,7 +1432,7 @@
         <div class="g-yomi" id="g-yomi"></div>
       </div>
       <div class="g-trait" id="g-trait"></div>
-      <div class="share-link" id="g-sugata">お姿をながめる</div>
+      <div class="share-link" id="g-sugata">しらべを聴く ─ お姿をながめる</div>
       <div class="share-link" id="g-share">この縁を、わけあう</div>
     </div>
   </div>
@@ -5368,7 +5368,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   }
   // 本物の曲（2026-11-28）。Muse の10秒の動画から音だけ取り出し、くり返しても切れ目が出ないようにした一節（docs/make_shirabe.py）。
   // ここにある神は曲を鳴らす。無い神・読めないときは、上の SHIRABE（その場で生む調べ）。依頼文は docs/shirabe_muse_irai.md
-  const SHIRABE_KYOKU = new Set(['hi', 'kaze', 'yama', 'mizu', 'ho', 'kaminari', 'tsuki', 'hoshi', 'ryujin']);   // 九柱とも曲。水・風・月・雷は作り直した版（M1128-10〜13）
+  const SHIRABE_KYOKU = new Set(['hi', 'kaze', 'yama', 'mizu', 'ho', 'kaminari', 'tsuki', 'hoshi', 'ryujin',
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33].map(n => 'guardian-' + n)]);   // 守護神の十二柱も曲（2026-12-04・M1204-1358a〜l）。守護神には機械の音が無いので、読めなければ音なし   // 九柱とも曲。水・風・月・雷は作り直した版（M1128-10〜13）
   const KYOKU_HAJIME = { kaminari: .05, mizu: .05, kaze: .05, tsuki: .05 };   // 鳴りはじめを何秒で満たすか（ふだん1.5秒）。一節が鳴りはじめの音から始まる神は、すぐ鳴らす
   const kyokuBuf = {};   // id → 読みこんだ曲（AudioBuffer）
   function loadKyoku(id) {
@@ -5398,7 +5399,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   }
   function startShirabe(id) {
     const cfg = SHIRABE[id];
-    if (!cfg) return;
+    if (!cfg && !SHIRABE_KYOKU.has(id)) return;
     ensureAudio();   // 「しらべを聴く」は本人が押したもの。音の入り切りにかかわらず鳴らす
     if (audioCtx.state === 'suspended') audioCtx.resume();
     stopShirabe();
@@ -5417,7 +5418,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         src.connect(out);
         src.start(t, src.loopStart);
         shirabe = { out, pads: [src], timer: 0, kyoku: true };
-      }).catch(() => { if (seq === shirabeSeq) startShirabeKikai(cfg); });
+      }).catch(() => { if (seq === shirabeSeq && cfg) startShirabeKikai(cfg); });
       return;
     }
     startShirabeKikai(cfg);
@@ -5523,7 +5524,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   function openGuardianSugata(num) {
     const g = GUARDIANS[num];
     if (!g) return;
-    openSugata({ id: 'guardian-' + num, name: g.name, color: g.color, src: guardianImg(num), shirabe: false });
+    openSugata({ id: 'guardian-' + num, name: g.name, color: g.color, src: guardianImg(num), shirabe: SHIRABE_KYOKU.has('guardian-' + num) });
   }
   function closeShirabe() {
     clearTimeout(sbQuiet);
