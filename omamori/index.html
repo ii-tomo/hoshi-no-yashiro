@@ -98,8 +98,9 @@
   .t-btns { text-align: center; padding: 24px 0 calc(34px + env(safe-area-inset-bottom)); }
 
   /* 音の印 */
-  #oto { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 9; display: none; font: inherit; font-size: 15px; letter-spacing: .1em;
-    color: #c8c8ec; background: rgba(20,20,48,.6); border: 1px solid rgba(200,200,240,.35); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  /* 2026-12-04 本人「戻るを押すまでずっと音楽鳴りっぱなし。どうやって止めるんだろう」→「しらべ ●」では止めるボタンに見えなかった。言葉で書く */
+  #oto { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 9; display: none; font: inherit; font-size: 16px; letter-spacing: .12em;
+    color: #f4f2ff; background: rgba(20,20,48,.8); border: 1px solid rgba(var(--gc), .7); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
   #oto.on { display: block; }
 
   @media (prefers-reduced-motion: reduce) { #i-hikari { animation: none; } }
@@ -107,7 +108,7 @@
 </head>
 <body>
 <canvas id="sora"></canvas>
-<button id="oto" type="button">しらべ ●</button>
+<button id="oto" type="button">音を止める</button>
 
 <div class="scr" id="iriguchi">
   <div class="naka">
@@ -327,7 +328,7 @@
     otoOn = !otoOn;
     const t = ctx.currentTime, g = oto.g;
     g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(otoOn ? 1 : 0, t + .8);
-    document.getElementById('oto').textContent = otoOn ? 'しらべ ●' : 'しらべ ○';
+    document.getElementById('oto').textContent = otoOn ? '音を止める' : '音を鳴らす';
   });
 
   // ===== 御守の一枚（待ち受け用 1080×1920） =====
