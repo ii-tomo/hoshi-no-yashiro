@@ -1,0 +1,14 @@
+{
+  "name": "きょうの御守 — 星の社",
+  "short_name": "きょうの御守",
+  "description": "毎日1分、その日の神様のお姿としらべの中で呼吸して、御守を1枚いただく。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04040f",
+  "theme_color": "#04040f",
+  "icons": [
+    { "src": "../icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>きょうの御守 — 星の社</title>
+<meta name="theme-color" content="#04040f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<!-- 星の社のつぎのゲーム（2026-12-04 クロちゃん・正本は docs/OMAMORI.md）。1日1柱の神様のお姿としらべの中で1分呼吸し、御守を1枚いただく -->
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #04040f; color: #f4f2ff; overflow: hidden;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif; }
+  body { --gc: 255,224,158; }
+  .scr { position: fixed; inset: 0; display: none; opacity: 0; transition: opacity 1.4s; overflow: hidden; }
+  .scr.on { display: block; }
+  .scr.in { opacity: 1; }
+  .btn { font: inherit; font-size: 18px; letter-spacing: .16em; text-indent: .16em; color: #f4f2ff; cursor: pointer;
+    padding: 15px 30px; border-radius: 999px; background: rgba(20,20,48,.78); border: 1px solid rgba(var(--gc), .8);
+    box-shadow: 0 0 22px rgba(var(--gc), .25); }
+  .btn.sub { font-size: 16px; padding: 12px 22px; border-color: rgba(200,200,240,.45); box-shadow: none; }
+  .link { background: none; border: none; font: inherit; font-size: 16px; letter-spacing: .12em; color: #c8c8ec; cursor: pointer; padding: 10px; text-decoration: underline; text-underline-offset: 5px; }
+
+  /* 星の空（どの画面にも） */
+  #sora { position: fixed; inset: 0; z-index: 0; }
+
+  /* 入口 */
+  #iriguchi { z-index: 2; }
+  #iriguchi .naka { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px 24px calc(30px + env(safe-area-inset-bottom)); text-align: center; gap: 10px; }
+  #i-hi { font-size: 18px; letter-spacing: .2em; color: #c8c8ec; }
+  #i-title { font-size: clamp(30px, 9vw, 40px); letter-spacing: .3em; text-indent: .3em; margin: 6px 0 2px; font-weight: normal; }
+  #i-hikari { width: 120px; height: 120px; border-radius: 50%; margin: 26px auto;
+    background: radial-gradient(circle, #fff 0%, rgba(var(--gc), .9) 20%, rgba(var(--gc), .25) 48%, transparent 70%);
+    animation: i-iki 6s ease-in-out infinite; }
+  @keyframes i-iki { 0%, 100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.1); opacity: 1; } }
+  #i-msg { font-size: 19px; letter-spacing: .14em; line-height: 1.9; margin-bottom: 22px; }
+  #i-kyou { display: none; width: min(62vw, 260px); aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; margin: 10px auto 18px;
+    border: 1px solid rgba(var(--gc), .7); box-shadow: 0 0 26px rgba(var(--gc), .35); cursor: pointer; }
+  #i-kyou canvas { width: 100%; height: 100%; display: block; }
+  .i-btns { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+  /* お参り（顕現と呼吸） */
+  #omairi { z-index: 3; background: #04040f; }
+  #o-back { position: absolute; inset: -8%; background-size: cover; background-position: center; filter: blur(34px) brightness(.38); opacity: 0; transition: opacity 3s; }
+  #o-img { position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; width: 100%; max-width: 560px; max-height: 78%; object-fit: contain; opacity: 0;
+    -webkit-mask-image: radial-gradient(ellipse 58% 54% at 50% 50%, #000 58%, transparent 100%);
+            mask-image: radial-gradient(ellipse 58% 54% at 50% 50%, #000 58%, transparent 100%);
+    transition: opacity 3.2s, filter 3.2s; filter: brightness(2.2) blur(10px); transform-origin: 50% 55%; }
+  #omairi.arawa #o-back { opacity: 1; }
+  #omairi.arawa #o-img { opacity: 1; filter: none; }
+  #o-hikari { position: absolute; left: 50%; top: 40%; width: 46vmin; height: 46vmin; margin: -23vmin 0 0 -23vmin; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, #fff 0%, rgba(var(--gc), .85) 18%, rgba(var(--gc), .2) 46%, transparent 70%); opacity: 0; transform: scale(.2); }
+  #omairi.tomoru #o-hikari { animation: o-tomoru 4.2s ease-out forwards; }
+  @keyframes o-tomoru { 0% { opacity: 0; transform: scale(.2); } 40% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(2.6); } }
+  #o-wa { position: absolute; left: 50%; top: 40%; width: 64vmin; height: 64vmin; margin: -32vmin 0 0 -32vmin; border-radius: 50%; pointer-events: none;
+    border: 2px solid rgba(var(--gc), .55); box-shadow: 0 0 30px rgba(var(--gc), .35), inset 0 0 30px rgba(var(--gc), .2); opacity: 0; transition: opacity 2s; }
+  #omairi.iki #o-wa { opacity: 1; }
+  #o-ui { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 20px calc(24px + env(safe-area-inset-bottom)); text-align: center;
+    background: linear-gradient(to top, rgba(4,4,15,.94) 40%, rgba(4,4,15,0)); }
+  #o-mei { font-size: 16px; letter-spacing: .3em; text-indent: .3em; color: rgb(var(--gc)); min-height: 22px; opacity: 0; transition: opacity 2s; }
+  #o-name { font-size: clamp(24px, 7vw, 30px); letter-spacing: .3em; text-indent: .3em; margin: 6px 0; text-shadow: 0 0 18px rgba(var(--gc), .9); opacity: 0; transition: opacity 2s; }
+  #o-mine { font-size: 16px; letter-spacing: .14em; color: #ffe09e; min-height: 22px; opacity: 0; transition: opacity 2s; }
+  #o-name.nagai { font-size: clamp(19px, 5.4vw, 24px); letter-spacing: .12em; text-indent: .12em; }
+  #omairi.nanori #o-mei, #omairi.nanori #o-name, #omairi.nanori #o-mine { opacity: 1; }
+  #o-iki { font-size: clamp(28px, 8vw, 34px); letter-spacing: .4em; text-indent: .4em; min-height: 46px; margin-top: 12px; opacity: 0; transition: opacity 1.2s; }
+  #omairi.iki #o-iki { opacity: 1; }
+  #o-tama { display: flex; justify-content: center; gap: 12px; min-height: 14px; margin: 8px 0 4px; opacity: 0; transition: opacity 1.2s; }
+  #omairi.iki #o-tama { opacity: 1; }
+  #o-tama i { width: 11px; height: 11px; border-radius: 50%; background: rgba(200,200,240,.25); transition: background 1s, box-shadow 1s; }
+  #o-tama i.on { background: rgb(var(--gc)); box-shadow: 0 0 10px rgba(var(--gc), .9); }
+  #o-yameru { margin-top: 6px; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+  #omairi.iki #o-yameru { opacity: 1; pointer-events: auto; }
+
+  /* 御守 */
+  #omamori { z-index: 4; background: rgba(4,4,15,.6); }
+  #omamori .naka { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  #m-card { height: min(64vh, 150vw); aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; border: 1px solid rgba(var(--gc), .7);
+    box-shadow: 0 0 34px rgba(var(--gc), .4); }
+  #m-card canvas { width: 100%; height: 100%; display: block; }
+  #m-note { min-height: 22px; font-size: 15px; letter-spacing: .1em; color: #c8c8ec; text-align: center; }
+  .m-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  /* 御守帳 */
+  #techo { z-index: 5; background: rgba(4,4,15,.94); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #techo h2 { font-weight: normal; font-size: 26px; letter-spacing: .3em; text-indent: .3em; text-align: center; margin: 30px 0 6px; }
+  #t-kazu { text-align: center; font-size: 16px; letter-spacing: .12em; color: #c8c8ec; margin-bottom: 18px; }
+  #t-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 14px; max-width: 560px; margin: 0 auto; }
+  .t-k { position: relative; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background-size: cover; background-position: center 30%; cursor: pointer;
+    border: 1px solid rgba(200,200,240,.3); }
+  .t-k span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 4px 6px; text-align: center; font-size: 14px; letter-spacing: .04em;
+    background: linear-gradient(to top, rgba(4,4,15,.92) 45%, rgba(4,4,15,0)); }
+  #t-nashi { text-align: center; font-size: 17px; line-height: 2; color: #c8c8ec; padding: 30px 20px; }
+  .t-btns { text-align: center; padding: 24px 0 calc(34px + env(safe-area-inset-bottom)); }
+
+  /* 音の印 */
+  #oto { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 9; display: none; font: inherit; font-size: 15px; letter-spacing: .1em;
+    color: #c8c8ec; background: rgba(20,20,48,.6); border: 1px solid rgba(200,200,240,.35); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  #oto.on { display: block; }
+
+  @media (prefers-reduced-motion: reduce) { #i-hikari { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="sora"></canvas>
+<button id="oto" type="button">しらべ ●</button>
+
+<div class="scr" id="iriguchi">
+  <div class="naka">
+    <div id="i-hi"></div>
+    <h1 id="i-title">きょうの御守</h1>
+    <div id="i-hikari"></div>
+    <div id="i-kyou"></div>
+    <div id="i-msg">今日の神様が、お待ちです</div>
+    <div class="i-btns">
+      <button class="btn" id="i-mairu" type="button">お参りする</button>
+      <button class="link" id="i-techo" type="button">御守帳</button>
+    </div>
+  </div>
+</div>
+
+<div class="scr" id="omairi">
+  <div id="o-back"></div>
+  <img id="o-img" alt="">
+  <div id="o-hikari"></div>
+  <div id="o-wa"></div>
+  <div id="o-ui">
+    <div id="o-mei">今日の神様</div>
+    <div id="o-name"></div>
+    <div id="o-mine"></div>
+    <div id="o-iki"></div>
+    <div id="o-tama"></div>
+    <button class="link" id="o-yameru" type="button">ここまでにする</button>
+  </div>
+</div>
+
+<div class="scr" id="omamori">
+  <div class="naka">
+    <div id="m-card"></div>
+    <div id="m-note"></div>
+    <div class="m-btns">
+      <button class="btn" id="m-itadaku" type="button">御守をいただく</button>
+      <button class="btn sub" id="m-techo" type="button">御守帳</button>
+    </div>
+    <button class="link" id="m-modoru" type="button">もどる</button>
+  </div>
+</div>
+
+<div class="scr" id="techo">
+  <h2>御守帳</h2>
+  <div id="t-kazu"></div>
+  <div id="t-list"></div>
+  <div id="t-nashi">まだ御守はありません。<br>お参りすると、ここに一枚ずつ増えていきます</div>
+  <div class="t-btns">
+    <button class="btn sub" id="t-modoru" type="button">もどる</button>
+    <div style="margin-top:18px"><a class="link" href="../" style="color:#c8c8ec">星の社へ</a></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ===== 神様（絵と曲は星の社のものをそのまま使う） =====
+  const KAMI = {
+    hi:       { name: '日の神', color: '255,224,158', img: '../img/kami-hi.webp' },
+    kaze:     { name: '風の神', color: '168,255,200', img: '../img/kami-kaze.webp' },
+    yama:     { name: '山の神', color: '200,184,158', img: '../img/kami-yama.webp' },
+    mizu:     { name: '水の神', color: '158,207,255', img: '../img/kami-mizu.webp' },
+    ho:       { name: '火の神', color: '255,176,160', img: '../img/kami-ho.webp' },
+    kaminari: { name: '雷の神', color: '208,168,255', img: '../img/kami-kaminari.webp' },
+    tsuki:    { name: '月の神', color: '216,216,240', img: '../img/kami-tsuki.webp' },
+    hoshi:    { name: '星の神', color: '255,158,207', img: '../img/kami-hoshi.webp' },
+  };
+  const GUARDIANS = {   // 星の社の GUARDIANS から（名と色）
+    1: ['須佐之男命', '255,107,90'], 2: ['月読命', '188,208,245'], 3: ['天照大御神', '255,216,74'], 4: ['神産巣日神', '155,224,168'],
+    5: ['大黒天', '232,192,106'], 6: ['伊邪那美命', '240,166,200'], 7: ['思金神', '179,166,236'], 8: ['伊邪那岐命・伊邪那美命', '166,220,212'],
+    9: ['恵比須天', '134,198,234'], 11: ['弁財天', '242,194,230'], 22: ['高御産巣日神', '202,166,255'], 33: ['天之御中主神', '242,242,255'],
+  };
+  for (const n in GUARDIANS) KAMI['guardian-' + n] = { name: GUARDIANS[n][0], color: GUARDIANS[n][1], img: '../img/guardian-' + n + '.webp', guardian: +n };
+
+  // めぐる順（20日で一巡）。八柱と守護神が交互になるように
+  const ORDER = ['hi', 'guardian-3', 'kaze', 'guardian-11', 'yama', 'guardian-5', 'mizu', 'guardian-9', 'ho', 'guardian-1',
+    'guardian-6', 'kaminari', 'guardian-7', 'tsuki', 'guardian-2', 'hoshi', 'guardian-4', 'guardian-8', 'guardian-22', 'guardian-33'];
+
+  // ===== ことば（八柱は星の社の「今日のことば」ふだんの6つの写し。守護神はこのゲームのために書いた）=====
+  const KOTOBA = {
+    hi: ["はじめの一歩は、小さいほうがいい。今日はそれで十分です", "カーテンを開けて、光をひとすじ部屋に入れて", "昨日の続きでなくていい。今日は今日から始まります", "誰かに「おはよう」を。返ってこなくても、光は届いています", "やりたいことを、ひとつだけ口に出してみて", "白湯を一杯。体の中にも、朝が来ます"],
+    kaze: ["止まっていたものが、すこし動きだす日。窓をあけてみて", "迷いは、半分だけ風に預けて。残りの半分で歩けます", "いつもと違う道を、一本だけ", "返事を待っているなら、もう少しだけ。風向きは変わります", "肩に力が入っています。一度、大きく吐いて", "手放してもいいものが、ひとつあります"],
+    yama: ["急がなくていい日。ここにいるだけで、もう十分です", "決めかねているなら、今日は決めなくていい", "足の裏を感じて。地面は、ちゃんとあなたを支えています", "人の言葉に揺れたら、自分の呼吸に戻って", "続けてきたことは、見えないところで積もっています", "今日は、いつもの席で、いつもの一杯を"],
+    mizu: ["今日の疲れは、今日のうちに。湯船に少し長めにつかって", "言い過ぎたなと思ったら、水に流して、明日やり直せばいい", "お水を一杯。こころも、すこし澄みます", "流れに逆らわない日。力を抜くほど、うまくいきます", "涙が出そうなら、出していい。水はなにも責めません", "散らかった机を、ひとところだけ拭いてみて"],
+    ho: ["好きだったことを、ひとつ思い出してみて", "小さな火でいい。消さずにいることが、いちばん大事", "温かいものを食べて。胸の熾火も、すこし明るくなります", "やる気が出ない日は、五分だけやってみて。火はそこからつきます", "誰かの頑張りに、ひとこと声をかけて。あなたの火も分けられます", "今日は燃やしすぎないこと。火は、明日も使います"],
+    kaminari: ["ひらめきは、手を止めたときに落ちてきます。少し休んで", "やることを、ひとつに絞って", "メモを手元に。今日は思いつきが光る日です", "通知を切って、十五分だけ", "難しく考えていたことが、ふと簡単に見えてきます", "迷ったら、最初に浮かんだほうへ"],
+    tsuki: ["今夜は早めに灯りを落として。答えは、眠ったあとに来ます", "眠れない夜は、無理に眠ろうとしなくていい。月が見ています", "今日できなかったことは、月にあずけて", "画面を閉じて、ひと呼吸。夜は、あなたのためにあります", "満ちる日も欠ける日もある。今日は欠けていていい日", "おやすみを言う相手がいなければ、月に言って"],
+    hoshi: ["願いごとを、ひとつだけ心の中で言ってみて", "遠くに見えることほど、ちゃんと近づいています", "昔のあなたが願ったことを、今のあなたは叶えています", "空を見上げて。見えなくても、星はそこにあります", "急がない願いほど、大きく光ります", "忘れていた約束を、ひとつ思い出す日"],
+    'guardian-1': ['気になっていたこと、今日ひとつだけ手をつけて', 'こわいのは、本気だから。そのまま進んでいい', '言いにくいことほど、短い言葉で伝えて',
+      '荒れた日のあとには、かならず凪が来ます', '誰かを守りたい気持ちが、あなたの力になります', '背すじをのばして、一歩目は大きく'],
+    'guardian-2': ['答えを急がないで。一晩おくと、見えてきます', '気持ちと事実を、紙に分けて書いてみて', '静かな場所で、温かいものを一杯',
+      '決めたことは、明日の朝もう一度見直して', '夜の散歩のように、ゆっくり考えていい日', '迷ったら、いちばん静かな選び方を'],
+    'guardian-3': ['あなたの笑顔で、まわりの空気が変わります', '日なたに出て、背中をあたためて', '隠れていたい日も、光は待っていてくれます',
+      '誰かの良いところを、ひとつ言葉にして', '今日は、あなたから「ありがとう」を', 'できたことを数えて。思ったより多いはず'],
+    'guardian-4': ['小さな種を、ひとつまく日', '手を動かしているうちに、形になっていきます', '思いつきは、メモにひとつ残しておいて',
+      '育てているものに、水をあげる日', '完成しなくていい。始めたことに意味があります', '積み重ねてきたことが、そろそろ芽を出します'],
+    'guardian-5': ['おいしいものを、誰かと分けて', '財布の中を、きれいに整えてみて', '家の中で、いちばん好きな場所をととのえて',
+      '足りないものより、あるものを数える日', '笑って食べたごはんが、福をよびます', 'いただいたご縁に、ひとこと感謝を'],
+    'guardian-6': ['自分にも、やさしい言葉をかけてあげて', '疲れたら、休んでいい。それも大事なことです', '新しいことは、小さく始めて大丈夫',
+      '誰かを包んできたあなたを、今日は包んで', '温かいお茶と、ゆっくりした時間を', '終わったことにも、ありがとうを'],
+    'guardian-7': ['もつれた糸は、端から一本ずつ', 'わからないことは、わからないと言っていい', '人に聞くと、思わぬ答えが見つかります',
+      'いつもと逆から、考えてみて', '考えるのをやめたときに、ふと浮かびます', '大事なことは、三つまでに絞って'],
+    'guardian-8': ['久しぶりの人に、ひとこと連絡を', 'ゆずり合うと、どちらも楽になります', '身近な人の話を、最後まで聞いてみて',
+      'ちがう考えの人が、新しい景色を見せてくれます', '結ばれたご縁は、ちゃんと続いています', '「おかげさまで」を、ひとつ口にして'],
+    'guardian-9': ['こつこつ続けてきたことは、ちゃんと実ります', '今日の仕事を、ていねいにひとつ', '約束の時間に、少し早めに',
+      '正直に話すと、話が早く進みます', '小さな得より、長いお付き合いを', 'がんばった自分に、ささやかなごほうびを'],
+    'guardian-11': ['好きな音楽を、一曲だけ聴いて', '思ったことを、言葉や絵にしてみて', 'きれいだと思うものを、ひとつ見つける日',
+      '声に出して読むと、心がほどけます', 'あなたの「好き」は、そのまま才能です', '身のまわりに、花か色をひとつ'],
+    'guardian-22': ['大きな夢は、今日の一歩に小さく分けて', '遠くを見て。足もとは、それから', '決めたことを、もう一度声に出して',
+      '回り道に見えても、ちゃんと近づいています', '目標を書いた紙を、見えるところに', '高い山ほど、ゆっくり登っていい'],
+    'guardian-33': ['あなたは、あなたのままで大丈夫', '静かに目を閉じて、三つ呼吸を', '大きなものに、すべて預けてみる日',
+      '何もしない時間が、あなたを満たします', '心の真ん中に、戻ってくればいい', 'すべては、ちょうどよく巡っています'],
+  };
+
+  // ===== 日付と今日の神様 =====
+  const params = new URLSearchParams(location.search);
+  const TAMESHI = location.hostname !== 'hoshi-no-yashiro.pages.dev';   // 手元と試し用のアドレスだけ、?hi= で日付を変えられる
+  function kyou() {
+    const h = TAMESHI && params.get('hi');
+    if (h && /^\d{4}-\d{2}-\d{2}$/.test(h)) return h;
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function nichisuu(ymd) {   // 2026-01-01 からの日数（端末の日付・時差に左右されない）
+    const [y, m, d] = ymd.split('-').map(Number);
+    return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 0, 1)) / 86400000);
+  }
+  function kamiOfDay(ymd) {
+    const n = nichisuu(ymd), L = ORDER.length;
+    const id = ORDER[((n % L) + L) % L];
+    const w = Math.floor(n / L);
+    return { id, w: ((w % 6) + 6) % 6 };
+  }
+  function hiduke(ymd) { const [y, m, d] = ymd.split('-').map(Number); return y + '年' + m + '月' + d + '日'; }
+  function hidukeMijikai(ymd) { const [, m, d] = ymd.split('-').map(Number); return m + '月' + d + '日'; }
+
+  // ===== 記録 =====
+  const KEY = 'kyou-no-omamori';
+  let save;
+  try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { save = {}; }
+  if (!save.days) save.days = {};
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }
+  function myGuardian() {   // 星の社で誕生日を入れていれば、その守護神（読むだけ）
+    try { const s = JSON.parse(localStorage.getItem('hoshi-no-yashiro')); return s && s.guardian ? +s.guardian : 0; } catch { return 0; }
+  }
+
+  // ===== 星の空 =====
+  const sora = document.getElementById('sora'), sc = sora.getContext('2d');
+  let hoshi = [];
+  function soraSize() {
+    const r = Math.min(devicePixelRatio || 1, 2);
+    sora.width = innerWidth * r; sora.height = innerHeight * r;
+    hoshi = Array.from({ length: Math.round(innerWidth * innerHeight / 3200) }, () => ({
+      x: Math.random() * sora.width, y: Math.random() * sora.height, s: (Math.random() * 1.3 + .3) * r, p: Math.random() * 6.3, v: .4 + Math.random() * .9 }));
+  }
+  function soraDraw(t) {
+    sc.fillStyle = '#04040f'; sc.fillRect(0, 0, sora.width, sora.height);
+    for (const h of hoshi) {
+      sc.globalAlpha = .35 + .45 * (0.5 + 0.5 * Math.sin(t / 1000 * h.v + h.p));
+      sc.fillStyle = '#e8e6ff'; sc.fillRect(h.x, h.y, h.s, h.s);
+    }
+    sc.globalAlpha = 1;
+    requestAnimationFrame(soraDraw);
+  }
+  addEventListener('resize', soraSize); soraSize(); requestAnimationFrame(soraDraw);
+
+  // ===== 画面の切りかえ =====
+  function show(id) {
+    for (const el of document.querySelectorAll('.scr')) {
+      if (el.id === id) { el.classList.add('on'); void el.offsetWidth; el.classList.add('in'); }
+      else if (el.classList.contains('on')) { el.classList.remove('in'); const e2 = el; setTimeout(() => { if (!e2.classList.contains('in')) e2.classList.remove('on'); }, 1400); }
+    }
+  }
+  function setColor(c) { document.body.style.setProperty('--gc', c); }
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  function loadImg(src) { const i = new Image(); i.src = src; return i.decode().then(() => i); }
+
+  // ===== しらべ（星の社と同じ鳴らし方。前後の詰め物を除いてくり返す） =====
+  let ctx = null, oto = null, otoOn = true;
+  function edges(buf) {
+    const d = buf.getChannelData(0), th = 1e-4, most = Math.floor(buf.sampleRate * 0.06);
+    let a = 0, b = d.length - 1;
+    while (a < most && Math.abs(d[a]) < th) a++;
+    while (b > d.length - 1 - most && Math.abs(d[b]) < th) b--;
+    return [a / buf.sampleRate, (b + 1) / buf.sampleRate];
+  }
+  function audioUnlock() {   // ふれた瞬間に作る（スマホは、ふれないと音が出せない）
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+  async function playShirabe(id) {
+    stopShirabe(0.3);
+    if (!ctx) return;
+    try {
+      const r = await fetch('../audio/shirabe-' + id + '.mp3');
+      if (!r.ok) return;
+      const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+      const g = ctx.createGain(), src = ctx.createBufferSource(), t = ctx.currentTime;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(otoOn ? 1 : 0, t + 2.5);
+      src.buffer = buf; src.loop = true;
+      [src.loopStart, src.loopEnd] = edges(buf);
+      src.connect(g); g.connect(ctx.destination);
+      src.start(t, src.loopStart);
+      oto = { src, g, id };
+      document.getElementById('oto').classList.add('on');
+    } catch {}
+  }
+  function stopShirabe(sec = 1.5) {
+    if (!oto) return;
+    const { src, g } = oto; oto = null;
+    const t = ctx.currentTime;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + sec);
+    setTimeout(() => { try { src.stop(); } catch {} }, sec * 1000 + 200);
+    document.getElementById('oto').classList.remove('on');
+  }
+  document.getElementById('oto').addEventListener('click', () => {
+    if (!oto) return;
+    otoOn = !otoOn;
+    const t = ctx.currentTime, g = oto.g;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(otoOn ? 1 : 0, t + .8);
+    document.getElementById('oto').textContent = otoOn ? 'しらべ ●' : 'しらべ ○';
+  });
+
+  // ===== 御守の一枚（待ち受け用 1080×1920） =====
+  function oriKotoba(w) {   // 「、」「。」のところでだけ折る
+    return w.split(/(?<=[、。])/).reduce((rows, p) => {
+      const last = rows[rows.length - 1];
+      if (last !== undefined && (last + p).length <= 15 && !/。$/.test(last)) rows[rows.length - 1] = last + p; else rows.push(p);
+      return rows;
+    }, []).map(s => s.replace(/。$/, ''));
+  }
+  function drawOmamori(img, k, word, ymd, mine) {
+    const W = 1080, H = 1920, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#04040f'; c.fillRect(0, 0, W, H);
+    const bs = Math.max(W / img.width, H / img.height) * 1.1;
+    c.save();
+    if ('filter' in c) c.filter = 'blur(48px) brightness(.42)';
+    c.globalAlpha = 'filter' in c ? 1 : .28;
+    c.drawImage(img, (W - img.width * bs) / 2, (H - img.height * bs) / 2, img.width * bs, img.height * bs);
+    c.restore();
+    // お姿: 横いっぱい、下は闇にとかして字の場所をあける
+    const ih = W * img.height / img.width, iy = 70;
+    const tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = Math.ceil(ih);
+    const tc = tmp.getContext('2d');
+    tc.drawImage(img, 0, 0, W, ih);
+    tc.globalCompositeOperation = 'destination-in';
+    const fade = tc.createLinearGradient(0, 0, 0, ih);
+    fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(.1, '#000'); fade.addColorStop(.72, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    tc.fillStyle = fade; tc.fillRect(0, 0, W, ih);
+    c.drawImage(tmp, 0, iy);
+    // 字
+    const F = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const sp = (s, px) => { if ('letterSpacing' in c) c.letterSpacing = px + 'px'; return s; };
+    let y = 1340;
+    c.fillStyle = 'rgb(' + k.color + ')'; c.font = '44px ' + F;
+    c.fillText(sp(mine ? '今日の神様・あなたの守護神' : '今日の神様', 8), W / 2, y);
+    y += 90;
+    c.shadowColor = 'rgba(' + k.color + ',.9)'; c.shadowBlur = 30;
+    c.fillStyle = '#f4f2ff'; c.font = (k.name.length > 8 ? 66 : 84) + 'px ' + F;
+    c.fillText(sp(k.name, k.name.length > 8 ? 8 : 20), W / 2, y);
+    c.shadowBlur = 0;
+    y += 116;
+    c.fillStyle = '#f4f2ff'; c.font = '58px ' + F;
+    for (const row of oriKotoba(word)) { c.fillText(sp(row, 4), W / 2, y, 940); y += 86; }   // 長い行（16字）も御守の縁の内に
+    c.fillStyle = 'rgba(220,220,245,.8)'; c.font = '40px ' + F;
+    c.fillText(sp(hiduke(ymd) + '　星の社', 6), W / 2, 1830);
+    // 御守の縁
+    c.strokeStyle = 'rgba(' + k.color + ',.55)'; c.lineWidth = 3;
+    c.strokeRect(34, 34, W - 68, H - 68);
+    return cv;
+  }
+  async function omamoriCanvas(ymd) {
+    const rec = save.days[ymd] || kamiOfDay(ymd);
+    const k = KAMI[rec.id], word = KOTOBA[rec.id][rec.w];
+    const img = await loadImg(k.img);
+    return { cv: drawOmamori(img, k, word, ymd, k.guardian && k.guardian === myGuardian()), k, rec };
+  }
+
+  // ===== 入口 =====
+  const today = kyou();
+  async function openIriguchi() {
+    const t = kamiOfDay(today);
+    setColor(KAMI[t.id].color);
+    document.getElementById('i-hi').textContent = hiduke(today);
+    const kyouEl = document.getElementById('i-kyou'), done = !!save.days[today];
+    document.getElementById('i-hikari').style.display = done ? 'none' : '';
+    kyouEl.style.display = done ? 'block' : 'none';
+    document.getElementById('i-msg').innerHTML = done ? '今日の御守を、いただきました<br>また明日、お待ちしています' : '今日の神様が、お待ちです';
+    document.getElementById('i-mairu').textContent = done ? 'もう一度お参りする' : 'お参りする';
+    if (done) {
+      kyouEl.innerHTML = '';
+      try { const { cv } = await omamoriCanvas(today); kyouEl.appendChild(cv); } catch {}
+    }
+    show('iriguchi');
+  }
+  document.getElementById('i-kyou').addEventListener('click', () => openOmamori(today));
+
+  // ===== お参り（顕現 → 1分の呼吸） =====
+  const IKI = { suu: 4, haku: 6, kai: 6 };
+  const om = document.getElementById('omairi'), oImg = document.getElementById('o-img');
+  let ikiRun = 0, ikiSkip = null;
+  async function omairi() {
+    audioUnlock();
+    const run = ++ikiRun;
+    const t = kamiOfDay(today), k = KAMI[t.id];
+    setColor(k.color);
+    om.className = 'scr';
+    oImg.src = k.img; document.getElementById('o-back').style.backgroundImage = "url('" + k.img + "')";
+    oImg.style.transform = '';
+    document.getElementById('o-name').textContent = k.name;
+    document.getElementById('o-name').classList.toggle('nagai', k.name.length > 8);
+    const mine = k.guardian && k.guardian === myGuardian();
+    document.getElementById('o-mine').textContent = mine ? 'あなたの守護神です' : '';
+    document.getElementById('o-iki').textContent = '';
+    const tama = document.getElementById('o-tama');
+    tama.innerHTML = '<i></i>'.repeat(IKI.kai);
+    show('omairi');
+    try { await oImg.decode(); } catch {}
+    await wait(900); if (run !== ikiRun) return;
+    om.classList.add('tomoru');
+    playShirabe(t.id);
+    await wait(1300); if (run !== ikiRun) return;
+    om.classList.add('arawa');
+    await wait(2600); if (run !== ikiRun) return;
+    om.classList.add('nanori');
+    await wait(3400); if (run !== ikiRun) return;
+    // 呼吸
+    om.classList.add('iki');
+    const ikiEl = document.getElementById('o-iki');
+    const skipped = new Promise(r => (ikiSkip = r));
+    for (let i = 0; i < IKI.kai; i++) {
+      ikiEl.textContent = '吸って';
+      oImg.style.transition = 'opacity 3.2s, filter 3.2s, transform ' + IKI.suu + 's ease-in-out';
+      oImg.style.transform = 'scale(1.05)';
+      document.getElementById('o-wa').style.transition = 'opacity 2s, transform ' + IKI.suu + 's ease-in-out';
+      document.getElementById('o-wa').style.transform = 'scale(1.18)';
+      if (await Promise.race([wait(IKI.suu * 1000).then(() => 0), skipped.then(() => 1)]) || run !== ikiRun) break;
+      ikiEl.textContent = '吐いて';
+      oImg.style.transition = 'opacity 3.2s, filter 3.2s, transform ' + IKI.haku + 's ease-in-out';
+      oImg.style.transform = 'scale(1)';
+      document.getElementById('o-wa').style.transition = 'opacity 2s, transform ' + IKI.haku + 's ease-in-out';
+      document.getElementById('o-wa').style.transform = 'scale(.82)';
+      if (await Promise.race([wait(IKI.haku * 1000).then(() => 0), skipped.then(() => 1)]) || run !== ikiRun) break;
+      tama.children[i].classList.add('on');
+    }
+    if (run !== ikiRun) return;
+    ikiSkip = null;
+    ikiEl.textContent = '';
+    if (!save.days[today]) { save.days[today] = { id: t.id, w: t.w }; persist(); }
+    await openOmamori(today, true);
+  }
+  document.getElementById('i-mairu').addEventListener('click', omairi);
+  document.getElementById('o-yameru').addEventListener('click', () => { if (ikiSkip) ikiSkip(); });
+
+  // ===== 御守 =====
+  let mYmd = null, mCv = null, mFrom = 'iriguchi';
+  async function openOmamori(ymd, afterOmairi) {
+    mYmd = ymd;
+    if (!afterOmairi) mFrom = document.getElementById('techo').classList.contains('in') ? 'techo' : 'iriguchi';
+    else mFrom = 'iriguchi';
+    const card = document.getElementById('m-card');
+    card.innerHTML = '';
+    try { const r = await omamoriCanvas(ymd); mCv = r.cv; setColor(r.k.color); card.appendChild(mCv); } catch { mCv = null; }
+    document.getElementById('m-note').textContent = afterOmairi ? hiduke(ymd) + 'の御守を、いただきました' : hiduke(ymd);
+    show('omamori');
+  }
+  document.getElementById('m-itadaku').addEventListener('click', async () => {
+    const note = document.getElementById('m-note');
+    if (!mCv) return;
+    try {
+      const blob = await new Promise(r => mCv.toBlob(r, 'image/png'));
+      if (!blob) throw 0;
+      const rec = save.days[mYmd] || kamiOfDay(mYmd);
+      const fname = 'omamori-' + mYmd + '-' + rec.id + '.png';
+      const file = new File([blob], fname, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); note.textContent = '「画像を保存」で、待ち受けにできます'; return; }
+        catch (err) { if (err && err.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      note.textContent = '御守を、いただきました';
+    } catch { note.textContent = 'いまは、いただけませんでした。もう一度ためしてください'; }
+  });
+  document.getElementById('m-techo').addEventListener('click', openTecho);
+  document.getElementById('m-modoru').addEventListener('click', () => {
+    if (mFrom === 'techo') openTecho(); else { stopShirabe(); openIriguchi(); }
+  });
+
+  // ===== 御守帳 =====
+  function openTecho() {
+    const days = Object.keys(save.days).sort().reverse();
+    document.getElementById('t-kazu').textContent = days.length ? 'いただいた御守　' + days.length + '枚' : '';
+    document.getElementById('t-nashi').style.display = days.length ? 'none' : '';
+    const list = document.getElementById('t-list');
+    list.innerHTML = '';
+    for (const ymd of days) {
+      const k = KAMI[save.days[ymd].id];
+      if (!k) continue;
+      const el = document.createElement('div');
+      el.className = 't-k';
+      el.style.backgroundImage = "url('" + k.img + "')";
+      el.style.borderColor = 'rgba(' + k.color + ',.6)';
+      el.innerHTML = '<span>' + hidukeMijikai(ymd) + '</span>';
+      el.addEventListener('click', () => openOmamori(ymd));
+      list.appendChild(el);
+    }
+    show('techo');
+  }
+  document.getElementById('i-techo').addEventListener('click', openTecho);
+  document.getElementById('t-modoru').addEventListener('click', () => { stopShirabe(); openIriguchi(); });
+
+  // 確かめ用（手元と試し用のアドレス）
+  window._omamori = { iki: () => ikiSkip && ikiSkip(), save: () => save, kamiOfDay, now: () => oto ? oto.id + ' ' + oto.src.loopStart.toFixed(3) + '-' + oto.src.loopEnd.toFixed(3) : 'off' };
+
+  openIriguchi();
+})();
+</script>
+</body>
+</html>
