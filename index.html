@@ -750,6 +750,7 @@
     text-shadow: 0 0 12px rgba(255,224,158,.45); margin-bottom: 4px;
   }
   #start .oharae small { display: block; font-size: 12.5px; color: #9a9ac8; margin-top: 2px; }
+  #start a.book-link { display: inline-block; text-decoration: none; }
   #start .book-link {
     margin-top: 26px; font-size: 14px; color: #9a9ac8; letter-spacing: .18em;
     cursor: pointer; border-bottom: 1px solid rgba(150,150,200,.3); padding-bottom: 2px;
@@ -1296,6 +1297,7 @@
   <div class="book-link" id="open-jinja-start" style="display:none;">宇宙神社へまいる</div>
   <div class="book-link" id="open-ryu-start" style="display:none;">龍神様と、空をゆく</div>
   <div class="book-link" id="open-book-start" style="display:none;">御朱印帳をひらく</div>
+  <a class="book-link" id="open-omamori-start" href="omamori/" style="display:none;">きょうの御守をいただく</a>
 </div>
 
 <!-- 初詣の柏手（鳥居をくぐったあと。画面のどこに二度ふれても柏手が鳴る） -->
@@ -3376,7 +3378,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   if (returning) populateWelcome();
 
   // 暦の知らせ（スタート画面）: 大祓の三日間・初詣の松の内・冬至の日。大晦日は、あすからの初詣も
+  // つぎのゲーム「きょうの御守」（omamori/・正本は docs/OMAMORI.md）。2026-12-04 に出したが、入口は元日から（本人「オープンを予約みたいにできる？」「元旦でいいよ」）。
+  // 端末の日付で開くので、当日に何もしなくてよい。入口をはじめて押すまでは、暦の知らせにも一行
+  const OMAMORI_HIRAKU = '2027-01-01';
+  function omamoriOpen() { return localDate(nowDate()) >= OMAMORI_HIRAKU; }
   function populateOharae() {
+    const omo = omamoriOpen();
+    document.getElementById('open-omamori-start').style.display = omo ? '' : 'none';
     const el = document.getElementById('oharae-note');
     const now = nowDate();
     const md = localDate(now).slice(5);
@@ -3401,6 +3409,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
            : 'その年はじめてのお参りで<br>今年の一柱を、おみちびきします<small>' + mo + '月' + da + '日まで</small>');
     } else if (touji && md === touji.start) {
       html = '<div class="o-name">冬至</div>今日は、いちばん長い夜です<br>冬至の神は、夜ふけに降りてきます<small>22時から1時ごろ</small>';
+    }
+    if (omo && !save.omamoriMita) {
+      html += (html ? '<div style="height:16px"></div>' : '') +
+        '<div class="o-name">きょうの御守</div>あたらしいお参りが、ひらきました<br>毎日ひと柱の神様から、御守をいただけます<small>下の「きょうの御守をいただく」から</small>';
     }
     el.style.display = html ? '' : 'none';
     el.innerHTML = html;
@@ -5949,6 +5961,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     showOverlay('start');
   }
   document.getElementById('open-ryu-start').addEventListener('click', openRyu);
+  document.getElementById('open-omamori-start').addEventListener('click', () => { save.omamoriMita = true; persist(); });
   document.getElementById('ryu-start').addEventListener('click', () => { if (!soundOn) setSound(true); startRyu(); });
   document.getElementById('ryu-cancel').addEventListener('click', leaveRyu);
   document.getElementById('ryu-again').addEventListener('click', startRyu);
