@@ -461,6 +461,7 @@
     ikiSkip = null;
     ikiEl.textContent = '';
     if (!save.days[today]) { save.days[today] = { id: t.id, w: t.w }; persist(); }
+    stopShirabe(4);   // お参りが終わったら、しらべはゆっくり消える（2026-12-04 本人「戻るを押すまでずっと音楽鳴りっぱなし」）
     await openOmamori(today, true);
   }
   document.getElementById('i-mairu').addEventListener('click', omairi);
