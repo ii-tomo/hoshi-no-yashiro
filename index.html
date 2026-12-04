@@ -849,7 +849,7 @@
   #goshuincho .g-name.long { font-size: 15px; letter-spacing: .06em; text-indent: .06em; }
   #goshuincho .g-yomi { font-size: 12px; color: #c8c8e8; letter-spacing: .15em; text-align: center; text-shadow: 0 1px 3px #000; }
   #goshuincho .g-trait { font-size: 14px; color: #b8b8dd; line-height: 2; text-align: center; text-wrap: balance; word-break: auto-phrase; }
-  #goshuincho #g-share { text-align: center; }
+  #goshuincho #g-share, #goshuincho #g-sugata { text-align: center; }
 
   /* 御朱印帳: むすびの章 */
   #goshuincho .musubi-head { margin-top: 8px; }
@@ -1226,7 +1226,7 @@
   <div id="sb-back"></div>
   <img id="sb-img" alt="">
   <div id="sb-ui">
-    <div class="sb-sub">しらべ</div>
+    <div class="sb-sub" id="sb-sub">しらべ</div>
     <div class="sb-name" id="sb-name"></div>
     <div class="sb-btns">
       <button class="sb-btn" id="sb-itadaku" type="button">お姿をいただく</button>
@@ -1425,6 +1425,7 @@
         <div class="g-yomi" id="g-yomi"></div>
       </div>
       <div class="g-trait" id="g-trait"></div>
+      <div class="share-link" id="g-sugata">お姿をながめる</div>
       <div class="share-link" id="g-share">この縁を、わけあう</div>
     </div>
   </div>
@@ -5490,21 +5491,32 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     clearTimeout(sbQuiet);
     sbQuiet = setTimeout(() => sbEl.classList.add('quiet'), 7000);
   }
-  function openShirabe(id) {
-    const k = kamiById(id);
-    const src = shirabeSrc(k);
-    if (!src) return;
-    sbKami = k;
-    sbEl.style.setProperty('--gc', rgbOf(k.color));
-    document.getElementById('sb-img').src = src;
-    document.getElementById('sb-back').style.backgroundImage = "url('" + src + "')";
-    document.getElementById('sb-name').textContent = k.name;
+  // ながめる神は { id, name, color, src, shirabe }。shirabe が無い神（守護神の十二柱・曲はまだ）は、お姿だけを静かにながめる
+  function openSugata(o) {
+    sbKami = o;
+    sbEl.style.setProperty('--gc', rgbOf(o.color));
+    document.getElementById('sb-img').src = o.src;
+    document.getElementById('sb-back').style.backgroundImage = "url('" + o.src + "')";
+    document.getElementById('sb-sub').textContent = o.shirabe ? 'しらべ' : 'お姿';
+    document.getElementById('sb-name').textContent = o.name;
     document.getElementById('sb-note').textContent = 'ふれると、名がもどります';
     sbEl.classList.add('on');
     void sbEl.offsetWidth;
     sbEl.classList.add('in');
     sbWake();
-    startShirabe(id);
+    if (o.shirabe) startShirabe(o.id);
+  }
+  function openShirabe(id) {
+    const k = kamiById(id);
+    const src = shirabeSrc(k);
+    if (!src) return;
+    openSugata({ id: k.id, name: k.name, color: k.color, src, shirabe: true });
+  }
+  // 守護神のお姿（2026-12-04）。御朱印帳のお札の下「お姿をながめる」から。待ち受けの一枚もいただける
+  function openGuardianSugata(num) {
+    const g = GUARDIANS[num];
+    if (!g) return;
+    openSugata({ id: 'guardian-' + num, name: g.name, color: g.color, src: guardianImg(num), shirabe: false });
   }
   function closeShirabe() {
     clearTimeout(sbQuiet);
@@ -5549,7 +5561,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (!k) return;
     try {
       const img = new Image();
-      img.src = shirabeSrc(k);
+      img.src = k.src;
       await img.decode();
       const blob = await new Promise(r => drawSugataKabegami(img).toBlob(r, 'image/png'));
       if (!blob) throw new Error('blob');
@@ -5945,6 +5957,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     shareCanvas(await drawGuardianCard(save.guardian), 'わたしの守護神は「' + g.name + '」でした ─ 星の社', SHARE_URL + '/shugoshin');
   }
   document.getElementById('g-share').addEventListener('click', shareGuardian);
+  document.getElementById('g-sugata').addEventListener('click', () => { if (save.guardian) openGuardianSugata(save.guardian); });
   // 誕生日の欄（御朱印帳は g-、守護神の入口は sg-）から守護神をみちびく。入れ方がおかしければ lead に知らせて null
   function divineFrom(prefix, lead) {
     const y = parseInt(document.getElementById(prefix + 'year').value, 10);
@@ -6660,7 +6673,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     ryuState: () => ({ state, save: save.ryu, flying: !!ryu, wait: ryu && ryu.wait, eizou: ryuTamagoVideo.className + ' ready=' + ryuTamagoVideo.readyState + ' t=' + ryuTamagoVideo.currentTime.toFixed(1), e: ryuSugataEl.querySelector('.rs-ryu').getAttribute('src'), sugata: ryuSugataEl.className + ' s=' + ryuSugataEl.style.getPropertyValue('--rs-s'), tsuku: { loaded: !!ryuTsukuBuf, playing: !!ryuTsukuNow }, end: document.getElementById('ryu-end-stats').textContent }),   // テスト用
     shirabe: (id) => { if (id) openShirabe(id); else closeShirabe(); return shirabe ? 'on' : 'off'; },   // テスト用: 神様のしらべをひらく（引数なしでとじる）
     shirabeNow: () => shirabe ? (shirabe.kyoku ? 'kyoku ' + shirabe.pads[0].loopStart.toFixed(3) + '-' + shirabe.pads[0].loopEnd.toFixed(3) : 'kikai') : 'off',   // テスト用: 鳴っているのが曲か機械の音か
-    kabegami: async (id) => { const img = new Image(); img.src = shirabeSrc(kamiById(id)); await img.decode(); const cv = drawSugataKabegami(img); return cv.toDataURL('image/jpeg', .6); },   // テスト用: 待ち受けの一枚
+    shugoSugata: (num) => { if (num) openGuardianSugata(num); else closeShirabe(); return sbEl.className; },   // テスト用: 守護神のお姿をひらく（引数なしでとじる）
+    kabegami: async (id) => { const img = new Image(); img.src = typeof id === 'number' ? guardianImg(id) : shirabeSrc(kamiById(id)); await img.decode(); const cv = drawSugataKabegami(img); return cv.toDataURL('image/jpeg', .6); },   // テスト用: 待ち受けの一枚
     save: () => save,
     skip: () => { if (state === 'session') { sessionTime = BREATHS_PER_VISIT * cycleTotal; } }, // テスト用: 呼吸を飛ばす
     guardianNum: (y, m, d) => guardianNumber(y, m, d), // テスト用: 計算だけ確認
