@@ -6490,7 +6490,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   // ===== メインループ =====
   let clockTime = 0;        // 全体時計（神様の漂い用・止めない）
   let lastT = performance.now() / 1000;
-  let lastPhaseLabel = '';
+  let lastPhaseLabel = '', lastRyuLabel = '';
   let prevBreathVal = 0;
 
   function animate() {
@@ -6512,6 +6512,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     // 呼吸リング
     breathRing.style.transform = `scale(${0.75 + bs.value * 0.55})`;
     breathText.textContent = (breathing || inMusubi || (inRyu && ryu.arriving < 0 && !(ryu.wait > 0))) ? bs.label : '';
+    // 龍神様と空をゆくあいだも、ふだんのお参りと同じく、呼吸の切り替わりに「ポン」（2026-12-10 本人「無音じゃん。いつものポンポンとかあった方がいい」）。
+    // 字が出ているあいだだけ。はじめの「吸う」と、龍神様が姿をあらわすあいだ・星に着いてからは鳴らさない
+    const ryuLabel = inRyu ? breathText.textContent : '';
+    if (ryuLabel !== lastRyuLabel) { if (ryuLabel && lastRyuLabel) playPhaseTick(); lastRyuLabel = ryuLabel; }
     if (state === 'session' && bs.label !== lastPhaseLabel) {
       if (lastPhaseLabel) playPhaseTick();
       // 吐くフェーズに入ったら、ことばを出す
