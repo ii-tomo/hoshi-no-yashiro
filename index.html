@@ -1495,7 +1495,9 @@
     一、出会った神様から一柱えらんで、とりつぎます<br>
     一、<strong>どの神様をえらんでも、だいじょうぶ</strong><br>
     一、とりつぐたび、社に「幸（さち）」が積もり<br>
-    　　幸で、社の設え（しつらえ）がととのいます
+    　　幸で、社の設え（しつらえ）がととのいます<br>
+    一、参拝者は、一日に五人まで<br>
+    　　また明日も、光がたずねてきます
   </div>
   <div class="btns">
     <button id="jinja-intro-start">社へまいる</button>
@@ -1680,6 +1682,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   ];
   const RYUJIN_CERTAIN = 33;   // 八柱そろってから、この回数のお参りで龍神様が必ず現れる
   const RYUJIN_PER_DAY = 3;    // 歩みに数えるお参りは、一日に三度まで
+  // 宇宙神社の参拝者は、一日に五人まで（2026-12-05 本人「1日で何回もできちゃうとコンプリしちゃう」「通ってくれる日にちが増える」）。
+  // 取り次ぎもお礼参りも一人と数える。五人むかえたら、その日はもう来ない（社でのんびりするのは自由）
+  const SANPAI_PER_DAY = 5;
 
   // ===== むすびの二十八柱（Phase 3 縁結び・正本は docs/CONCEPT.md）=====
   // id は musubi-親1-親2（KAMI配列順の早い方が先）。28すべてに神がいる（どの縁も尊い・ハズレなし）
@@ -2199,6 +2204,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   save.sachiTotal = save.sachiTotal || 0;          // 積もった幸の累計（記録用・減らさない）
   save.shitsurae = save.shitsurae || [];           // 建てた設えのid配列（KURASHI配列順）
   save.toritsugiCount = save.toritsugiCount || 0;  // とりついだ願いの累計
+  save.sanpaiDay = save.sanpaiDay || '';           // 参拝者を数えた最後の日
+  save.sanpaiToday = save.sanpaiToday || 0;        // その日むかえた参拝者（SANPAI_PER_DAY まで）
   // 星めぐり（Phase 4.5）: 社のある星・いまいる星・星ごとのとりつぎ数・御朱印をいただいた日
   save.jouren = save.jouren || {};   // 常連さんの記録（id ごとに step と、最後に来た日）
   save.meguri = save.meguri || {};
@@ -3018,7 +3025,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     } else if (state === 'jinja') {
       if (sanpaisha && sanpaisha.state === 'waiting') openToritsugi();  // 参拝者の光にふれる（画面のどこでも）
     } else if (state === 'idle') {
-      beginOmairi(); // 空をながめた後、画面にふれるともうひと巡り（年をまたいだら、初詣から）
+      if (nagameT > 1.5) endNagame(); // 空をながめたあと、ふれるとはじめの画面へ（押した指がそのまま触れても戻らないよう、すこし間をおく）
     }
   });
   window.addEventListener('pointermove', (e) => {
@@ -4559,6 +4566,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   let jinjaReturn = 'start';
   let sanpaisha = null;     // いまの参拝者
   let sanpaiTimer = 0;      // つぎの参拝者が訪れるまでの秒
+  let sanpaiRestShown = false;  // 「今日はおしまい」を、社に入るたびに一度だけ言う
   let toritsugiSel = null;  // とりつぎ先に選んだ神様
   let jinjaWordTimer = null;
 
@@ -4854,6 +4862,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       dotsEl.style.opacity = '0';
       breathWrap.style.opacity = '0'; // 社では呼吸をしないので、リングを休ませる（奉納と同じ）
       if (!sanpaisha) sanpaiTimer = 2.5;  // 入ってすこしで、最初の参拝者
+      sanpaiRestShown = false;
       playSho(3.0);
       setHint(currentHoshi().hint);
       setTimeout(() => { if (state === 'jinja' && (!sanpaisha || sanpaisha.state !== 'waiting')) setHint(''); }, 4000);
@@ -4895,7 +4904,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     else { populateWelcome(); populateOharae(); state = 'title'; showOverlay('start'); }
   }
   function updateJinjaHud() {
-    document.getElementById('j-sachi').textContent = '幸　' + save.sachi;
+    const left = sanpaiLeft();
+    document.getElementById('j-sachi').textContent = '幸　' + save.sachi + '　・　' +
+      (left > 0 ? '今日の参拝者　あと' + left + '人' : '今日の参拝は、おしまい');
     const h = currentHoshi();
     const atSirius = h.id === 'sirius';
     // 設えは、はじまりの社だけ。16そろったら「星をめぐる」に席をゆずる
@@ -4975,6 +4986,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       updateJinjaHud();
       jinjaHud.classList.add('on');
       sanpaiTimer = 2.5;
+      sanpaiRestShown = false;
       setHint(currentHoshi().hint);
       setTimeout(() => { if (state === 'jinja' && (!sanpaisha || sanpaisha.state !== 'waiting')) setHint(''); }, 4000);
       if (andThen) andThen();
@@ -5055,6 +5067,16 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return pool[Math.floor(Math.random() * pool.length)];
   }
   // 参拝者が待っているときのひとこと（常連さんなら、その人が来ていると知らせる）
+  // 今日あと何人むかえられるか（日がかわれば、また五人）
+  function sanpaiLeft() {
+    if (save.sanpaiDay !== localDate(nowDate())) return SANPAI_PER_DAY;
+    return Math.max(SANPAI_PER_DAY - save.sanpaiToday, 0);
+  }
+  function countSanpai() {
+    const today = localDate(nowDate());
+    if (save.sanpaiDay !== today) { save.sanpaiDay = today; save.sanpaiToday = 0; }
+    save.sanpaiToday++;
+  }
   function sanpaiHint() {
     const j = sanpaisha && sanpaisha.jouren ? jourenOf(sanpaisha.jouren) : null;
     if (!j) return '光にふれると、ねがいが聞こえます';
@@ -5097,6 +5119,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     save.sachi++;
     save.sachiTotal++;
     save.toritsugiCount++;
+    countSanpai();
     // 星めぐりの社では、その星でのとりつぎを数える。7つめで、その星の御朱印
     const h = currentHoshi();
     let sealNow = false;
@@ -5143,6 +5166,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     save.jouren[j.id] = { step: 4, day: today, date: today };
     save.sachi += JOUREN_OREI_SACHI;
     save.sachiTotal += JOUREN_OREI_SACHI;
+    countSanpai();
     persist();
     sanpaisha.state = 'blessed';
     sanpaisha.t = 0;
@@ -5213,7 +5237,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     // つぎの参拝者
     if (!sanpaisha) {
       sanpaiTimer -= dt;
-      if (sanpaiTimer <= 0) spawnSanpaisha();
+      if (sanpaiTimer <= 0) {
+        if (sanpaiLeft() > 0) spawnSanpaisha();
+        else {
+          // 今日の五人はむかえ終えた。社にいるあいだに日がかわれば、また来はじめる
+          sanpaiTimer = 30;
+          if (!sanpaiRestShown && state === 'jinja') {
+            sanpaiRestShown = true;
+            updateJinjaHud();
+            showJinjaWord('今日の参拝者は、みな帰られました', 3.2, () => {
+              if (state === 'jinja') showJinjaWord('また明日、光がたずねてきます', 3.2);
+            });
+          }
+        }
+      }
       return;
     }
     const s = sanpaisha;
@@ -6443,11 +6480,38 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   document.getElementById('hounou-again').addEventListener('click', () => startHounou());
   document.getElementById('hounou-to-finish').addEventListener('click', showFinish);
 
+  // 空をながめる: その人が生んだ星の空を、カメラがゆっくり大きく漂う（人によって見える景色がちがう）。
+  // ふれると、はじめの画面へ（2026-12-05 本人「空眺めるなら、空眺めた画像とか動画でもいいから見たい」「その人によって見る景色が違うっていうのが最高にいい」。
+  // 前は、ふれるとすぐ次の呼吸がはじまり、本人も何度も踏んでいた。はじめの画面からは龍神様・宇宙神社・御朱印帳・もうひと巡り、どこへでも行ける）
+  let nagameT = 0;      // ながめはじめてからの秒
+  let nagameAmt = 0;    // 漂いの大きさ（0＝ふだん、1＝ながめ。ゆっくり移る）
+  let nagameHint = false;
   document.getElementById('btn-close').addEventListener('click', () => {
     state = 'idle';
     showOverlay(null);
-    setHint('画面にふれると、もうひと巡りはじまります');
+    setHint('');
+    nagameT = 0;
+    nagameHint = false;
+    counterEl.style.opacity = '0';   // 文字はしまって、星空だけに
+    dotsEl.style.opacity = '0';
+    breathWrap.style.opacity = '0';
   });
+  function endNagame() {
+    setHint('');
+    counterEl.style.opacity = '';
+    dotsEl.style.opacity = '';
+    breathWrap.style.opacity = '';
+    // その日はじめて来た人も、星を迎えたあとなので「おかえり」の顔に
+    if (save.born > 0) {
+      document.getElementById('start-story').style.display = 'none';
+      document.getElementById('start-welcome').style.display = '';
+      document.getElementById('open-book-start').style.display = '';
+      populateWelcome();
+    }
+    populateOharae();
+    state = 'title';
+    showOverlay('start');
+  }
 
   // 宇宙神社への入り口と出口（Phase 4.0）
   document.getElementById('open-jinja-start').addEventListener('click', () => openJinja('start'));
@@ -6542,8 +6606,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     }
 
     // カメラをゆっくり漂わせる
-    camera.position.x = Math.sin(clockTime * 0.05) * 1.5;
-    camera.position.y = Math.cos(clockTime * 0.04) * 1.0;
+    // 空をながめるあいだは、漂いを大きくして、星のあいだへすこし寄っていく（数秒かけて移り、もどるときもゆっくり）
+    nagameAmt += ((state === 'idle' ? 1 : 0) - nagameAmt) * Math.min(dt * 0.25, 1);
+    if (state === 'idle') {
+      nagameT += dt;
+      if (nagameT > 10 && !nagameHint) { nagameHint = true; setHint('ふれると、はじめの画面にもどります'); }
+    }
+    camera.position.x = Math.sin(clockTime * 0.05) * (1.5 + nagameAmt * 7);
+    camera.position.y = Math.cos(clockTime * 0.04) * (1.0 + nagameAmt * 4);
+    camera.position.z = 32 - nagameAmt * (7 + Math.sin(clockTime * 0.03) * 4);
     camera.lookAt(0, 0, 0);
 
     // 塵の動き
@@ -6767,6 +6838,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     musubiState: () => musubi && { id: musubi.m.id, holdTime: musubi.holdTime, done: musubi.done }, // テスト用: 進行確認
     jinjaState: () => ({ state, sachi: save.sachi, sachiTotal: save.sachiTotal, shitsurae: save.shitsurae.length, sanpaisha: sanpaisha && sanpaisha.state, negai: sanpaisha && sanpaisha.negai, timer: sanpaiTimer, pos: sanpaisha ? sanpaisha.group.position.toArray().map(v => Math.round(v * 100) / 100) : null, t: sanpaisha ? Math.round(sanpaisha.t * 10) / 10 : null }), // テスト用: 神社の進行確認
     sanpaiNow: () => { if (!sanpaisha) sanpaiTimer = 0.01; }, // テスト用: 参拝者をすぐ呼ぶ
+    sanpaiToday: (n) => { if (n != null) { save.sanpaiDay = localDate(nowDate()); save.sanpaiToday = n; persist(); if (jinja) updateJinjaHud(); } return { left: sanpaiLeft(), today: save.sanpaiToday, day: save.sanpaiDay }; }, // テスト用: 今日むかえた参拝者の数を見る・設定する
     sanpaiSpawn: () => { if (!sanpaisha) spawnSanpaisha(); return sanpaisha.negai; }, // テスト用: 画面が隠れていても参拝者を出す（描画の回転を待たない）
     sanpaiWait: () => { if (sanpaisha) { sanpaisha.state = 'waiting'; sanpaisha.group.position.copy(sanpaisha.target); } }, // テスト用: 参拝者を待機状態へ
     sachi: (n) => { save.sachi = n; persist(); if (jinja) updateJinjaHud(); }, // テスト用: 幸の手持ちを設定
