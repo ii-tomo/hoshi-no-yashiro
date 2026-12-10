@@ -3738,6 +3738,57 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     });
   }
 
+  // ===== しおりから戻ったとき: 社の名が灯る場面だけを、もう一度（2026-12-10 本人「物語を終わってから星の社って出るじゃん…参拝のしおりクリックして、境内に戻る時に出すってどう？」）=====
+  // 境内の「参拝のしおり」を押したら印をつけ、戻ってきた（戻る／しおりの「星の社を、ひらく」）ときに流す。物語の語りは流さない
+  function titleOnce() {
+    const op = document.getElementById('opening');
+    const title = document.getElementById('op-title');
+    const gather = document.getElementById('op-gather');
+    document.getElementById('op-gate').classList.add('gone');
+    document.getElementById('op-text').style.display = 'none';
+    document.getElementById('op-skipall').style.display = 'none';
+    document.getElementById('op-skip').textContent = 'タップで 境内へ';
+    title.classList.remove('show');
+    op.classList.remove('hidden', 'lift2');
+    op.classList.add('on', 'ready', 'lift');
+    overlays.start.classList.add('hidden');
+    gather.innerHTML = '';
+    for (let j = 0; j < 32; j++) {
+      const sp = document.createElement('span');
+      sp.style.setProperty('--dx', ((Math.random() - .5) * 90) + 'vw');
+      sp.style.setProperty('--dy', ((Math.random() - .5) * 80) + 'vh');
+      sp.style.setProperty('--dur', (1.2 + Math.random() * .9) + 's');
+      sp.style.setProperty('--delay', (Math.random() * .5) + 's');
+      gather.appendChild(sp);
+    }
+    gather.style.display = '';
+    gather.classList.remove('go'); void gather.offsetWidth; gather.classList.add('go');
+    let done = false, t1 = 0, t2 = 0;
+    const finish = () => {
+      if (done) return;
+      done = true; clearTimeout(t1); clearTimeout(t2);
+      op.removeEventListener('click', finish);
+      op.classList.add('hidden');
+      showOverlay('start');
+    };
+    t1 = setTimeout(() => {
+      gather.style.display = 'none';
+      op.classList.add('lift2');
+      title.classList.add('show');
+      t2 = setTimeout(finish, 6500);
+    }, 2100);
+    setTimeout(() => op.addEventListener('click', finish), 400);   // しおりから戻ったときのタップが、そのまま閉じないように
+  }
+  ['open-guide-start', 'guide-mini'].forEach(id =>
+    document.getElementById(id).addEventListener('click', () => { try { sessionStorage.setItem('hoshi-shiori', '1'); } catch (e) {} }));
+  function shioriKaeri() {
+    let m = null;
+    try { m = sessionStorage.getItem('hoshi-shiori'); sessionStorage.removeItem('hoshi-shiori'); } catch (e) {}
+    if (m && save.born > 0 && state === 'title') titleOnce();
+  }
+  window.addEventListener('pageshow', (e) => { if (e.persisted) shioriKaeri(); });   // 「戻る」で、前の画面がそのまま戻ってきたとき
+  setTimeout(shioriKaeri, 0);   // しおりの「星の社を、ひらく」などで、開きなおしたとき
+
   // ===== 御朱印帳（図鑑）=====
   const bookGrid = document.getElementById('book-grid');
   const bookDetail = document.getElementById('book-detail');
