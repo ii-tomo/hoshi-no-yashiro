@@ -636,7 +636,8 @@
     letter-spacing: .3em; text-indent: .3em;
     margin-bottom: 22px;
   }
-  #start .modes { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  #start .modes { display: flex; gap: 10px; justify-content: center; width: min(100%, 440px); }
+  #start .modes button { flex: 1; padding: 12px 4px; letter-spacing: .12em; }
   #start .note { margin-top: 20px; font-size: 12px; color: #a0a0c8; letter-spacing: .15em; }
 
   /* 呼吸のこころえ・奉納のこころえ・縁むすび */
@@ -792,6 +793,35 @@
   #start .k-go .ic { width: 34px; height: 34px; color: #e9cf94; filter: drop-shadow(0 0 5px rgba(255,200,110,.45)); flex: none; }
   #start .k-go:hover, #start .k-go:active { border-color: rgba(255,214,140,.6); box-shadow: 0 0 18px rgba(255,200,110,.18); }
   #start .k-go:active { transform: scale(.97); }
+  /* 1枚に収める: 2回目からは、おかえり・おつとめ・お参り・境内・灯籠をスクロールなしで */
+  #start.kei { padding: 14px 18px; }
+  #start.kei .welcome-title, #start.kei .progress-card .collected, #start.kei .t-done { display: none; }   /* 縁の数は色の点で、整った一言は見出しで */
+  #start.kei .progress-card { padding: 8px 18px; margin-bottom: 12px; }
+  #start.kei .progress-card .streak { line-height: 1.8; }
+  #start.kei .progress-card .mini-dots { margin: 2px 0 2px; }
+  #start.kei .tsutome.zen .t-title { text-shadow: 0 0 12px rgba(255,224,158,.55); }
+  #start.kei .progress-card .toshi, #start.kei .progress-card .koku { margin-top: 4px; }
+  #start.kei .tsutome { margin: 0 0 14px; padding: 9px 14px 10px; width: min(100%, 440px); }
+  #start.kei .t-title { margin-bottom: 4px; font-size: 14px; }
+  #start.kei #t-list { display: flex; justify-content: space-around; }
+  #start.kei .t-row { flex-direction: column; gap: 3px; line-height: 1.4; font-size: 12.5px; letter-spacing: .04em; }
+  #start.kei .t-row .ic { width: 26px; height: 26px; }
+  #start.kei .t-row .t-long, #start.kei .t-row small { display: none; }
+  #start.kei .t-row .t-short { display: inline; }
+  #start.kei .t-done { margin-top: 4px; font-size: 13.5px; }
+  #start.kei .ask { margin-bottom: 10px; }
+  #start.kei .note { display: none; }   /* 息止めの注意は、こころえの画面にも出る */
+  #start.kei .keidai { margin-top: 16px; }
+  #start.kei .k-title { margin-bottom: 9px; }
+  #start.kei .k-grid { gap: 8px; }
+  #start.kei .k-go { min-height: 0; padding: 10px 2px 9px; gap: 5px; }
+  #start.kei .k-go .ic { width: 28px; height: 28px; }
+  #start.kei .modes button { padding: 9px 4px; line-height: 1.55; }
+  #start.kei .touro { margin-top: 14px; padding-bottom: 0; display: flex; align-items: center; justify-content: center; gap: 14px; }
+  #start.kei .tr-lamps { gap: 7px; margin-bottom: 0; }
+  #start.kei .tr-lamp { width: 15px; height: 25px; }
+  #start.kei .tr-text { line-height: 1.5; text-align: left; white-space: nowrap; }
+  #start .t-row .t-short { display: none; }
   /* 境内の灯籠: 通った日の数が節目に届くと、ひとつずつともる */
   #start .touro { margin-top: 30px; padding-bottom: 56px; }   /* 下の STARS BORN と重ならないように */
   #start .tr-lamps { display: flex; justify-content: center; align-items: flex-end; gap: 18px; margin-bottom: 10px; }
@@ -1348,20 +1378,20 @@
   <div class="oharae" id="oharae-note" style="display:none;"></div>
   <div class="ask">今日は、どんな時間にする？</div>
   <div class="modes">
-    <button data-mode="totonoeru">整える<small>4-4呼吸（日中の瞑想に）</small></button>
-    <button data-mode="shuchu">集中<small>ボックス呼吸 4-4-4-4</small></button>
-    <button data-mode="oyasumi">おやすみ<small>4-7-8呼吸（寝る前に）</small></button>
+    <button data-mode="totonoeru">整える<small>日中に</small></button>
+    <button data-mode="shuchu">集中<small>作業の前に</small></button>
+    <button data-mode="oyasumi">おやすみ<small>寝る前に</small></button>
   </div>
   <div class="note">※4-7-8呼吸は息を止める時間が長めです。苦しいときは無理せず「整える」へ。</div>
   <div class="keidai" id="keidai" style="display:none;">
     <div class="k-title"><i data-ic="torii"></i><span>境　内</span></div>
     <div class="k-grid">
       <div class="k-go" id="open-book-start" style="display:none;"><i data-ic="book"></i>御朱印帳</div>
-      <div class="k-go" id="open-nagame-start" style="display:none;"><i data-ic="sora"></i>空を<br>ながめる</div>
+      <div class="k-go" id="open-nagame-start" style="display:none;"><i data-ic="sora"></i>空をながめる</div>
       <div class="k-go" id="open-hounou-start" style="display:none;"><i data-ic="suzu"></i>奉納の舞</div>
       <div class="k-go" id="open-jinja-start" style="display:none;"><i data-ic="torii"></i>宇宙神社</div>
       <div class="k-go" id="open-ryu-start" style="display:none;"><i data-ic="uroko"></i>龍神様と、<br>空をゆく</div>
-      <a class="k-go" id="open-omamori-start" href="omamori/" style="display:none;"><i data-ic="mamori"></i>きょうの<br>御守</a>
+      <a class="k-go" id="open-omamori-start" href="omamori/" style="display:none;"><i data-ic="mamori"></i>きょうの御守</a>
     </div>
     <div class="touro" id="touro"></div>
   </div>
@@ -3462,24 +3492,26 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     document.getElementById('open-nagame-start').style.display = back ? '' : 'none';
     const box = document.getElementById('tsutome');
     box.style.display = back ? '' : 'none';
+    document.getElementById('start').classList.toggle('kei', back);
     if (!back) return;
     const t = tsutomeToday();
-    const items = [{ n: 'お参り', s: '今日のおみくじ', on: t.omairi, ic: 'hoshi' }];
-    if (collectedCount() >= 1) items.push({ n: '奉納の舞', s: '', on: t.hounou, ic: 'suzu' });
-    if (canJinja()) { const left = sanpaiLeft(); items.push({ n: '宇宙神社', s: left > 0 ? '参拝者 あと' + left + '人' : '五人をむかえました', on: left === 0, ic: 'torii' }); }
-    if ((save.counts.ryujin || 0) > 0) items.push({ n: '龍神様と、空をゆく', s: '今日の鱗', on: !!(save.ryu && save.ryu.day === localDate()), ic: 'uroko' });
-    if (omamoriOpen()) items.push({ n: 'きょうの御守', s: '', on: omamoriToday(), ic: 'mamori' });
+    const items = [{ n: 'お参り', k: 'お参り', s: '今日のおみくじ', on: t.omairi, ic: 'hoshi' }];
+    if (collectedCount() >= 1) items.push({ n: '奉納の舞', k: '奉納', s: '', on: t.hounou, ic: 'suzu' });
+    if (canJinja()) { const left = sanpaiLeft(); items.push({ n: '宇宙神社', k: '神社', s: left > 0 ? '参拝者 あと' + left + '人' : '五人をむかえました', on: left === 0, ic: 'torii' }); }
+    if ((save.counts.ryujin || 0) > 0) items.push({ n: '龍神様と、空をゆく', k: '龍神様', s: '今日の鱗', on: !!(save.ryu && save.ryu.day === localDate()), ic: 'uroko' });
+    if (omamoriOpen()) items.push({ n: 'きょうの御守', k: '御守', s: '', on: omamoriToday(), ic: 'mamori' });
     document.getElementById('t-list').innerHTML = items.map(it =>
-      '<div class="t-row' + (it.on ? ' on' : '') + '">' + icSvg(it.ic) + it.n + (it.s ? '<small>' + it.s + '</small>' : '') + '</div>').join('');
+      '<div class="t-row' + (it.on ? ' on' : '') + '">' + icSvg(it.ic) + '<span class="t-long">' + it.n + '</span><span class="t-short">' + it.k + '</span>' + (it.s ? '<small>' + it.s + '</small>' : '') + '</div>').join('');
     const all = items.every(it => it.on);
     document.getElementById('t-done').textContent = all ? '今日のおつとめ、すべて整いました' : '';
     box.classList.toggle('zen', all);
+    box.querySelector('.t-title').textContent = all ? '今日のおつとめ、すべて整いました' : '今日のおつとめ';
     if (all && !save.hibi.includes(t.day)) { save.hibi.push(t.day); persist(); }   // 日々の印（御朱印帳）
     const n = save.kayoi.n, lit = TOURO_HI.filter(x => n >= x).length, next = TOURO_HI.find(x => n < x);
     document.getElementById('touro').innerHTML =
       '<div class="tr-lamps">' + TOURO_HI.map((x, i) => TOURO_SVG.replace('{on}', i < lit ? ' on' : '')).join('') + '</div>' +
       '<div class="tr-text">通った日　<b>' + n + '</b> 日' +
-      '<small>' + (next ? 'あと ' + (next - n) + ' 日で、境内の灯籠がひとつともります' : '境内の灯籠が、すべてともりました') + '</small></div>';
+      '<small>' + (next ? 'あと ' + (next - n) + ' 日で、灯籠がひとつ' : '灯籠が、すべてともりました') + '</small></div>';
   }
   function populateWelcome() {
     updateKoku();
