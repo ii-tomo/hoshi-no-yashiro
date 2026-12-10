@@ -756,6 +756,42 @@
     cursor: pointer; border-bottom: 1px solid rgba(150,150,200,.3); padding-bottom: 2px;
   }
   #start .book-link:hover { color: #d8d8f2; }
+  /* 今日のおつとめ（2026-12-10・正本は CONCEPT.md「境内と今日のおつとめ」）。おつとめに灯（あかり）がともる */
+  #start .tsutome {
+    background: rgba(255,255,255,.04); border-radius: 12px;
+    padding: 12px 22px 14px; margin: -14px 0 30px; min-width: min(300px, 100%);
+  }
+  #start .t-title { text-align: center; color: #ffe09e; font-size: 14.5px; letter-spacing: .25em; text-indent: .25em; margin-bottom: 6px; }
+  #start .t-row { display: flex; align-items: center; gap: 12px; font-size: 14.5px; color: #a8a8d0; letter-spacing: .1em; line-height: 2.2; }
+  #start .t-row small { margin-left: auto; padding-left: 14px; font-size: 12.5px; color: #8a8ab8; letter-spacing: .08em; }
+  #start .t-hi { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(160,160,210,.4); transition: all 1.2s; }
+  #start .t-row.on { color: #ece2c6; }
+  #start .t-row.on .t-hi {
+    border-color: transparent;
+    background: radial-gradient(circle, #fff8e4 0%, #ffd889 42%, rgba(255,196,110,.35) 70%, transparent 100%);
+    box-shadow: 0 0 10px 3px rgba(255,204,120,.5);
+  }
+  #start .t-done { text-align: center; margin-top: 8px; font-size: 14.5px; letter-spacing: .15em; color: #ffe09e; text-shadow: 0 0 12px rgba(255,224,158,.5); }
+  #start .t-done:empty { display: none; }
+  /* 境内の行き先（2026-12-10）。後から足した遊びの入口を、同じ形でここに集める */
+  #start .keidai { margin-top: 30px; width: min(100%, 440px); text-align: center; }
+  #start .k-title { font-size: 13px; color: #9a9ac8; letter-spacing: .45em; text-indent: .45em; margin-bottom: 12px; }
+  #start .k-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  #start .k-go {
+    display: block; text-decoration: none; cursor: pointer;
+    padding: 12px 6px; border-radius: 6px;
+    border: 1px solid rgba(160,160,220,.32); background: rgba(20,20,50,.45);
+    color: #cfcfee; font-size: 14.5px; letter-spacing: .06em; line-height: 1.6; white-space: nowrap;
+  }
+  #start .k-go:hover { background: rgba(40,40,90,.7); }
+  /* 境内の灯籠: 通った日の数が節目に届くと、ひとつずつともる */
+  #start .touro { margin-top: 24px; padding-bottom: 56px; }   /* 下の STARS BORN と重ならないように */
+  #start .tr-lamps { display: flex; justify-content: center; gap: 16px; margin-bottom: 8px; }
+  #start .tr-lamp { width: 11px; height: 17px; border-radius: 3px 3px 5px 5px; border: 1px solid rgba(210,180,130,.35); }
+  #start .tr-lamp.on { border-color: transparent; background: linear-gradient(#fff0c4, #ffbe62); box-shadow: 0 0 12px 3px rgba(255,190,100,.45); }
+  #start .tr-text { font-size: 13.5px; color: #a8a8d0; letter-spacing: .12em; line-height: 1.9; }
+  #start .tr-text b { color: #ffe09e; font-weight: normal; font-size: 16px; }
+  #start .tr-text small { display: block; font-size: 12.5px; color: #8a8ab8; }
 
   /* 御朱印帳（図鑑） */
   #goshuincho .book-title {
@@ -940,6 +976,15 @@
   #goshuincho .share-link:hover { color: #d8d8f2; }
   /* 御朱印帳「初詣」: 年ごとの今年の一柱 */
   #goshuincho .hatsu-section { width: min(86vw, 360px); margin-bottom: 26px; border-bottom: 1px solid rgba(150,150,200,.2); padding-bottom: 22px; text-align: center; }
+  /* 日々の印（2026-12-10）: 今日のおつとめが全部ともった日に、印がひとつ。暦のように並び、休んだ日は空いたまま */
+  #goshuincho .hibi-section { margin-bottom: 22px; text-align: center; }
+  #goshuincho .hibi-head { font-size: 13.5px; color: #b8b8dd; letter-spacing: .12em; line-height: 1.9; margin-bottom: 8px; }
+  #goshuincho .hibi-head b { color: #ffe09e; font-weight: normal; font-size: 16px; }
+  #goshuincho .hibi-cal { display: grid; grid-template-columns: repeat(7, 34px); gap: 6px; justify-content: center; }
+  #goshuincho .hibi-cal span { height: 34px; line-height: 34px; font-size: 12.5px; color: #6a6a96; border-radius: 50%; }
+  #goshuincho .hibi-cal span.wd { color: #8a8ab8; height: 22px; line-height: 22px; }
+  #goshuincho .hibi-cal span.in { color: #fff4d8; background: radial-gradient(circle, rgba(255,214,130,.55) 0%, rgba(255,190,100,.22) 60%, transparent 72%); text-shadow: 0 0 8px rgba(255,210,130,.9); }
+  #goshuincho .hibi-cal span.today { outline: 1px solid rgba(255,224,158,.4); }
   #goshuincho .hatsu-row { margin-bottom: 14px; }
   #goshuincho .hatsu-row .h-year { font-size: 12.5px; color: #c8b078; letter-spacing: .25em; }
   #goshuincho .hatsu-row .h-name { font-size: 16px; color: #eeeeff; letter-spacing: .25em; margin: 2px 0; }
@@ -1285,6 +1330,11 @@
       <div class="koku" id="w-koku"></div>
     </div>
   </div>
+  <div class="tsutome" id="tsutome" style="display:none;">
+    <div class="t-title">今日のおつとめ</div>
+    <div id="t-list"></div>
+    <div class="t-done" id="t-done"></div>
+  </div>
   <div class="oharae" id="oharae-note" style="display:none;"></div>
   <div class="ask">今日は、どんな時間にする？</div>
   <div class="modes">
@@ -1293,11 +1343,18 @@
     <button data-mode="oyasumi">おやすみ<small>4-7-8呼吸（寝る前に）</small></button>
   </div>
   <div class="note">※4-7-8呼吸は息を止める時間が長めです。苦しいときは無理せず「整える」へ。</div>
-  <div class="book-link" id="open-hounou-start" style="display:none;">奉納の舞をささげる</div>
-  <div class="book-link" id="open-jinja-start" style="display:none;">宇宙神社へまいる</div>
-  <div class="book-link" id="open-ryu-start" style="display:none;">龍神様と、空をゆく</div>
-  <div class="book-link" id="open-book-start" style="display:none;">御朱印帳をひらく</div>
-  <a class="book-link" id="open-omamori-start" href="omamori/" style="display:none;">きょうの御守をいただく</a>
+  <div class="keidai" id="keidai" style="display:none;">
+    <div class="k-title">境内</div>
+    <div class="k-grid">
+      <div class="k-go" id="open-book-start" style="display:none;">御朱印帳</div>
+      <div class="k-go" id="open-nagame-start" style="display:none;">空をながめる</div>
+      <div class="k-go" id="open-hounou-start" style="display:none;">奉納の舞</div>
+      <div class="k-go" id="open-jinja-start" style="display:none;">宇宙神社</div>
+      <div class="k-go" id="open-ryu-start" style="display:none;">龍神様と、空をゆく</div>
+      <a class="k-go" id="open-omamori-start" href="omamori/" style="display:none;">きょうの御守</a>
+    </div>
+    <div class="touro" id="touro"></div>
+  </div>
 </div>
 
 <!-- 初詣の柏手（鳥居をくぐったあと。画面のどこに二度ふれても柏手が鳴る） -->
@@ -1329,10 +1386,8 @@
   <div class="q" id="after-q">新しい神様との縁が、結ばれました。</div>
   <div class="btns">
     <button id="btn-again">もうひと巡り<small>つづけて呼吸する</small></button>
-    <button id="btn-hounou">奉納の舞<small>結んだ縁に、祝詞をささげる</small></button>
-    <button id="btn-jinja" style="display:none;">宇宙神社<small>参拝者のねがいを、とりつぐ</small></button>
     <button id="btn-nenga" style="display:none;">この縁を、わけあう<small>今年の一柱を、年賀の一枚に</small></button>
-    <button id="btn-finish">今日はここまで</button>
+    <button id="btn-keidai">境内にもどる<small>おつとめと、ほかの遊び</small></button>
   </div>
 </div>
 
@@ -1361,7 +1416,7 @@
   <div class="stats" id="hounou-stats"></div>
   <div class="btns">
     <button id="hounou-again">もうひと舞<small>つづけてささげる</small></button>
-    <button id="hounou-to-finish">今日はここまで</button>
+    <button id="hounou-to-finish">境内にもどる</button>
   </div>
 </div>
 
@@ -1403,16 +1458,6 @@
 <div id="ryu-word"></div>
 <button id="ryu-back" type="button">もどる</button>
 
-<!-- 締め -->
-<div class="overlay hidden" id="finish">
-  <div class="msg">今日の分は、整いました。</div>
-  <div class="stats" id="finish-stats"></div>
-  <div class="btns">
-    <button id="open-book-finish">御朱印帳をみる<small>集めた神様をながめる</small></button>
-    <button id="btn-close">空をながめる<small>また明日、お参りください</small></button>
-  </div>
-</div>
-
 <!-- 御朱印帳（図鑑） -->
 <div class="overlay hidden" id="goshuincho">
   <div class="book-title">御朱印帳</div>
@@ -1437,6 +1482,11 @@
       <div class="share-link" id="g-sugata">しらべを聴く ─ お姿をながめる</div>
       <div class="share-link" id="g-share">この縁を、わけあう</div>
     </div>
+  </div>
+  <div class="hibi-section" id="hibi-section" style="display:none;">
+    <div class="book-subhead">日々の印</div>
+    <div class="hibi-head" id="hibi-head"></div>
+    <div class="hibi-cal" id="hibi-cal"></div>
   </div>
   <div class="hatsu-section" id="hatsu-section" style="display:none;">
     <div class="book-subhead">初詣</div>
@@ -2188,6 +2238,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   save.streak = save.streak || 0;
   save.lastDay = save.lastDay || '';
   save.bornToday = save.bornToday || 0;
+  // 今日のおつとめ・日々の印・通った日の数（2026-12-10・正本は CONCEPT.md「境内と今日のおつとめ」）
+  save.tsutome = save.tsutome || { day: '', omairi: false, hounou: false };
+  save.hibi = save.hibi || [];   // おつとめが全部ともった日
+  // 通った日の数（休んでも減らない）。2026-12-10 より前の記録はないので、はじめは続けた日数から
+  save.kayoi = save.kayoi || { n: save.streak || 0, last: save.lastDay || '' };
   save.hideHowto = save.hideHowto || false;
   save.firstMet = save.firstMet || {};  // 神様ごとに初めて出会った日
   save.lastKotoba = save.lastKotoba || {};  // 神様ごとに、前回の「今日のことば」（つづけて同じ言葉を出さないため）
@@ -2423,6 +2478,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       save.bornToday = 0;
       firstOfDay = true;
     }
+    tsutomeToday().omairi = true;   // 今日のおつとめ: お参り
+    markKayoi();
 
     stepRyujin();   // このお参りを、龍神様への歩みに数える
     // 初詣（その年はじめてのお参り）は、八柱から今年の一柱。運勢はみんな大吉。
@@ -3282,7 +3339,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     start: document.getElementById('start'),
     howto: document.getElementById('howto'),
     after: document.getElementById('after'),
-    finish: document.getElementById('finish'),
     goshuincho: document.getElementById('goshuincho'),
     shugoshin: document.getElementById('shugoshin'),
     kashiwade: document.getElementById('kashiwade'),
@@ -3309,9 +3365,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         (save.born > 0 && collectedCount() >= 1) ? '' : 'none';
       document.getElementById('open-jinja-start').style.display = canJinja() ? '' : 'none';
       document.getElementById('open-ryu-start').style.display = (save.counts.ryujin || 0) > 0 ? '' : 'none';   // 龍神様と縁を結んだ人だけ
-    }
-    if (name === 'after') {
-      document.getElementById('btn-jinja').style.display = canJinja() ? '' : 'none';
+      populateKeidai();
     }
     for (const [k, el] of Object.entries(overlays)) {
       el.classList.toggle('hidden', k !== name);
@@ -3363,6 +3417,45 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     st.style.setProperty('--koku', "url('" + sugataImg(k) + "')");
     st.style.setProperty('--kc', rgbOf(k.color));
     document.getElementById('w-koku').textContent = 'いまは、' + k.name + 'の刻';
+  }
+  // ===== 境内・今日のおつとめ・灯籠（2026-12-10・正本は CONCEPT.md「境内と今日のおつとめ」）=====
+  function tsutomeToday() {
+    const t = localDate(nowDate());
+    if (save.tsutome.day !== t) save.tsutome = { day: t, omairi: false, hounou: false };   // 日がかわると灯は消えて、また一から
+    return save.tsutome;
+  }
+  function markKayoi() {   // 通った日の数（その日はじめて神様をむかえたら、ひとつ）
+    const t = localDate(nowDate());
+    if (save.kayoi.last !== t) { save.kayoi.n++; save.kayoi.last = t; }
+  }
+  function omamoriToday() {   // きょうの御守（同じサイトの記録 kyou-no-omamori を読むだけ。書かない）
+    try { const o = JSON.parse(localStorage.getItem('kyou-no-omamori') || '{}'); return !!(o.days && o.days[localDate()]); } catch { return false; }
+  }
+  const TOURO_HI = [7, 30, 100, 200, 365];   // 通った日の数がここに届くと、境内の灯籠がひとつともる
+  function populateKeidai() {
+    const back = save.born > 0;
+    document.getElementById('keidai').style.display = back ? '' : 'none';
+    document.getElementById('open-book-start').style.display = back ? '' : 'none';
+    document.getElementById('open-nagame-start').style.display = back ? '' : 'none';
+    const box = document.getElementById('tsutome');
+    box.style.display = back ? '' : 'none';
+    if (!back) return;
+    const t = tsutomeToday();
+    const items = [{ n: 'お参り', s: '今日のおみくじ', on: t.omairi }];
+    if (collectedCount() >= 1) items.push({ n: '奉納の舞', s: '', on: t.hounou });
+    if (canJinja()) { const left = sanpaiLeft(); items.push({ n: '宇宙神社', s: left > 0 ? '参拝者 あと' + left + '人' : '五人をむかえました', on: left === 0 }); }
+    if ((save.counts.ryujin || 0) > 0) items.push({ n: '龍神様と、空をゆく', s: '今日の鱗', on: !!(save.ryu && save.ryu.day === localDate()) });
+    if (omamoriOpen()) items.push({ n: 'きょうの御守', s: '', on: omamoriToday() });
+    document.getElementById('t-list').innerHTML = items.map(it =>
+      '<div class="t-row' + (it.on ? ' on' : '') + '"><span class="t-hi"></span>' + it.n + (it.s ? '<small>' + it.s + '</small>' : '') + '</div>').join('');
+    const all = items.every(it => it.on);
+    document.getElementById('t-done').textContent = all ? '今日のおつとめ、すべて整いました' : '';
+    if (all && !save.hibi.includes(t.day)) { save.hibi.push(t.day); persist(); }   // 日々の印（御朱印帳）
+    const n = save.kayoi.n, lit = TOURO_HI.filter(x => n >= x).length, next = TOURO_HI.find(x => n < x);
+    document.getElementById('touro').innerHTML =
+      '<div class="tr-lamps">' + TOURO_HI.map((x, i) => '<span class="tr-lamp' + (i < lit ? ' on' : '') + '"></span>').join('') + '</div>' +
+      '<div class="tr-text">通った日　<b>' + n + '</b> 日' +
+      '<small>' + (next ? 'あと ' + (next - n) + ' 日で、境内の灯籠がひとつともります' : '境内の灯籠が、すべてともりました') + '</small></div>';
   }
   function populateWelcome() {
     updateKoku();
@@ -3437,6 +3530,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     el.innerHTML = html;
   }
   populateOharae();
+  populateKeidai();   // 境内（今日のおつとめ・行き先・灯籠）
 
   // ===== オープニング（初回のみ。社の戸→語りつきの物語→タイトル）=====
   // 出すかどうかは<head>の同期スクリプトが決める（完全初回かつ動きを減らす設定でないとき）
@@ -3668,6 +3762,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     renderMeguriBook();
     renderJourenBook();
     renderHatsuBook();
+    renderHibiBook();
     bookDetail.innerHTML = 'ひとつ選ぶと、その神様のことが読めます。';
     document.getElementById('book-hounou').textContent = save.hounouCount > 0
       ? '奉納の舞 ' + save.hounouCount + ' 度　届いた祝詞 ' + save.noritoTotal
@@ -3676,11 +3771,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     state = 'goshuincho';
   }
   function closeBook() {
-    if (bookReturn === 'finish') { state = 'finish'; showOverlay('finish'); }
-    else { populateWelcome(); populateOharae(); state = 'title'; showOverlay('start'); }
+    populateWelcome(); populateOharae(); state = 'title'; showOverlay('start');
   }
   document.getElementById('open-book-start').addEventListener('click', () => openBook('start'));
-  document.getElementById('open-book-finish').addEventListener('click', () => openBook('finish'));
   document.getElementById('book-close').addEventListener('click', closeBook);
 
   // ===== 縁むすび（Phase 3・正本は docs/CONCEPT.md）=====
@@ -4075,6 +4168,22 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   }
   // 御朱印帳「常連さんの絵馬」（まだ会っていない人は、呼び名も伏せる）
   // 御朱印帳「初詣」: 年ごとの今年の一柱（新しい年が上）。初詣をした年がなければ章ごと出さない
+  function renderHibiBook() {   // 日々の印（今月の暦）
+    document.getElementById('hibi-section').style.display = save.born > 0 ? '' : 'none';
+    const now = nowDate(), y = now.getFullYear(), m = now.getMonth(), today = localDate(now);
+    const kongetsu = save.hibi.filter(d => d.startsWith(today.slice(0, 7))).length;
+    document.getElementById('hibi-head').innerHTML = save.hibi.length
+      ? (m + 1) + '月の印　<b>' + kongetsu + '</b>　・　これまでに　<b>' + save.hibi.length + '</b>'
+      : '今日のおつとめが全部ともった日に、<br>印がひとつ押されます';
+    let html = '日月火水木金土'.split('').map(w => '<span class="wd">' + w + '</span>').join('');
+    const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    for (let i = 0; i < first; i++) html += '<span></span>';
+    for (let d = 1; d <= days; d++) {
+      const key = localDate(new Date(y, m, d));
+      html += '<span class="' + (save.hibi.includes(key) ? 'in' : '') + (key === today ? ' today' : '') + '">' + d + '</span>';
+    }
+    document.getElementById('hibi-cal').innerHTML = html;
+  }
   function renderHatsuBook() {
     const years = Object.keys(save.hatsumoude).sort().reverse();
     document.getElementById('hatsu-section').style.display = years.length ? '' : 'none';
@@ -4506,6 +4615,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       save.lastDay = today;
       save.bornToday = 0;
     }
+    markKayoi();
     save.noritoHeld -= MUSUBI_COST;
     save.born++;
     save.bornToday++;
@@ -6317,6 +6427,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     state = 'hounou-end';
     hounou.closing = true;
     save.hounouCount++;
+    tsutomeToday().hounou = true;   // 今日のおつとめ: 奉納の舞
     save.noritoTotal += hounou.hits;
     save.noritoHeld += hounou.hits;   // 手持ちにも加わる（縁むすびで使える）
     persist();
@@ -6468,18 +6579,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
   document.getElementById('btn-again').addEventListener('click', () => beginOmairi());
 
-  function showFinish() {
-    state = 'finish';
-    document.getElementById('finish-stats').innerHTML =
-      '今日むかえた神様　' + save.bornToday + '柱<br>' +
-      '連続 ' + save.streak + '日目のお参り';
-    showOverlay('finish');
-  }
-  document.getElementById('btn-finish').addEventListener('click', showFinish);
+  // お参りのあとは「もうひと巡り」か「境内にもどる」の2つ（2026-12-10）。前の締め画面「今日の分は、整いました」は、境内の今日のおつとめへ引っ越した
+  document.getElementById('btn-keidai').addEventListener('click', goKeidai);
 
   // 奉納の舞への入り口と出口
   document.getElementById('open-hounou-start').addEventListener('click', () => openHounou('start'));
-  document.getElementById('btn-hounou').addEventListener('click', () => openHounou('after'));
   document.getElementById('hounou-start').addEventListener('click', () => {
     save.seenHounouIntro = true;
     persist();
@@ -6490,7 +6594,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     else { state = 'title'; showOverlay('start'); }
   });
   document.getElementById('hounou-again').addEventListener('click', () => startHounou());
-  document.getElementById('hounou-to-finish').addEventListener('click', showFinish);
+  document.getElementById('hounou-to-finish').addEventListener('click', goKeidai);
 
   // 空をながめる: その人が生んだ星の空を、カメラがゆっくり大きく漂う（人によって見える景色がちがう）。
   // ふれると、はじめの画面へ（2026-12-05 本人「空眺めるなら、空眺めた画像とか動画でもいいから見たい」「その人によって見る景色が違うっていうのが最高にいい」。
@@ -6498,7 +6602,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   let nagameT = 0;      // ながめはじめてからの秒
   let nagameAmt = 0;    // 漂いの大きさ（0＝ふだん、1＝ながめ。ゆっくり移る）
   let nagameHint = false;
-  document.getElementById('btn-close').addEventListener('click', () => {
+  document.getElementById('open-nagame-start').addEventListener('click', () => {   // 境内から（2026-12-10。前は締め画面にしかなく、本人も探した）
     state = 'idle';
     showOverlay(null);
     setHint('');
@@ -6508,7 +6612,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     dotsEl.style.opacity = '0';
     breathWrap.style.opacity = '0';
   });
-  function endNagame() {
+  function endNagame() { goKeidai(); }
+  // 境内（はじめの画面）へもどる。どの遊びのあとも、ここへ（2026-12-10「迷ったら境内にもどれば全部ある」）
+  function goKeidai() {
     setHint('');
     counterEl.style.opacity = '';
     dotsEl.style.opacity = '';
@@ -6527,7 +6633,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
   // 宇宙神社への入り口と出口（Phase 4.0）
   document.getElementById('open-jinja-start').addEventListener('click', () => openJinja('start'));
-  document.getElementById('btn-jinja').addEventListener('click', () => openJinja('after'));
   document.getElementById('open-jinja-book').addEventListener('click', function () {
     if (this.classList.contains('dim')) return;
     openJinja('book');
