@@ -76,6 +76,10 @@
     width: 90px; height: 90px;
     transition: opacity 1s;
   }
+  /* 社の名が灯る場面と境内（はじめの画面）では、呼吸のリングを出さない（2026-12-10 本人「下の呼吸の丸の絵だけは嫌」）。呼吸がはじまれば戻る */
+  .op-first #breath-wrap, .op-kaeri #breath-wrap,
+  body:has(#opening.on:not(.hidden)) #breath-wrap,
+  body:has(#start:not(.hidden)) #breath-wrap { opacity: 0 !important; }
   #breath-ring {
     position: absolute; inset: 0;
     border: 1.5px solid rgba(180,180,255,.55);
