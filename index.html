@@ -3024,10 +3024,22 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       if (musubi && !musubi.done) { holding = true; setHint(''); }  // ふれたまま、ひと呼吸
     } else if (state === 'jinja') {
       if (sanpaisha && sanpaisha.state === 'waiting') openToritsugi();  // 参拝者の光にふれる（画面のどこでも）
-    } else if (state === 'idle') {
-      if (nagameT > 1.5) endNagame(); // 空をながめたあと、ふれるとはじめの画面へ（押した指がそのまま触れても戻らないよう、すこし間をおく）
     }
   });
+  // 空をながめたあと、ふれるとはじめの画面へ（押した指がそのまま触れても戻らないよう、すこし間をおく）。
+  // ふれた瞬間（pointerdown）ではなく、指を離したあと（click）で戻す（2026-12-10 本人「まだ呼吸が始まる」）。
+  // ふれた瞬間に戻すと、スマホでは指を離したときの「押した」が、そこに出たはじめの画面の「整える」に届き、すぐ呼吸が始まっていた
+  let nagameEndAt = -1e9;
+  window.addEventListener('click', (e) => {
+    if (state !== 'idle' || nagameT <= 1.5) return;
+    if (e.target.closest && e.target.closest('button, .overlay, label, #jinja-hud, #guardian-reveal, #shirabe')) return;
+    nagameEndAt = performance.now();
+    endNagame();
+  });
+  // 念のため、戻ってすぐ（0.6秒）は、はじめの画面のボタンを押したことにしない
+  window.addEventListener('click', (e) => {
+    if (performance.now() - nagameEndAt < 600 && e.target.closest && e.target.closest('#start')) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   window.addEventListener('pointermove', (e) => {
     if (holding) updateHoldTarget(e.clientX, e.clientY);
   });
