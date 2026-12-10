@@ -20,6 +20,11 @@
          !localStorage.getItem('hoshi-no-yashiro')) {
       document.documentElement.classList.add('op-first');
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('op-calm');
+    } else if (!new URLSearchParams(location.search).toString().replace(/^v=[^&]*$/, '')) {
+      // 2回目から: アプリを開くたび、社の名が灯る場面から（2026-12-10 本人「アプリ立ち上げるとパッとこの最初の画面になっちゃうと」）。
+      // 境内が一瞬見えないよう、ここで隠して暗い空から始める。?付きの入口（初詣・守護神など）では出さない
+      document.documentElement.classList.add('op-kaeri');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('op-calm');
     }
   } catch (e) {}
 </script>
@@ -427,6 +432,9 @@
      module読み込み後はJSが .on と #start の hidden で引き継ぐ */
   .op-first #start { opacity: 0; visibility: hidden; } /* オープニングが引き継ぐまで隠す */
   .entry-shugoshin #start { opacity: 0; visibility: hidden; } /* 守護神の入口が引き継ぐまで隠す */
+  .op-kaeri #start { opacity: 0; visibility: hidden; }   /* 2回目から: 社の名が灯るまで境内を隠す */
+  .op-kaeri #opening { display: flex; }
+  .op-kaeri #op-gate { display: none; }
   #opening { display: none; }
   .op-first #opening, #opening.on { display: flex; }
   #opening {
@@ -3742,6 +3750,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   // 境内の「参拝のしおり」を押したら印をつけ、戻ってきた（戻る／しおりの「星の社を、ひらく」）ときに流す。物語の語りは流さない
   function titleOnce() {
     const op = document.getElementById('opening');
+    document.documentElement.classList.remove('op-kaeri');   // ここからはJSが表示を持つ
     const title = document.getElementById('op-title');
     const gather = document.getElementById('op-gather');
     document.getElementById('op-gate').classList.add('gone');
@@ -3775,7 +3784,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       gather.style.display = 'none';
       op.classList.add('lift2');
       title.classList.add('show');
-      t2 = setTimeout(finish, 6500);
+      t2 = setTimeout(finish, 5000);
     }, 2100);
     setTimeout(() => op.addEventListener('click', finish), 400);   // しおりから戻ったときのタップが、そのまま閉じないように
   }
@@ -3787,7 +3796,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (m && save.born > 0 && state === 'title') titleOnce();
   }
   window.addEventListener('pageshow', (e) => { if (e.persisted) shioriKaeri(); });   // 「戻る」で、前の画面がそのまま戻ってきたとき
-  setTimeout(shioriKaeri, 0);   // しおりの「星の社を、ひらく」などで、開きなおしたとき
+  setTimeout(() => {   // 開いたとき（しおりの「星の社を、ひらく」で開きなおしたときも）
+    try { sessionStorage.removeItem('hoshi-shiori'); } catch (e) {}
+    const kaeri = document.documentElement.classList.contains('op-kaeri');
+    if (kaeri && save.born > 0 && state === 'title') titleOnce();
+    else if (kaeri) document.documentElement.classList.remove('op-kaeri');   // 星をまだ生んでいない人などは、そのまま
+  }, 0);
 
   // ===== 御朱印帳（図鑑）=====
   const bookGrid = document.getElementById('book-grid');
