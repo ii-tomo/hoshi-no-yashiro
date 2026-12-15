@@ -1151,6 +1151,34 @@
     text-underline-offset: 4px;
   }
   #goshuincho .guide-link:hover { color: #d8d8f2; }
+  /* ご縁の写し（記録を別の端末・ブラウザへうつす。2026-12-16） */
+  #goshuincho .utsushi-link, #start .utsushi-link {
+    display: block; cursor: pointer; text-align: center; font-size: 13.5px; color: #b0b0d6; letter-spacing: .12em;
+    text-decoration: underline dotted rgba(150,150,200,.5); text-underline-offset: 4px;
+  }
+  #goshuincho .utsushi-link { margin-bottom: 20px; padding: 6px 0; }
+  #start .utsushi-link { margin: 18px 0 10px; padding: 8px 12px; }
+  #utsushi { justify-content: flex-start; padding-top: 40px; background: rgba(6,6,24,.97); }
+  #utsushi > * { flex-shrink: 0; width: min(100%, 420px); text-align: center; }
+  #utsushi .u-title { font-size: 22px; color: #ffe9a8; letter-spacing: .3em; text-indent: .3em; margin-bottom: 14px; text-shadow: 0 0 16px rgba(255,214,140,.45); }
+  #utsushi .u-lead { font-size: 15px; line-height: 2; letter-spacing: .06em; color: #c8c8e8; margin-bottom: 26px; }
+  #utsushi .u-sub { font-size: 16px; color: #e9cf94; letter-spacing: .16em; margin-bottom: 12px; }
+  #utsushi textarea {
+    display: block; width: 100%; height: 92px; padding: 10px 12px; margin-bottom: 12px; resize: none; text-align: left;
+    font-family: inherit; font-size: 16px; line-height: 1.5; word-break: break-all;
+    color: #ececff; background: rgba(10,10,32,.8); border: 1px solid rgba(160,160,220,.45); border-radius: 8px;
+    user-select: text; -webkit-user-select: text;
+  }
+  #utsushi button { letter-spacing: .12em; margin-bottom: 10px; }
+  #utsushi button:disabled { opacity: .45; }
+  #utsushi .u-kin { border-color: rgba(255,214,140,.7); color: #ffe9a8; }
+  #utsushi .u-note { font-size: 14px; line-height: 1.9; color: #a8a8d0; letter-spacing: .04em; margin-bottom: 30px; }
+  #utsushi .u-shirase { font-size: 15px; line-height: 1.9; color: #ffc9a8; margin: 2px 0 14px; }
+  #utsushi .u-shirase:empty { display: none; }
+  #utsushi .u-card { border: 1px solid rgba(255,214,140,.4); border-radius: 10px; padding: 14px 12px; margin: 4px 0 12px; font-size: 15px; line-height: 2; background: rgba(20,20,50,.5); }
+  #utsushi .u-card b { color: #ffe09e; font-weight: normal; font-size: 18px; }
+  #utsushi .u-card .ima { color: #a8a8d0; border-top: 1px solid rgba(160,160,220,.25); margin-top: 8px; padding-top: 8px; }
+  #utsushi .u-card .ima b { color: #c8c8e8; }
 
   /* 縁むすび: 二柱えらび */
   #musubi-select .m-lead { font-size: clamp(12.5px, 2.2vw, 13px); line-height: 2.2; letter-spacing: .12em; color: #b8b8dd; text-align: center; margin-bottom: 12px; }
@@ -1411,6 +1439,26 @@
     </div>
     <div class="touro" id="touro"></div>
   </div>
+  <div class="utsushi-link" id="open-utsushi-start">前の端末から、ご縁を写す</div>
+</div>
+
+<!-- ご縁の写し: 記録をことばにして、別の端末・ブラウザへうつす -->
+<div class="overlay hidden" id="utsushi">
+  <div class="u-title">ご縁の写し</div>
+  <div class="u-lead">結んだご縁を、別の端末へ。<br>端末を変えても、つづきからお参りできます。</div>
+  <div id="u-dasu">
+    <div class="u-sub">この端末の、ご縁を写す</div>
+    <textarea id="u-out" readonly aria-label="ご縁の写し"></textarea>
+    <button class="u-kin" id="u-copy" style="width:100%;">写しを、コピーする</button>
+    <div class="u-note" id="u-copy-note">ご自分のLINE（Keepメモなど）に、<br>貼っておいてください。</div>
+  </div>
+  <div class="u-sub">前の端末の、写しをおさめる</div>
+  <textarea id="u-in" placeholder="ここに、貼ってください" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="写しを貼るところ"></textarea>
+  <button id="u-miru">なかを、たしかめる</button>
+  <div class="u-shirase" id="u-shirase" role="alert"></div>
+  <div id="u-naka"></div>
+  <button id="u-modosu" style="display:none;">ひとつ前の記録に、もどす</button>
+  <button id="utsushi-close">とじる</button>
 </div>
 
 <!-- 初詣の柏手（鳥居をくぐったあと。画面のどこに二度ふれても柏手が鳴る） -->
@@ -1574,6 +1622,7 @@
   <div class="book-hounou" id="book-hounou"></div>
   <div class="musubi-link" id="share-book">御朱印帳を、わけあう</div>
   <div class="book-note" id="book-note">八柱すべてと縁を結ぶと、龍神様が姿を現す。</div>
+  <div class="utsushi-link" id="open-utsushi-book">ご縁の写し ─ 別の端末でつづける</div>
   <a class="guide-link" href="./guide.html">はじめかたガイドを、ひらく</a>
   <button id="book-close">とじる</button>
 </div>
@@ -2339,7 +2388,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   // 龍神様と空をゆく: 「龍神様を育てる」に作り直したので、前の作り（粒子の龍）でいただいた鱗を一度だけ白紙にする。
   // 卵から生まれるところから、みんな同じにはじめてもらう（2026-11-17 本人「もうリセットして明日からにすればいい」）。空をゆいた回数（ゆく先の星の順）だけ残す
   if (save.ryu && save.ryu.v !== 2) save.ryu = { uroko: 0, day: '', count: save.ryu.count || 0, v: 2 };
-  function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
+  let utsushiChu = false;   // ご縁の写しで記録を入れかえて、開きなおすまでのあいだ（古い記録で上書きしない）
+  function persist() { if (utsushiChu) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
   function allEightMet() { return KAMI.filter(k => !k.hidden).every(k => (save.counts[k.id] || 0) > 0); }
   function localDate(d) { return (d || new Date()).toLocaleDateString('sv-SE'); }
 
@@ -3396,6 +3446,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     howto: document.getElementById('howto'),
     after: document.getElementById('after'),
     goshuincho: document.getElementById('goshuincho'),
+    utsushi: document.getElementById('utsushi'),
     shugoshin: document.getElementById('shugoshin'),
     kashiwade: document.getElementById('kashiwade'),
     'shugoshin-after': document.getElementById('shugoshin-after'),
@@ -3504,6 +3555,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const TOURO_HI = [7, 30, 100, 200, 365];   // 通った日の数がここに届くと、境内の灯籠がひとつともる
   function populateKeidai() {
     const back = save.born > 0;
+    document.getElementById('open-utsushi-start').textContent = back ? 'ご縁の写し ─ 別の端末でつづける' : '前の端末から、ご縁を写す';
     document.getElementById('keidai').style.display = back ? '' : 'none';
     document.getElementById('open-book-start').style.display = back ? '' : 'none';
     document.getElementById('open-nagame-start').style.display = back ? '' : 'none';
@@ -3908,6 +3960,134 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   }
   document.getElementById('open-book-start').addEventListener('click', () => openBook('start'));
   document.getElementById('book-close').addEventListener('click', closeBook);
+
+  // ===== ご縁の写し（2026-12-16・本人「星の社もそうしてあげた方が優しいよね」）=====
+  // 記録は端末のブラウザの中だけにあるので、端末を変えたり、LINEの中で開いたりすると別の記録になる。
+  // 記録（星の社＋きょうの御守）をひとつの文字列にして、自分で貼りうつしてもらう。サーバーには送らない・暗号ではない
+  const OMAMORI_KEY = 'kyou-no-omamori';
+  const MAE_KEY = 'hoshi-no-yashiro-mae';   // 入れかえる前の記録。間違えたときに、ひとつだけ戻せる
+  let utsushiReturn = 'start';
+  const uEl = (id) => document.getElementById(id);
+  const uB64 = (u) => { let t = ''; for (const c of u) t += String.fromCharCode(c); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const uUn64 = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const uSum = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const uZip = (u, K) => new Response(new Blob([u]).stream().pipeThrough(new K('deflate-raw'))).arrayBuffer().then(b => new Uint8Array(b));
+  function omamoriRec() { try { return JSON.parse(localStorage.getItem(OMAMORI_KEY)); } catch { return null; } }
+  async function makeUtsushi() {
+    const raw = new TextEncoder().encode(JSON.stringify({ s: save, o: omamoriRec() }));
+    let kind = 'j', out = raw;
+    try { out = await uZip(raw, CompressionStream); kind = 'z'; } catch {}
+    const t = uB64(out);
+    return 'HOSHI' + kind + '.' + t + '.' + uSum(t) + '.';
+  }
+  // 貼られたものは、数・短い文字・真偽・並び・まとまり だけを通す（画面の部品になる文字は断る）
+  function uClean(v, depth) {
+    if (depth > 6) throw 0;
+    if (v === null || typeof v === 'boolean') return v;
+    if (typeof v === 'number') { if (!isFinite(v) || Math.abs(v) > 1e13) throw 0; return v; }
+    if (typeof v === 'string') { if (v.length > 120 || /[<>&"'`\\]/.test(v)) throw 0; return v; }
+    if (Array.isArray(v)) { if (v.length > 20000) throw 0; return v.map(x => uClean(x, depth + 1)); }
+    if (typeof v !== 'object') throw 0;
+    const o = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (k.length > 60 || /[<>&"'`\\]/.test(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') throw 0;
+      o[k] = uClean(x, depth + 1);
+    }
+    return o;
+  }
+  const uKind = (v) => Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v;
+  async function readUtsushi(text) {
+    const m = text.normalize('NFKC').replace(/\s/g, '').match(/HOSHI([zj])\.([\w-]{1,400000})\.([0-9a-z]+)\./);
+    if (!m || uSum(m[2]) !== m[3]) throw 0;
+    let u = uUn64(m[2]);
+    if (m[1] === 'z') u = await uZip(u, DecompressionStream);
+    if (u.length > 2000000) throw 0;
+    const d = JSON.parse(new TextDecoder().decode(u));
+    const s = uClean(d.s, 0), o = d.o ? uClean(d.o, 0) : null;
+    if (uKind(s) !== 'object' || typeof s.born !== 'number' || uKind(s.counts) !== 'object') throw 0;
+    if (Object.values(s.counts).some(n => typeof n !== 'number')) throw 0;
+    for (const [k, v] of Object.entries(save)) {   // いまの記録と、かたちが違うものは受けとらない（守護神は、まだのとき null）
+      if (s[k] === undefined || v === null || s[k] === null && k === 'guardian') continue;
+      if (uKind(s[k]) !== uKind(v)) throw 0;
+    }
+    if (s.guardian != null && typeof s.guardian !== 'number') throw 0;
+    if (o && (uKind(o) !== 'object' || (o.days !== undefined && uKind(o.days) !== 'object'))) throw 0;
+    return { s, o };
+  }
+  function uMatome(s) {
+    const en = Object.values(s.counts || {}).filter(n => n > 0).length, n = (s.kayoi && s.kayoi.n) || s.streak || 0;
+    return '結んだ縁 <b>' + en + '柱</b>　生んだ星 <b>' + (s.born || 0) + '</b><br>通った日 <b>' + n + '日</b>';
+  }
+  // 記録を入れかえて、開きなおす
+  function uIrekae(s, o) {
+    const mae = JSON.stringify({ s: save, o: omamoriRec() });
+    const moto = [SAVE_KEY, OMAMORI_KEY, MAE_KEY].map(k => [k, localStorage.getItem(k)]);
+    try {
+      localStorage.setItem(MAE_KEY, mae);
+      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      if (o) localStorage.setItem(OMAMORI_KEY, JSON.stringify(o)); else localStorage.removeItem(OMAMORI_KEY);
+    } catch {
+      for (const [k, v] of moto) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
+      uEl('u-shirase').textContent = 'この端末では、おさめられませんでした。いまの記録は、そのままです。';
+      return;
+    }
+    utsushiChu = true;
+    location.replace(location.pathname);
+  }
+  async function openUtsushi(returnTo) {
+    utsushiReturn = returnTo;
+    const aru = save.born > 0;
+    uEl('u-dasu').style.display = aru ? '' : 'none';
+    uEl('u-in').value = ''; uEl('u-shirase').textContent = ''; uEl('u-naka').innerHTML = '';
+    uEl('u-copy').textContent = '写しを、コピーする';
+    let mae = null;
+    try { mae = JSON.parse(localStorage.getItem(MAE_KEY)); } catch {}
+    uEl('u-modosu').style.display = mae && mae.s && mae.s.born > 0 ? '' : 'none';
+    uEl('u-modosu').onclick = () => {
+      uEl('u-shirase').textContent = '';
+      uMiseru(mae.s, mae.o, 'ひとつ前の記録', 'この記録に、もどす');
+    };
+    showOverlay('utsushi');
+    uEl('utsushi').scrollTop = 0;
+    state = 'utsushi';
+    if (aru) { uEl('u-copy').disabled = true; uEl('u-out').value = await makeUtsushi(); uEl('u-copy').disabled = false; }
+  }
+  function uMiseru(s, o, title, label) {
+    const box = uEl('u-naka');
+    box.innerHTML = '<div class="u-card">' + title + '<br>' + uMatome(s) +
+      (save.born > 0 ? '<div class="ima">いま、この端末の記録<br>' + uMatome(save) + '</div>' : '') + '</div>' +
+      (save.born > 0 ? '<div class="u-shirase">いまの記録と、入れかわります。</div>' : '') +
+      '<button class="u-kin" id="u-osameru" style="width:100%;"></button>';
+    uEl('u-osameru').textContent = label;
+    uEl('u-osameru').onclick = () => uIrekae(s, o);
+    uEl('u-osameru').scrollIntoView({ block: 'center' });
+  }
+  uEl('u-copy').addEventListener('click', () => {
+    const t = uEl('u-out');
+    const ok = () => { uEl('u-copy').textContent = '写しました'; };
+    const te = () => {
+      let done = false;
+      t.focus(); t.select(); t.setSelectionRange(0, t.value.length);
+      try { done = document.execCommand('copy'); } catch {}
+      if (done) ok();
+      else uEl('u-copy-note').textContent = 'コピーできませんでした。上の文字を長押しして「すべて選択」→「コピー」をしてください。';
+    };
+    try { navigator.clipboard.writeText(t.value).then(ok, te); } catch { te(); }
+  });
+  uEl('u-in').addEventListener('input', () => { uEl('u-naka').innerHTML = ''; uEl('u-shirase').textContent = ''; });
+  uEl('u-miru').addEventListener('click', async () => {
+    uEl('u-naka').innerHTML = ''; uEl('u-shirase').textContent = '';
+    if (!uEl('u-in').value.trim()) { uEl('u-shirase').textContent = '写しを、貼ってください。'; return; }
+    let r;
+    try { r = await readUtsushi(uEl('u-in').value); }
+    catch { uEl('u-shirase').textContent = '写しが、途中で切れているようです。もう一度、全部コピーして貼ってください。'; return; }
+    uMiseru(r.s, r.o, 'この写しの記録', 'この記録で、つづける');
+  });
+  uEl('open-utsushi-book').addEventListener('click', () => openUtsushi('book'));
+  uEl('open-utsushi-start').addEventListener('click', () => openUtsushi('start'));
+  uEl('utsushi-close').addEventListener('click', () => {
+    if (utsushiReturn === 'book') openBook(bookReturn); else { state = 'title'; showOverlay('start'); }
+  });
 
   // ===== 縁むすび（Phase 3・正本は docs/CONCEPT.md）=====
   // 奉納で貯めた祝詞8つで、出会った二柱の縁をむすぶ。どの縁からも必ず神様が生まれる（ハズレなし・責めない）
