@@ -153,7 +153,7 @@
     font-size: 16px; padding: 0;
     cursor: pointer;
   }
-  /* わけあう絵を送ったあとの、文とリンク（LINE は、絵と文を一緒に渡しても絵しか受けとらない・2026-12-23 本人が確かめた） */
+  /* わけあう札: 文とリンクをコピーしたことを知らせてから、絵を送る（LINE は、絵と文を一緒に渡しても絵しか受けとらない・2026-12-23 本人が確かめた） */
   #bun-okuru {
     position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     z-index: 36; width: min(92vw, 380px); padding: 12px 14px 14px; text-align: center;
@@ -167,6 +167,7 @@
     padding: 11px 14px; font-family: inherit; font-size: 14.5px; letter-spacing: .06em; white-space: nowrap; cursor: pointer;
     color: #d8d8f2; background: rgba(30,30,70,.7); border: 1px solid rgba(160,160,220,.4); border-radius: 8px;
   }
+  #bun-okuru button:disabled { opacity: .4; }
   #bun-okuru #bo-okuru { color: #ffe09e; border-color: rgba(255,214,140,.6); }
   #sound-btn.kakure { opacity: 0; pointer-events: none; }   /* 御朱印帳などを下へ読みすすめているあいだは、絵や字にかからないように */
 
@@ -1362,7 +1363,7 @@
 </div>
 <div id="bun-okuru" role="status" hidden>
   <div class="bo-lead" id="bo-lead"></div>
-  <div class="bo-btns"><button id="bo-okuru"></button><button id="bo-toji">とじる</button></div>
+  <div class="bo-btns"><button id="bo-okuru">絵を送る</button><button id="bo-toji">とじる</button></div>
 </div>
 <button id="sound-btn" title="音のON/OFF" aria-label="音を鳴らす・止める">🔇</button>
 
@@ -3573,7 +3574,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     for (const [k, el] of Object.entries(overlays)) {
       el.classList.toggle('hidden', k !== name);
     }
-    bunEl.hidden = true;   // ほかの画面へ移ったら、しまう
+    hideBun();   // ほかの画面へ移ったら、わけあう札はしまう
     soundBtn.classList.toggle('kakure', !!(name && overlays[name] && overlays[name].scrollTop > 30));
   }
   function setHint(text) {
@@ -4904,55 +4905,66 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     shareFooter(ctx, 1080, 1080);
     return cv;
   }
-  async function shareCanvas(cv, text, url) {
-    hideBun();
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-    if (!blob) return;
-    const bun = text + '\n#星の社\n' + (url || SHARE_URL);
-    const file = new File([blob], 'hoshi-no-yashiro.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], text: bun });
-        showBun(bun, true);
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;  // 本人がやめただけ（責めない）
-      }
-    }
-    // 共有が使えない環境（PCなど）は、画像を手もとに保存
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'hoshi-no-yashiro.png';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    showBun(bun, false);
-  }
-  // 絵を送ったあとに、文とリンクを。LINE などは絵だけを受けとり、絵の中のアドレスは押せないので、もう一度だけ送れるようにする
+  // わけあう: ①文とリンクをコピー ②札で知らせる ③「絵を送る」で共有の画面へ。
+  // LINE は、絵と文を一緒に渡しても絵しか受けとらないが、送る前の画面にメッセージの欄がある。そこへ貼れば一度で送れる（2026-12-23 本人発案）
   const bunEl = document.getElementById('bun-okuru');
   const bunLead = document.getElementById('bo-lead'), bunBtn = document.getElementById('bo-okuru');
-  let bunText = '', bunShare = false;
+  let bunSeq = 0, bunGo = null;   // bunGo: 札のボタンを押したときにすること
   function bunSay(parts) {
     bunLead.textContent = '';
     for (const x of parts) { const sp = document.createElement('span'); sp.textContent = x; bunLead.appendChild(sp); }
   }
-  function showBun(bun, canShare) {
-    bunText = bun; bunShare = canShare;
-    bunSay(canShare ? ['LINEなどには、', '絵だけが届くことがあります。', 'つづけて、リンクも送れます。'] : ['絵を保存しました。', '一緒に送る文とリンクも、', 'コピーできます。']);
-    bunBtn.textContent = canShare ? '文とリンクも、送る' : '文とリンクを、コピー';
-    bunBtn.style.display = '';
+  function hideBun() { bunSeq++; bunGo = null; bunEl.hidden = true; }
+  async function shareCanvas(cvLater, text, url) {   // cvLater: 絵（描きおわるのを待つものでもよい）
+    const seq = ++bunSeq;
+    const bun = text + '\n#星の社\n' + (url || SHARE_URL);
+    // コピーは、押したその場で（絵を待ってからだと、スマホが許さないことがある）
+    const copying = navigator.clipboard ? navigator.clipboard.writeText(bun).then(() => true, () => false) : Promise.resolve(false);
+    bunGo = null;
+    bunSay(['絵を、ととのえています…']);
+    bunBtn.textContent = '絵を送る';
+    bunBtn.disabled = true;
     bunEl.hidden = false;
+    let blob = null;
+    try { const cv = await cvLater; blob = await new Promise(ok => cv.toBlob(ok, 'image/png')); } catch {}
+    const copied = await copying;
+    if (seq !== bunSeq) return;   // とじた・ほかの画面へ移った・べつの絵にした
+    if (!blob) { hideBun(); return; }
+    const file = new File([blob], 'hoshi-no-yashiro.png', { type: 'image/png' });
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    bunSay(copied
+      ? (canShare ? ['文とリンクを、コピーしました。', 'LINEなら、メッセージの欄を', '長押しして貼りつけると、', '絵と一緒に送れます。'] : ['文とリンクを、コピーしました。', '絵を保存して、', '一緒に送れます。'])
+      : ['絵を、わけあえます。']);
+    bunBtn.textContent = canShare ? '絵を送る' : '絵を保存する';
+    bunBtn.disabled = false;
+    bunGo = async () => {
+      if (canShare) {
+        try {
+          await navigator.share({ files: [file], text: bun });
+          if (seq === bunSeq) { if (copied) hideBun(); else bunNokori(bun); }
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;  // 本人がやめただけ（責めない）。札は残して、もう一度送れるように
+        }
+      }
+      // 共有が使えない環境（PCなど）は、画像を手もとに保存
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hoshi-no-yashiro.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      if (copied) hideBun(); else bunNokori(bun);
+    };
   }
-  function hideBun() { bunEl.hidden = true; }
+  // コピーできなかった端末だけ: 絵のあとに、文とリンクをもう一度送れるように。それもできなければ、文をそのまま見せる
+  function bunNokori(bun) {
+    if (!navigator.share) { bunSay([bun]); bunBtn.disabled = true; return; }
+    bunSay(['つづけて、', '文とリンクも送れます。']);
+    bunBtn.textContent = '文とリンクも、送る';
+    bunGo = async () => { try { await navigator.share({ text: bun }); hideBun(); } catch {} };
+  }
   document.getElementById('bo-toji').addEventListener('click', hideBun);
-  bunBtn.addEventListener('click', async () => {
-    if (bunShare) {
-      try { await navigator.share({ text: bunText }); hideBun(); return; }
-      catch (err) { if (err && err.name === 'AbortError') return; }   // やめただけなら、そのまま残す
-    }
-    try { await navigator.clipboard.writeText(bunText); bunSay(['コピーしました。', '送りたいところに、', '貼りつけてください。']); }
-    catch { bunSay([bunText]); }   // コピーもできなければ、文をそのまま見せる
-    bunBtn.style.display = 'none';
-  });
+  bunBtn.addEventListener('click', () => { if (bunGo) bunGo(); });
   function shareLinkHtml(kind, id) {
     return '<div class="share-link" data-kind="' + kind + '" data-id="' + id + '">この縁を、わけあう</div>';
   }
@@ -6619,7 +6631,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   async function shareGuardian() {
     const g = GUARDIANS[save.guardian];
     if (!g) return;
-    shareCanvas(await drawGuardianCard(save.guardian), 'わたしの守護神は「' + g.name + '」でした ─ 星の社', SHARE_URL + '/shugoshin');
+    shareCanvas(drawGuardianCard(save.guardian), 'わたしの守護神は「' + g.name + '」でした ─ 星の社', SHARE_URL + '/shugoshin');
   }
   document.getElementById('g-share').addEventListener('click', shareGuardian);
   document.getElementById('g-sugata').addEventListener('click', () => { if (save.guardian) openGuardianSugata(save.guardian); });
@@ -6799,7 +6811,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   taEl('taa-share').addEventListener('click', async () => {
     if (!taisetsu) return;
     const { num, who } = taisetsu;
-    shareCanvas(await drawGuardianCard(num, who || 'あなた'), (who || 'あなた') + 'の守護神は「' + GUARDIANS[num].name + '」でした ─ 星の社', SHARE_URL + '/shugoshin');
+    shareCanvas(drawGuardianCard(num, who || 'あなた'), (who || 'あなた') + 'の守護神は「' + GUARDIANS[num].name + '」でした ─ 星の社', SHARE_URL + '/shugoshin');
   });
 
   let cardTimer = null;
