@@ -143,15 +143,17 @@
 
   #sound-btn {
     position: fixed; top: 4%; right: 4%;
-    z-index: 20;
-    background: none;
+    z-index: 35;   /* 境内や御朱印帳の幕（30）より前。うしろにあると、見えているのに押せない（本人指摘・2026-12-23） */
+    background: rgba(12,12,34,.75);
+    transition: opacity .3s;
     border: 1px solid rgba(160,160,220,.4);
     border-radius: 50%;
     width: 40px; height: 40px;
     color: #a0a0dc;
-    font-size: 16px;
+    font-size: 16px; padding: 0;
     cursor: pointer;
   }
+  #sound-btn.kakure { opacity: 0; pointer-events: none; }   /* 御朱印帳などを下へ読みすすめているあいだは、絵や字にかからないように */
 
   /* 龍神様の顕現。歩みが満ちた人にだけ流れる映像（2MBあるので、間際まで読み込まない） */
   #ryujin-video {
@@ -1343,7 +1345,7 @@
   <span class="j-link" id="open-meguri" style="display:none;">星をめぐる</span>
   <span class="j-link" id="jinja-leave">社をあとにする</span>
 </div>
-<button id="sound-btn" title="音のON/OFF">🔇</button>
+<button id="sound-btn" title="音のON/OFF" aria-label="音を鳴らす・止める">🔇</button>
 
 <!-- オープニング（初回のみ。社の戸→語りつきの物語。表示はCSSの op-first が制御） -->
 <div class="overlay" id="opening">
@@ -3276,7 +3278,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const soundBtn = document.getElementById('sound-btn');
 
   function ensureAudio() {
-    if (audioCtx) return;
+    if (audioCtx) { wakeAudio(); return; }
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     droneGain = audioCtx.createGain();
     droneGain.gain.value = 0;
@@ -3294,13 +3296,24 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   function setSound(on) {
     soundOn = on;
     soundBtn.textContent = on ? '🔊' : '🔇';
+    soundBtn.setAttribute('aria-pressed', on);
     if (audioCtx && droneGain) {
       // 奉納の舞の間は環境音を下げ、太鼓と柏手を立たせる
       const level = state === 'hounou' ? 0.1 : 0.25;
       droneGain.gain.linearRampToValueAtTime(on ? level : 0, audioCtx.currentTime + 1.5);
     }
   }
-  soundBtn.addEventListener('click', () => { ensureAudio(); setSound(!soundOn); });
+  let otoKeshita = false;   // ご本人が音の印を押して消したか。消したあいだは、ひとりでに鳴らさない
+  soundBtn.addEventListener('click', () => { ensureAudio(); otoKeshita = soundOn; setSound(!soundOn); });
+  // 押したのをきっかけに音を入れる（ブラウザは、ふれる前には鳴らせない）
+  function autoSound() { ensureAudio(); if (!soundOn && !otoKeshita) setSound(true); }
+  // LINEなど別のアプリへ移ると、スマホが音を止めることがある。戻ってふれたときに起こす（印は 🔊 なのに鳴らない、を防ぐ）
+  function wakeAudio() { if (audioCtx && audioCtx.state !== 'running') { const w = audioCtx.resume(); if (w) w.catch(() => {}); } }
+  window.addEventListener('pointerup', wakeAudio, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
+  document.addEventListener('scroll', (e) => {   // 幕の中のスクロール（scroll は上へ伝わらないので、先にとらえる）
+    if (e.target.classList && e.target.classList.contains('overlay') && !e.target.classList.contains('hidden')) soundBtn.classList.toggle('kakure', e.target.scrollTop > 30);
+  }, true);
 
   function playBirthChime(isDragon) {
     if (!audioCtx || !soundOn) return;
@@ -3541,6 +3554,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     for (const [k, el] of Object.entries(overlays)) {
       el.classList.toggle('hidden', k !== name);
     }
+    soundBtn.classList.toggle('kakure', !!(name && overlays[name] && overlays[name].scrollTop > 30));
   }
   function setHint(text) {
     hintEl.textContent = text;
@@ -4939,8 +4953,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return { group, halo, core };
   }
   function startMusubi(m) {
-    ensureAudio();
-    if (!soundOn) setSound(true);
+    autoSound();
     state = 'musubi';
     showOverlay(null);
     const kA = kamiById(m.pair[0]), kB = kamiById(m.pair[1]);
@@ -5354,8 +5367,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   // 神社モードの出入り
   function openJinja(from) {
     jinjaReturn = from;
-    ensureAudio();
-    if (!soundOn) setSound(true);
+    autoSound();
     if (save.seenJinjaIntro) startJinja();
     else { state = 'jinja-intro'; showOverlay('jinja-intro'); }
   }
@@ -6544,7 +6556,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   }
   document.getElementById('open-ryu-start').addEventListener('click', openRyu);
   document.getElementById('open-omamori-start').addEventListener('click', () => { save.omamoriMita = true; persist(); });
-  document.getElementById('ryu-start').addEventListener('click', () => { if (!soundOn) setSound(true); startRyu(); });
+  document.getElementById('ryu-start').addEventListener('click', () => { autoSound(); startRyu(); });
   document.getElementById('ryu-cancel').addEventListener('click', leaveRyu);
   document.getElementById('ryu-again').addEventListener('click', startRyu);
   document.getElementById('ryu-home').addEventListener('click', leaveRyu);
@@ -6616,6 +6628,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     [Y, M, D].forEach(x => x.classList.toggle('tarinai', !!bad && x === bad[0]));
     document.getElementById(prefix + 'shirase').textContent = bad ? bad[1] : '';
     if (bad) { bad[0].focus(); bad[0].select(); return null; }
+    autoSound();   // 姿をあらわすときの鈴が鳴るように。守護神の入口から来た人は、ここがはじめての音
     return guardianNumber(y, m, d);
   }
   function divineFrom(prefix) {
@@ -7060,8 +7073,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   overlays.start.querySelectorAll('button[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
       setMode(btn.dataset.mode);
-      ensureAudio();
-      setSound(true); // モード選択の操作をきっかけに音を開始（🔇で消せる）
+      autoSound(); // モード選択の操作をきっかけに音を開始（🔇で消せる）
       if (save.hideHowto) {
         beginOmairi();
       } else {
