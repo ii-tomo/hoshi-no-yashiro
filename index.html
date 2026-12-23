@@ -653,7 +653,7 @@
   #start .note { margin-top: 20px; font-size: 12px; color: #a0a0c8; letter-spacing: .15em; }
 
   /* 呼吸のこころえ・奉納のこころえ・縁むすび */
-  #howto h2, #hounou-intro h2, #ryu-intro h2, #musubi-select h2, #jinja-intro h2, #toritsugi h2, #shitsurae h2, #shugoshin h2 {
+  #howto h2, #hounou-intro h2, #ryu-intro h2, #musubi-select h2, #jinja-intro h2, #toritsugi h2, #shitsurae h2, #shugoshin h2, #taisetsu h2 {
     font-size: 19px; letter-spacing: .4em; text-indent: .4em;
     font-weight: normal; color: #d8d8f2;
     margin-bottom: 26px;
@@ -681,14 +681,14 @@
   #howto input[type="checkbox"] { accent-color: #9494bd; }
 
   /* お参りのあと・締め・奉納のあと */
-  #after .q, #finish .msg, #hounou-end .msg, #ryu-end .msg, #shugoshin-after .msg {
+  #after .q, #finish .msg, #hounou-end .msg, #ryu-end .msg, #shugoshin-after .msg, #taisetsu-after .msg {
     font-size: clamp(15px, 2.4vw, 17px);
     letter-spacing: .25em; text-indent: .25em;
     line-height: 2.4;
     margin-bottom: 30px;
     text-align: center;
   }
-  #after .btns, #finish .btns, #hounou-end .btns, #ryu-end .btns, #ryu-intro .btns, #hounou-intro .btns, #shugoshin-after .btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  #after .btns, #finish .btns, #hounou-end .btns, #ryu-end .btns, #ryu-intro .btns, #hounou-intro .btns, #shugoshin-after .btns, #taisetsu .btns, #taisetsu-after .btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   #finish .stats, #hounou-end .stats, #ryu-end .stats {
     font-size: 14px; color: #9a9ac8; letter-spacing: .2em;
     line-height: 2.4; margin-bottom: 30px; text-align: center;
@@ -696,12 +696,22 @@
 
   /* 守護神の入口（?shugoshin）: 誕生日をきく画面と、顕現のあとの画面 */
   #shugoshin .sg-sub { font-size: 12.5px; color: #8f8fc0; letter-spacing: .5em; text-indent: .5em; margin-bottom: 10px; }
-  #shugoshin .sg-lead, #shugoshin-after .sga-lines {
+  #shugoshin .sg-lead, #shugoshin-after .sga-lines, #taisetsu .sg-lead, #taisetsu-after .sga-lines {
     font-size: clamp(14px, 2.2vw, 15.5px); color: #b8b8dd;
     letter-spacing: .12em; line-height: 2.3; text-align: center; margin-bottom: 26px;
   }
-  #shugoshin .sg-note { margin-top: 22px; font-size: 12.5px; color: #8888bb; letter-spacing: .12em; text-align: center; line-height: 2; }
-  #shugoshin-after .msg { margin-bottom: 14px; color: #f4f2ff; }
+  #shugoshin .sg-note, #taisetsu .sg-note { margin-top: 22px; font-size: 12.5px; color: #8888bb; letter-spacing: .12em; text-align: center; line-height: 2; }
+  #shugoshin-after .msg, #taisetsu-after .msg { margin-bottom: 14px; color: #f4f2ff; }
+  /* 大切な人の守護神（2026-12-23） */
+  #taisetsu h2 { font-size: 18px; letter-spacing: .25em; text-indent: .25em; }
+  #taisetsu input { font-size: 16px; }   /* 16px より小さいと、iPhone で欄にふれたとき画面が拡大される */
+  #taisetsu #ta-name {
+    width: min(76vw, 250px); margin-bottom: 16px; padding: 9px 8px; text-align: center; font-family: inherit;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(160,160,220,.35); border-radius: 6px; color: #e8e8f8;
+  }
+  #taisetsu #ta-name::placeholder { font-size: 13.5px; color: #8080ac; }
+  #taisetsu-after .btns { flex-direction: column; align-items: stretch; }
+  #taisetsu .sg-lead span, #taisetsu-after .msg span, #taisetsu-after .sga-lines span { display: inline-block; }
 
   /* 御朱印帳: 奉納の記録 */
   #goshuincho .book-hounou {
@@ -966,7 +976,7 @@
   #goshuincho .g-name.long { font-size: 15px; letter-spacing: .06em; text-indent: .06em; }
   #goshuincho .g-yomi { font-size: 12px; color: #c8c8e8; letter-spacing: .15em; text-align: center; text-shadow: 0 1px 3px #000; }
   #goshuincho .g-trait { font-size: 14px; color: #b8b8dd; line-height: 2; text-align: center; text-wrap: balance; word-break: auto-phrase; }
-  #goshuincho #g-share, #goshuincho #g-sugata { text-align: center; }
+  #goshuincho #g-share, #goshuincho #g-sugata, #goshuincho #g-taisetsu { text-align: center; }
 
   /* 御朱印帳: むすびの章 */
   #goshuincho .musubi-head { margin-top: 8px; }
@@ -1409,6 +1419,33 @@
   <div class="btns">
     <button id="sga-start">お参りをはじめる<small>呼吸で、星を生む</small></button>
     <button id="sga-share">この縁を、わけあう<small>大切な人にも</small></button>
+    <button id="sga-taisetsu">大切な人の、守護神<small>誕生日から、みちびく</small></button>
+  </div>
+</div>
+
+<!-- 大切な人の守護神: 自分の守護神はそのままに、家族や友だちの誕生日からみちびく。お名前も誕生日も、守護神も、しまわない -->
+<div class="overlay hidden" id="taisetsu">
+  <h2>大切な人の、守護神</h2>
+  <div class="sg-lead" id="ta-lead">その方の誕生日から、<br><span>守ってくれる一柱を、</span><span>おみちびきします</span></div>
+  <input type="text" id="ta-name" maxlength="10" placeholder="お名前（なくても、できます）" autocomplete="off" aria-label="その方のお名前（なくてもできます）">
+  <div class="g-inputs">
+    <input type="number" id="ta-year" placeholder="1960" min="1900" max="2100" inputmode="numeric" aria-label="年">年
+    <input type="number" id="ta-month" placeholder="1" min="1" max="12" inputmode="numeric" aria-label="月">月
+    <input type="number" id="ta-day" placeholder="1" min="1" max="31" inputmode="numeric" aria-label="日">日
+  </div>
+  <div class="btns">
+    <button id="ta-divine">みちびく</button>
+    <button id="ta-cancel">もどる</button>
+  </div>
+  <div class="sg-note">お名前も誕生日も、どこにも送りません<br>この端末にも、のこしません</div>
+</div>
+<div class="overlay hidden" id="taisetsu-after">
+  <div class="msg" id="taa-msg"></div>
+  <div class="sga-lines" id="taa-lines"></div>
+  <div class="btns">
+    <button id="taa-share">この一枚を、贈る<small>守護神のお札の絵を、その方へ</small></button>
+    <button id="taa-again">もうひとり、みちびく</button>
+    <button id="taa-back">もどる</button>
   </div>
 </div>
 
@@ -1604,6 +1641,7 @@
       <div class="g-trait" id="g-trait"></div>
       <div class="share-link" id="g-sugata">しらべを聴く ─ お姿をながめる</div>
       <div class="share-link" id="g-share">この縁を、わけあう</div>
+      <div class="share-link" id="g-taisetsu">大切な人の守護神も、みちびく</div>
     </div>
   </div>
   <div class="hibi-section" id="hibi-section" style="display:none;">
@@ -3469,6 +3507,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     shugoshin: document.getElementById('shugoshin'),
     kashiwade: document.getElementById('kashiwade'),
     'shugoshin-after': document.getElementById('shugoshin-after'),
+    taisetsu: document.getElementById('taisetsu'),
+    'taisetsu-after': document.getElementById('taisetsu-after'),
     'hounou-intro': document.getElementById('hounou-intro'),
     'hounou-end': document.getElementById('hounou-end'),
     'musubi-select': document.getElementById('musubi-select'),
@@ -4691,7 +4731,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return cv;
   }
   // 守護神のお札を一枚絵に（縦4:5。インスタの縦長にそのまま載る）。絵が読めなければ光の玉で
-  async function drawGuardianCard(num) {
+  // who: 大切な人へ贈る一枚なら、その方の呼び名（「お母さん」など）。なければ、わたしの守護神
+  async function drawGuardianCard(num, who) {
     const g = GUARDIANS[num];
     const W = 1080, H = 1350;
     const cv = document.createElement('canvas');
@@ -4716,7 +4757,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     ctx.shadowBlur = 10;
     ctx.fillStyle = '#ffe09e';
     ctx.font = '34px ' + SHARE_SERIF;
-    ctx.fillText('誕生日でみちびく、わたしの守護神', W / 2, 900);
+    ctx.fillText('誕生日でみちびく、' + (who || 'わたし') + 'の守護神', W / 2, 900);
     ctx.fillStyle = '#f4f2ff';
     ctx.font = (g.name.length > 7 ? '62px ' : '80px ') + SHARE_SERIF;
     ctx.fillText(g.name, W / 2, 1000);
@@ -6516,15 +6557,21 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   document.getElementById('g-share').addEventListener('click', shareGuardian);
   document.getElementById('g-sugata').addEventListener('click', () => { if (save.guardian) openGuardianSugata(save.guardian); });
   // 誕生日の欄（御朱印帳は g-、守護神の入口は sg-）から守護神をみちびく。入れ方がおかしければ lead に知らせて null
-  function divineFrom(prefix, lead) {
+  function readBirthday(prefix, lead) {
     const y = parseInt(document.getElementById(prefix + 'year').value, 10);
     const m = parseInt(document.getElementById(prefix + 'month').value, 10);
     const d = parseInt(document.getElementById(prefix + 'day').value, 10);
-    if (!(y >= 1900 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) {
+    // 暦にない日（2月30日など）も、入れまちがい
+    if (!(y >= 1900 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= new Date(y, m, 0).getDate())) {
       lead.textContent = '生年月日を正しく入れてください（例 1990 / 1 / 1）';
       return null;
     }
-    save.guardian = guardianNumber(y, m, d);
+    return guardianNumber(y, m, d);
+  }
+  function divineFrom(prefix, lead) {
+    const num = readBirthday(prefix, lead);
+    if (!num) return null;
+    save.guardian = num;
     persist();
     renderGuardian();
     spawnGuardian(save.guardian);
@@ -6576,6 +6623,70 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     runOpening();
   });
   document.getElementById('sga-share').addEventListener('click', shareGuardian);
+
+  // ===== 大切な人の守護神（2026-12-23・正本は CONCEPT.md「大切な人の守護神」）=====
+  // 自分の守護神（save.guardian）には、さわらない。お名前・誕生日・みちびいた番号は、この画面のあいだだけ持ち、記録しない
+  let taisetsu = null;         // { num, who }
+  let taisetsuReturn = 'book'; // もどる先: 御朱印帳か、守護神の入口のあとの画面
+  const taEl = (id) => document.getElementById(id);
+  const TA_LEAD = taEl('ta-lead').innerHTML;
+  function openTaisetsu(from) {
+    if (from) taisetsuReturn = from;
+    taisetsu = null;
+    for (const id of ['ta-name', 'ta-year', 'ta-month', 'ta-day']) taEl(id).value = '';
+    taEl('ta-lead').innerHTML = TA_LEAD;
+    state = 'taisetsu';
+    showOverlay('taisetsu');
+  }
+  function closeTaisetsu() {
+    taisetsu = null;
+    if (taisetsuReturn === 'book') { state = 'goshuincho'; showOverlay('goshuincho'); }   // 見ていたところへ、そのまま
+    else { state = 'shugoshin'; showOverlay('shugoshin-after'); }
+  }
+  // 語の途中で折れないように、区切りごとに分けて置く（お名前は人が入れた字なので、HTMLとして読ませない）
+  function putPhrases(el, lines) {
+    el.textContent = '';
+    lines.forEach((ln, i) => {
+      if (i) el.appendChild(document.createElement('br'));
+      for (const part of ln) { const s = document.createElement('span'); s.textContent = part; el.appendChild(s); }
+    });
+  }
+  function showTaisetsuAfter() {
+    if (!taisetsu) return;
+    const g = GUARDIANS[taisetsu.num];
+    putPhrases(taEl('taa-msg'), [[(taisetsu.who || '大切な人') + 'の守護神は、'], [g.name + 'です。']]);
+    putPhrases(taEl('taa-lines'), save.guardian === taisetsu.num
+      ? [['あなたと、おなじ守護神です。'], ['よく似た光に、', '守られています。']]
+      : [['お札の絵を、', '贈ることができます。']]);
+    state = 'taisetsu';
+    showOverlay('taisetsu-after');
+  }
+  taEl('g-taisetsu').addEventListener('click', () => openTaisetsu('book'));
+  taEl('sga-taisetsu').addEventListener('click', () => openTaisetsu('shugoshin'));
+  taEl('ta-cancel').addEventListener('click', closeTaisetsu);
+  taEl('taa-back').addEventListener('click', closeTaisetsu);
+  taEl('taa-again').addEventListener('click', () => openTaisetsu());
+  taEl('ta-divine').addEventListener('click', () => {
+    const num = readBirthday('ta-', taEl('ta-lead'));
+    if (!num) return;
+    const g = GUARDIANS[num];
+    taisetsu = { num, who: taEl('ta-name').value.trim() };
+    if (document.activeElement) document.activeElement.blur();   // スマホの文字盤をしまう
+    showOverlay(null);
+    showReveal({
+      color: g.color, src: guardianImg(num),
+      lead: (taisetsu.who || '大切な人') + 'の守護神が、姿をあらわしました',
+      name: g.name, yomi: g.yomi, trait: g.trait,
+      tap: 'ふれると、先へすすみます',
+      onClose: showTaisetsuAfter,
+    });
+  });
+  // 受けとった方が開くと、守護神の入口（/shugoshin）から自分でもみちびける。お名前がなければ「あなたの守護神」
+  taEl('taa-share').addEventListener('click', async () => {
+    if (!taisetsu) return;
+    const { num, who } = taisetsu;
+    shareCanvas(await drawGuardianCard(num, who || 'あなた'), (who || 'あなた') + 'の守護神は「' + GUARDIANS[num].name + '」でした ─ 星の社', SHARE_URL + '/shugoshin');
+  });
 
   let cardTimer = null;
   function showBirthCard(rarity, kami, firstOfDay, viaBridge, kotoba, hatsuRec) {
@@ -7284,7 +7395,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     jourenSet: (id, step, day) => { save.jouren[id] = { step, day: day || '' }; persist(); }, // テスト用: 常連さんの進みを設定
     toritsugiHere: (n) => { const h = currentHoshi(); save.meguri.toritsugi[h.id] = n; persist(); if (jinja) updateJinjaHud(); }, // テスト用: いまの星でのとりつぎ数を設定
     guardian: (n) => { save.guardian = n; save.guardianShown = false; persist(); renderGuardian(); spawnGuardian(n); showGuardianReveal(n); }, // テスト用: 守護神を設定して顕現を見る
-    guardianCard: async (n) => (await drawGuardianCard(n || save.guardian)).toDataURL('image/jpeg', 0.85), // テスト用: 守護神のわけあう画像
+    guardianCard: async (n, who) => (await drawGuardianCard(n || save.guardian, who)).toDataURL('image/jpeg', 0.85), // テスト用: 守護神のわけあう画像
     clock: (iso) => { clockOverride = iso || null; populateOharae(); if (returning) populateWelcome(); return nowDate().toString(); }, // テスト用: 暦の「いま」を差し替える（節気・大祓・初詣・おみくじの刻）。引数なしで元に戻す
     hatsumoude: () => JSON.parse(JSON.stringify(save.hatsumoude)), // テスト用: 初詣の記録
     hatsumoudeReset: () => { delete save.hatsumoude[hatsuYear()]; persist(); populateOharae(); }, // テスト用: 今年の初詣をやり直せるように
