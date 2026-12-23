@@ -958,10 +958,15 @@
     border-radius: 6px; color: #e8e8f8; font-family: inherit; font-size: 15px;
     text-align: center; padding: 8px 4px; -moz-appearance: textfield;
   }
+  .g-inputs input::placeholder { font-size: 13px; color: #8080ac; }   /* 見本の数字は置かない（もう入っているように見える・本人指摘） */
   .g-inputs input::-webkit-outer-spin-button,
   .g-inputs input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   #goshuincho #g-divine { display: block; margin: 0 auto; }
   #goshuincho .g-label { font-size: 12.5px; color: #9a9ac8; letter-spacing: .3em; text-indent: .3em; text-align: center; margin-bottom: 12px; }
+  /* 誕生日の足りないところ。「みちびく」のすぐ上で知らせ、その欄を光らせる */
+  .g-inputs input.tarinai { border-color: #ffd98e; box-shadow: 0 0 12px rgba(255,200,110,.45); }
+  .g-shirase { font-size: 14px; color: #ffe09e; letter-spacing: .06em; line-height: 1.7; text-align: center; margin: -4px 0 16px; }
+  .g-shirase:empty { display: none; }
   /* 守護神のお札（絵がなければ、その神の色の光だけで成り立つ） */
   #goshuincho .g-ofuda {
     --gc: 255,224,158;
@@ -1406,9 +1411,9 @@
   <h2>守護神をみちびく</h2>
   <div class="sg-lead" id="sg-lead">誕生日から、記紀の十二柱のうち<br>あなたを守る一柱を、おみちびきします</div>
   <div class="g-inputs">
-    <input type="number" id="sg-year" placeholder="1990" min="1900" max="2100" inputmode="numeric">年
-    <input type="number" id="sg-month" placeholder="1" min="1" max="12" inputmode="numeric">月
-    <input type="number" id="sg-day" placeholder="1" min="1" max="31" inputmode="numeric">日
+    <input type="text" id="sg-year" placeholder="西暦" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="年（西暦）">年
+    <input type="text" id="sg-month" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="月">月
+    <input type="text" id="sg-day" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="日">日
   </div>
   <button id="sg-divine">みちびく</button>
   <div class="sg-note">誕生日は、どこにも送りません<br>この端末に、守護神だけをしまいます</div>
@@ -1429,9 +1434,9 @@
   <div class="sg-lead" id="ta-lead">その方の誕生日から、<br><span>守ってくれる一柱を、</span><span>おみちびきします</span></div>
   <input type="text" id="ta-name" maxlength="10" placeholder="お名前（なくても、できます）" autocomplete="off" aria-label="その方のお名前（なくてもできます）">
   <div class="g-inputs">
-    <input type="number" id="ta-year" placeholder="1960" min="1900" max="2100" inputmode="numeric" aria-label="年">年
-    <input type="number" id="ta-month" placeholder="1" min="1" max="12" inputmode="numeric" aria-label="月">月
-    <input type="number" id="ta-day" placeholder="1" min="1" max="31" inputmode="numeric" aria-label="日">日
+    <input type="text" id="ta-year" placeholder="西暦" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="年（西暦）">年
+    <input type="text" id="ta-month" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="月">月
+    <input type="text" id="ta-day" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="日">日
   </div>
   <div class="btns">
     <button id="ta-divine">みちびく</button>
@@ -1623,11 +1628,11 @@
   <div class="book-title">御朱印帳</div>
   <div class="guardian-section">
     <div id="guardian-ask">
-      <div class="g-lead" id="g-lead">あなたの守護神を、誕生日からおみちびきします</div>
+      <div class="g-lead" id="g-lead">あなたの守護神を、<br>誕生日からおみちびきします</div>
       <div class="g-inputs">
-        <input type="number" id="g-year" placeholder="1990" min="1900" max="2100" inputmode="numeric">年
-        <input type="number" id="g-month" placeholder="1" min="1" max="12" inputmode="numeric">月
-        <input type="number" id="g-day" placeholder="1" min="1" max="31" inputmode="numeric">日
+        <input type="text" id="g-year" placeholder="西暦" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="年（西暦）">年
+        <input type="text" id="g-month" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="月">月
+        <input type="text" id="g-day" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="日">日
       </div>
       <button id="g-divine">みちびく</button>
     </div>
@@ -6556,20 +6561,65 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   }
   document.getElementById('g-share').addEventListener('click', shareGuardian);
   document.getElementById('g-sugata').addEventListener('click', () => { if (save.guardian) openGuardianSugata(save.guardian); });
-  // 誕生日の欄（御朱印帳は g-、守護神の入口は sg-）から守護神をみちびく。入れ方がおかしければ lead に知らせて null
-  function readBirthday(prefix, lead) {
-    const y = parseInt(document.getElementById(prefix + 'year').value, 10);
-    const m = parseInt(document.getElementById(prefix + 'month').value, 10);
-    const d = parseInt(document.getElementById(prefix + 'day').value, 10);
-    // 暦にない日（2月30日など）も、入れまちがい
-    if (!(y >= 1900 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= new Date(y, m, 0).getDate())) {
-      lead.textContent = '生年月日を正しく入れてください（例 1990 / 1 / 1）';
-      return null;
-    }
+  // 誕生日の欄（御朱印帳は g-、守護神の入口は sg-）から守護神をみちびく。入れ方がおかしければ、欄のそばに知らせて null
+  // 続けて打てるように: 年が4けたになったら月へ、月が決まったら日へ、ひとりでに移る（本人「西暦入れたら隣に飛ぶかなと思って、そのまま続けたら飛ばなかった」）
+  function linkBirthday(prefix) {
+    const [Y, M, D] = ['year', 'month', 'day'].map(x => document.getElementById(prefix + x));
+    const go = (el) => { el.focus(); el.select(); };
+    const msg = document.createElement('div');
+    msg.className = 'g-shirase'; msg.id = prefix + 'shirase'; msg.setAttribute('role', 'alert');
+    Y.parentElement.after(msg);
+    const step = (el) => {
+      const v = el.value;
+      if (el === Y) {
+        if (v.length < 4) return;
+        const rest = v.slice(4);   // 移る前に打たれた分は、月へ送る
+        if (rest) { Y.value = v.slice(0, 4); if (M.value) return go(M); M.value = rest; M.focus(); return step(M); }
+        go(M);
+      } else if (el === M) {
+        if (v.length > 2 || Number(v) > 12) {   // 「15」は1月5日、「123」は12月3日と読む
+          const cut = Number(v.slice(0, 2)) > 12 ? 1 : 2;
+          if (D.value) return;                  // 日がもう入っていれば、触らない（入れなおしのとちゅう）
+          M.value = v.slice(0, cut); D.value = v.slice(cut); D.focus();
+          return step(D);
+        }
+        if (v.length === 2 ? Number(v) > 0 : Number(v) > 1) go(D);   // 1 は、10〜12 かもしれないので待つ
+      } else if (v.length >= 2 || Number(v) > 3) D.blur();   // 日まで入ったら文字盤をしまって、「みちびく」が見えるように
+    };
+    [Y, M, D].forEach((el, i, all) => {
+      const typed = (e) => {
+        if (e.isComposing) return;   // 日本語の文字盤で、変換のとちゅう
+        const half = el.value.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '');   // 全角の数字でもよい
+        if (half !== el.value) el.value = half;
+        all.forEach(x => x.classList.remove('tarinai')); msg.textContent = '';
+        if (!/^delete/.test(e.inputType || '')) step(el);   // 消しているあいだは移らない
+      };
+      el.addEventListener('input', typed);
+      el.addEventListener('compositionend', typed);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !el.value && i) { e.preventDefault(); all[i - 1].focus(); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (i < 2) go(all[i + 1]); else { el.blur(); document.getElementById(prefix + 'divine').click(); } }
+      });
+    });
+  }
+  ['g-', 'sg-', 'ta-'].forEach(linkBirthday);
+  // 誕生日を読む。足りない・おかしいところがあれば、「みちびく」のすぐ上で知らせて、その欄へ（null を返す）。
+  // 前は上の説明文を入れかえていただけで、「みちびくをしても反応しない」ように見えていた（本人指摘）
+  function readBirthday(prefix) {
+    const [Y, M, D] = ['year', 'month', 'day'].map(x => document.getElementById(prefix + x));
+    const y = parseInt(Y.value, 10), m = parseInt(M.value, 10), d = parseInt(D.value, 10);
+    const bad = !(y >= 1900 && y <= 2100) ? [Y, '西暦を、4けたで入れてください（例 1960）']
+      : !M.value ? [M, '月を、入れてください']
+      : !(m >= 1 && m <= 12) ? [M, '月は、1から12で入れてください']
+      : !D.value ? [D, '日を、入れてください']
+      : !(d >= 1 && d <= new Date(y, m, 0).getDate()) ? [D, m + '月に、その日はありません'] : null;   // 2月30日など
+    [Y, M, D].forEach(x => x.classList.toggle('tarinai', !!bad && x === bad[0]));
+    document.getElementById(prefix + 'shirase').textContent = bad ? bad[1] : '';
+    if (bad) { bad[0].focus(); bad[0].select(); return null; }
     return guardianNumber(y, m, d);
   }
-  function divineFrom(prefix, lead) {
-    const num = readBirthday(prefix, lead);
+  function divineFrom(prefix) {
+    const num = readBirthday(prefix);
     if (!num) return null;
     save.guardian = num;
     persist();
@@ -6578,7 +6628,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return save.guardian;
   }
   document.getElementById('g-divine').addEventListener('click', () => {
-    const num = divineFrom('g-', document.getElementById('g-lead'));
+    const num = divineFrom('g-');
     if (num) showGuardianReveal(num);   // 誕生日を入れた直後に、姿をあらわす（閉じたとき guardianShown）
   });
 
@@ -6608,7 +6658,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     showOverlay('shugoshin-after');
   }
   document.getElementById('sg-divine').addEventListener('click', () => {
-    const num = divineFrom('sg-', document.getElementById('sg-lead'));
+    const num = divineFrom('sg-');
     if (!num) return;
     showOverlay(null);
     showGuardianReveal(num, showShugoshinAfter);
@@ -6629,12 +6679,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   let taisetsu = null;         // { num, who }
   let taisetsuReturn = 'book'; // もどる先: 御朱印帳か、守護神の入口のあとの画面
   const taEl = (id) => document.getElementById(id);
-  const TA_LEAD = taEl('ta-lead').innerHTML;
   function openTaisetsu(from) {
     if (from) taisetsuReturn = from;
     taisetsu = null;
     for (const id of ['ta-name', 'ta-year', 'ta-month', 'ta-day']) taEl(id).value = '';
-    taEl('ta-lead').innerHTML = TA_LEAD;
+    taEl('ta-shirase').textContent = '';
+    document.querySelectorAll('#taisetsu .tarinai').forEach(x => x.classList.remove('tarinai'));
     state = 'taisetsu';
     showOverlay('taisetsu');
   }
@@ -6665,9 +6715,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   taEl('sga-taisetsu').addEventListener('click', () => openTaisetsu('shugoshin'));
   taEl('ta-cancel').addEventListener('click', closeTaisetsu);
   taEl('taa-back').addEventListener('click', closeTaisetsu);
+  taEl('ta-name').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); taEl('ta-year').focus(); } });
   taEl('taa-again').addEventListener('click', () => openTaisetsu());
   taEl('ta-divine').addEventListener('click', () => {
-    const num = readBirthday('ta-', taEl('ta-lead'));
+    const num = readBirthday('ta-');
     if (!num) return;
     const g = GUARDIANS[num];
     taisetsu = { num, who: taEl('ta-name').value.trim() };
