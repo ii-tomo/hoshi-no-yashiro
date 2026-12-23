@@ -762,7 +762,9 @@
     font-size: 16px; letter-spacing: .3em; text-indent: .3em; color: #ffe09e;
     text-shadow: 0 0 12px rgba(255,224,158,.45); margin-bottom: 4px;
   }
-  #start .oharae small { display: block; font-size: 12.5px; color: #9a9ac8; margin-top: 2px; }
+  #start .oharae .o-name small { display: inline-block; margin-left: 4px; font-size: 12.5px; letter-spacing: .08em; text-indent: 0; color: #a8a8d0; text-shadow: none; }
+  #start .oharae .o-line { font-size: 13px; letter-spacing: .03em; }
+  #start .oharae .o-line span { display: inline-block; }   /* せまい画面では「、」のところで折る */
   #start a.book-link { display: inline-block; text-decoration: none; }
   #start .book-link {
     margin-top: 26px; font-size: 14px; color: #9a9ac8; letter-spacing: .18em;
@@ -824,6 +826,23 @@
   #start.kei .t-row .t-short { display: inline; }
   #start.kei .t-done { margin-top: 4px; font-size: 13.5px; }
   #start.kei .ask { margin-bottom: 10px; }
+  /* 暦の知らせがある日も1枚に: 知らせが、すぐ下のお参りの問いかけのかわりになる。その神の刻の一行も休む（うしろの絵はそのまま） */
+  #start.kei .oharae { margin-bottom: 10px; line-height: 1.6; }
+  #start.kei .oharae .o-name { margin-bottom: 0; }
+  #start.kei.shirase .ask, #start.kei.koku.shirase .progress-card .koku { display: none; }
+  #start.kei.shirase .keidai { margin-top: 10px; }
+  #start.kei.shirase .k-go { padding: 8px 2px 7px; }
+  #start.kei.shirase .touro { margin-top: 8px; }
+  #start.kei.shirase .utsushi-link { margin-top: 10px; }
+  /* 今年の一柱と、いまの刻は、ひとつの行に */
+  #start.kei .progress-card .toshi, #start.kei.koku .progress-card .koku { display: inline-block; margin-left: 7px; margin-right: 7px; letter-spacing: .08em; }
+  /* ひらいたばかりの札（はじめて押すまで） */
+  #start .k-go.atarashii { position: relative; border-color: rgba(255,214,140,.6); box-shadow: 0 0 18px rgba(255,200,110,.22); }
+  #start .k-go.atarashii::after {
+    content: 'ひらきました'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    padding: 1px 8px; border-radius: 9px; font-size: 11px; line-height: 1.5; letter-spacing: .04em; white-space: nowrap;
+    color: #2a1f08; background: #f0d596;
+  }
   #start.kei .note { display: none; }   /* 息止めの注意は、こころえの画面にも出る */
   #start.kei .keidai { margin-top: 16px; }
   #start.kei .k-title { margin-bottom: 9px; }
@@ -3626,39 +3645,47 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     document.getElementById('open-guide-start').style.display = omo ? 'none' : '';
     document.getElementById('guide-mini').style.display = omo ? '' : 'none';
     const el = document.getElementById('oharae-note');
+    const back = save.born > 0;
     const now = nowDate();
     const md = localDate(now).slice(5);
     const o = oharaeNow();
     const touji = SEKKI.find(x => x.id === 'sekki-touji');
+    const omoNew = omo && !save.omamoriMita;
+    document.getElementById('open-omamori-start').classList.toggle('atarashii', omoNew);
+    // 知らせは一度にひとつ・題と一行だけ（境内を1枚に収めるため）。line は「、」のところで折れるように分けて渡す
+    const note = (name, small, line) => '<div class="o-name">' + name + ' <small>' + small + '</small></div>' +
+      '<div class="o-line">' + line.map(x => '<span>' + x + '</span>').join('') + '</div>';
     let html = '';
     if (o) {
       const [mo, da] = o.to.split('-').map(Number);
-      html = '<div class="o-name">' + o.name + '</div>' +
-        'めぐりの橋が架かっています<br>' +
-        (bridgeSekki().length > 0
-          ? 'まだ会えていない節気の神も<br>おみくじに混ざります'
-          : '節気の神とは、すべて縁を結んでいます') +
-        '<small>' + mo + '月' + da + '日まで</small>';
-      if (md === '12-31') html += '<small>あすから初詣。今年の一柱を、おみちびきします</small>';
-    } else if (hatsumoudeNow()) {
-      const rec = save.hatsumoude[hatsuYear()];
-      const k = rec && KAMI.find(x => x.id === rec.id);
+      html = note(o.name, md === '12-31' ? '今日まで・あすから初詣' : mo + '月' + da + '日まで',
+        bridgeSekki().length > 0 ? ['まだ会えていない節気の神も、', 'おみくじに混ざります'] : ['節気の神とは、', 'すべて縁を結んでいます']);
+    } else if (hatsumoudeDue()) {   // すませた年は、おかえりの札に「今年の一柱」が出るので、ここはあける
       const [mo, da] = HATSUMOUDE.to.split('-').map(Number);
-      html = '<div class="o-name">' + nenName(hatsuYear()) + 'の初詣</div>' +
-        (k ? '今年の一柱　' + k.name + '（' + rec.rarity + '）'
-           : 'その年はじめてのお参りで<br>今年の一柱を、おみちびきします<small>' + mo + '月' + da + '日まで</small>');
+      html = note(nenName(hatsuYear()) + 'の初詣', mo + '月' + da + '日まで', ['はじめのお参りで、', '今年の一柱を、', 'おみちびきします']);
     } else if (touji && md === touji.start) {
-      html = '<div class="o-name">冬至</div>今日は、いちばん長い夜です<br>冬至の神は、夜ふけに降りてきます<small>22時から1時ごろ</small>';
-    }
-    if (omo && !save.omamoriMita) {
-      html += (html ? '<div style="height:16px"></div>' : '') +
-        '<div class="o-name">きょうの御守</div>あたらしいお参りが、ひらきました<br>毎日ひと柱の神様から、御守をいただけます<small>下の「きょうの御守をいただく」から</small>';
+      html = note('冬至', 'いちばん長い夜', ['冬至の神は、', '夜ふけ（22時〜1時ごろ）に降りてきます']);
+    } else if (omoNew && back) {   // 札は境内にある。はじめての人には境内がまだないので、出さない
+      html = note('きょうの御守', 'ひらきました', ['毎日ひと柱の神様から、', '御守をいただけます']);
     }
     el.style.display = html ? '' : 'none';
     el.innerHTML = html;
+    document.getElementById('start').classList.toggle('shirase', !!html);
   }
   populateOharae();
   populateKeidai();   // 境内（今日のおつとめ・行き先・灯籠）
+  // 境内を開いたまま日がかわったら、知らせ・おつとめ・札をその日のものに（大晦日から元日へ・ホーム画面のアプリは何日も開いたままになる）
+  let keidaiDay = localDate(nowDate());
+  function refreshIfNewDay() {
+    const d = localDate(nowDate());
+    if (d === keidaiDay || state !== 'title') return;   // お参りのとちゅうでは触らない（境内にもどるときに新しくなる）
+    keidaiDay = d;
+    if (save.born > 0) populateWelcome();
+    populateOharae();
+    populateKeidai();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshIfNewDay(); });
+  setInterval(refreshIfNewDay, 30000);
 
   // ===== オープニング（初回のみ。社の戸→語りつきの物語→タイトル）=====
   // 出すかどうかは<head>の同期スクリプトが決める（完全初回かつ動きを減らす設定でないとき）
