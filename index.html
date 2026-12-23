@@ -154,13 +154,19 @@
     cursor: pointer;
   }
   /* わけあう札: 文とリンクをコピーしたことを知らせてから、絵を送る（LINE は、絵と文を一緒に渡しても絵しか受けとらない・2026-12-23 本人が確かめた） */
-  #bun-okuru {
-    position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-    z-index: 36; width: min(92vw, 380px); padding: 12px 14px 14px; text-align: center;
-    background: rgba(14,14,40,.97); border: 1px solid rgba(255,214,140,.5); border-radius: 12px; box-shadow: 0 0 26px rgba(0,0,0,.6);
+  #bun-okuru {   /* まん中に、うしろを暗くして。下に重ねると、読んでいるものにかかって邪魔だった（本人指摘） */
+    position: fixed; inset: 0; z-index: 36; display: flex; padding: 16px; overflow-y: auto;
+    background: rgba(5,5,20,.985); animation: bo-in .3s ease;
   }
+  @keyframes bo-in { from { opacity: 0; } }
+  #bun-okuru .bo-fuda { margin: auto; width: min(100%, 360px); text-align: center; }
+  #bun-okuru #bo-e {
+    display: block; margin: 0 auto 18px; max-width: 78%; max-height: 46vh; border-radius: 8px;
+    border: 1px solid rgba(255,214,140,.45); box-shadow: 0 0 26px rgba(255,200,110,.15);
+  }
+  #bun-okuru #bo-e:not([src]) { display: none; }
   #bun-okuru[hidden] { display: none; }
-  #bun-okuru .bo-lead { font-size: 13.5px; line-height: 1.8; letter-spacing: .06em; color: #c8c8e8; margin-bottom: 10px; }
+  #bun-okuru .bo-lead { font-size: 14px; line-height: 1.8; letter-spacing: .06em; color: #d4d4ee; margin-bottom: 16px; }
   #bun-okuru .bo-lead span { display: inline-block; }
   #bun-okuru .bo-btns { display: flex; gap: 10px; justify-content: center; }
   #bun-okuru button {
@@ -1361,9 +1367,12 @@
   <span class="j-link" id="open-meguri" style="display:none;">星をめぐる</span>
   <span class="j-link" id="jinja-leave">社をあとにする</span>
 </div>
-<div id="bun-okuru" role="status" hidden>
-  <div class="bo-lead" id="bo-lead"></div>
-  <div class="bo-btns"><button id="bo-okuru">絵を送る</button><button id="bo-toji">とじる</button></div>
+<div id="bun-okuru" role="dialog" aria-modal="true" aria-labelledby="bo-lead" hidden>
+  <div class="bo-fuda">
+    <img id="bo-e" alt="わけあう絵">
+    <div class="bo-lead" id="bo-lead" role="status"></div>
+    <div class="bo-btns"><button id="bo-okuru">絵を送る</button><button id="bo-toji">とじる</button></div>
+  </div>
 </div>
 <button id="sound-btn" title="音のON/OFF" aria-label="音を鳴らす・止める">🔇</button>
 
@@ -4914,13 +4923,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     bunLead.textContent = '';
     for (const x of parts) { const sp = document.createElement('span'); sp.textContent = x; bunLead.appendChild(sp); }
   }
-  function hideBun() { bunSeq++; bunGo = null; bunEl.hidden = true; }
+  const bunE = document.getElementById('bo-e');
+  function bunImg(blob) {   // 送る絵を、札の中に見せる
+    if (bunE.src) URL.revokeObjectURL(bunE.src);
+    if (blob) bunE.src = URL.createObjectURL(blob); else bunE.removeAttribute('src');
+  }
+  function hideBun() { bunSeq++; bunGo = null; bunEl.hidden = true; bunImg(null); }
   async function shareCanvas(cvLater, text, url) {   // cvLater: 絵（描きおわるのを待つものでもよい）
     const seq = ++bunSeq;
     const bun = text + '\n#星の社\n' + (url || SHARE_URL);
     // コピーは、押したその場で（絵を待ってからだと、スマホが許さないことがある）
     const copying = navigator.clipboard ? navigator.clipboard.writeText(bun).then(() => true, () => false) : Promise.resolve(false);
     bunGo = null;
+    bunImg(null);
     bunSay(['絵を、ととのえています…']);
     bunBtn.textContent = '絵を送る';
     bunBtn.disabled = true;
@@ -4930,6 +4945,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const copied = await copying;
     if (seq !== bunSeq) return;   // とじた・ほかの画面へ移った・べつの絵にした
     if (!blob) { hideBun(); return; }
+    bunImg(blob);
     const file = new File([blob], 'hoshi-no-yashiro.png', { type: 'image/png' });
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     bunSay(copied
@@ -4964,6 +4980,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     bunGo = async () => { try { await navigator.share({ text: bun }); hideBun(); } catch {} };
   }
   document.getElementById('bo-toji').addEventListener('click', hideBun);
+  bunEl.addEventListener('click', (e) => { if (e.target === bunEl) hideBun(); });   // 札の外にふれても、とじる
   bunBtn.addEventListener('click', () => { if (bunGo) bunGo(); });
   function shareLinkHtml(kind, id) {
     return '<div class="share-link" data-kind="' + kind + '" data-id="' + id + '">この縁を、わけあう</div>';
