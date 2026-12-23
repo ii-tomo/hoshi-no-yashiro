@@ -153,6 +153,21 @@
     font-size: 16px; padding: 0;
     cursor: pointer;
   }
+  /* わけあう絵を送ったあとの、文とリンク（LINE は、絵と文を一緒に渡しても絵しか受けとらない・2026-12-23 本人が確かめた） */
+  #bun-okuru {
+    position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 36; width: min(92vw, 380px); padding: 12px 14px 14px; text-align: center;
+    background: rgba(14,14,40,.97); border: 1px solid rgba(255,214,140,.5); border-radius: 12px; box-shadow: 0 0 26px rgba(0,0,0,.6);
+  }
+  #bun-okuru[hidden] { display: none; }
+  #bun-okuru .bo-lead { font-size: 13.5px; line-height: 1.8; letter-spacing: .06em; color: #c8c8e8; margin-bottom: 10px; }
+  #bun-okuru .bo-lead span { display: inline-block; }
+  #bun-okuru .bo-btns { display: flex; gap: 10px; justify-content: center; }
+  #bun-okuru button {
+    padding: 11px 14px; font-family: inherit; font-size: 14.5px; letter-spacing: .06em; white-space: nowrap; cursor: pointer;
+    color: #d8d8f2; background: rgba(30,30,70,.7); border: 1px solid rgba(160,160,220,.4); border-radius: 8px;
+  }
+  #bun-okuru #bo-okuru { color: #ffe09e; border-color: rgba(255,214,140,.6); }
   #sound-btn.kakure { opacity: 0; pointer-events: none; }   /* 御朱印帳などを下へ読みすすめているあいだは、絵や字にかからないように */
 
   /* 龍神様の顕現。歩みが満ちた人にだけ流れる映像（2MBあるので、間際まで読み込まない） */
@@ -1344,6 +1359,10 @@
   <span class="j-link" id="open-shitsurae">設えをととのえる</span>
   <span class="j-link" id="open-meguri" style="display:none;">星をめぐる</span>
   <span class="j-link" id="jinja-leave">社をあとにする</span>
+</div>
+<div id="bun-okuru" role="status" hidden>
+  <div class="bo-lead" id="bo-lead"></div>
+  <div class="bo-btns"><button id="bo-okuru"></button><button id="bo-toji">とじる</button></div>
 </div>
 <button id="sound-btn" title="音のON/OFF" aria-label="音を鳴らす・止める">🔇</button>
 
@@ -3554,6 +3573,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     for (const [k, el] of Object.entries(overlays)) {
       el.classList.toggle('hidden', k !== name);
     }
+    bunEl.hidden = true;   // ほかの画面へ移ったら、しまう
     soundBtn.classList.toggle('kakure', !!(name && overlays[name] && overlays[name].scrollTop > 30));
   }
   function setHint(text) {
@@ -4885,12 +4905,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return cv;
   }
   async function shareCanvas(cv, text, url) {
+    hideBun();
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
     if (!blob) return;
+    const bun = text + '\n#星の社\n' + (url || SHARE_URL);
     const file = new File([blob], 'hoshi-no-yashiro.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], text: text + '\n#星の社\n' + (url || SHARE_URL) });
+        await navigator.share({ files: [file], text: bun });
+        showBun(bun, true);
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;  // 本人がやめただけ（責めない）
@@ -4902,7 +4925,34 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     a.download = 'hoshi-no-yashiro.png';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    showBun(bun, false);
   }
+  // 絵を送ったあとに、文とリンクを。LINE などは絵だけを受けとり、絵の中のアドレスは押せないので、もう一度だけ送れるようにする
+  const bunEl = document.getElementById('bun-okuru');
+  const bunLead = document.getElementById('bo-lead'), bunBtn = document.getElementById('bo-okuru');
+  let bunText = '', bunShare = false;
+  function bunSay(parts) {
+    bunLead.textContent = '';
+    for (const x of parts) { const sp = document.createElement('span'); sp.textContent = x; bunLead.appendChild(sp); }
+  }
+  function showBun(bun, canShare) {
+    bunText = bun; bunShare = canShare;
+    bunSay(canShare ? ['LINEなどには、', '絵だけが届くことがあります。', 'つづけて、リンクも送れます。'] : ['絵を保存しました。', '一緒に送る文とリンクも、', 'コピーできます。']);
+    bunBtn.textContent = canShare ? '文とリンクも、送る' : '文とリンクを、コピー';
+    bunBtn.style.display = '';
+    bunEl.hidden = false;
+  }
+  function hideBun() { bunEl.hidden = true; }
+  document.getElementById('bo-toji').addEventListener('click', hideBun);
+  bunBtn.addEventListener('click', async () => {
+    if (bunShare) {
+      try { await navigator.share({ text: bunText }); hideBun(); return; }
+      catch (err) { if (err && err.name === 'AbortError') return; }   // やめただけなら、そのまま残す
+    }
+    try { await navigator.clipboard.writeText(bunText); bunSay(['コピーしました。', '送りたいところに、', '貼りつけてください。']); }
+    catch { bunSay([bunText]); }   // コピーもできなければ、文をそのまま見せる
+    bunBtn.style.display = 'none';
+  });
   function shareLinkHtml(kind, id) {
     return '<div class="share-link" data-kind="' + kind + '" data-id="' + id + '">この縁を、わけあう</div>';
   }
