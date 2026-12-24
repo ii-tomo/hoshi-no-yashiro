@@ -1277,13 +1277,41 @@
     text-shadow: 0 0 12px rgba(6,6,24,.95), 0 0 22px rgba(255,224,158,.6);
   }
   #sora-na.on { opacity: 1; }
-  #seiza-okuru {
-    position: fixed; z-index: 21; left: 50%; bottom: 28px; transform: translateX(-50%); min-height: 44px; padding: 8px 22px;
-    font: inherit; font-size: 14px; letter-spacing: .14em; color: #ffe9b8; white-space: nowrap; cursor: pointer;
+  #sora-btns { position: fixed; z-index: 21; left: 0; right: 0; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+  #sora-btns button, #sora-fuda button {
+    min-height: 44px; padding: 8px 22px; font: inherit; font-size: 14px; letter-spacing: .14em; color: #ffe9b8; white-space: nowrap; cursor: pointer;
     background: rgba(12,12,34,.6); border: 1px solid rgba(255,214,140,.45); border-radius: 24px;
-    opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s;
   }
-  .nagame #seiza-okuru.on { opacity: 1; visibility: visible; transition: opacity 1.2s; }
+  #sora-btns button { opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
+  .nagame #sora-btns button.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 1.2s; }
+  #ryusei-yobu:not(.on) { display: none; }
+  .nagame.yobu-ok #hint.lower { bottom: 142px; }
+  /* 星に祝詞をささげる札。出ているあいだは、下のボタンと案内をしまう */
+  .nagame.sora-fuda #sora-btns button, .nagame.sora-gi #sora-btns button { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s, visibility 0s .4s; }
+  .nagame.sora-fuda #hint, .nagame.sora-gi #hint { opacity: 0 !important; }
+  #sora-fuda {
+    position: fixed; z-index: 22; left: 50%; bottom: 22px; transform: translate(-50%, 14px); width: min(92vw, 400px); box-sizing: border-box; padding: 14px 12px 12px; text-align: center;
+    background: linear-gradient(rgba(14,13,40,.72), rgba(8,8,26,.84)); border: 1px solid rgba(255,214,140,.32); border-radius: 18px;
+    opacity: 0; visibility: hidden; transition: opacity .5s, transform .5s, visibility 0s .5s;
+  }
+  .nagame #sora-fuda.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .5s, transform .5s; }
+  #sf-dan { display: flex; justify-content: center; gap: 14px; margin-bottom: 10px; }
+  #sf-dan i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid rgba(255,220,150,.65); }
+  #sf-dan i.on { background: #ffe09e; box-shadow: 0 0 10px 2px rgba(255,205,110,.75); }
+  #sf-bun { font-size: 14px; line-height: 1.8; letter-spacing: .08em; color: #eceaff; margin-bottom: 11px; }
+  #sf-bun span { display: inline-block; }
+  .sf-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  #sora-fuda button { padding: 8px 16px; letter-spacing: .08em; background: rgba(40,32,58,.7); }
+  #sora-fuda button.dim { color: #a9a6c6; border-color: rgba(170,170,210,.3); cursor: default; }
+  @media (max-width: 360px) { #sora-fuda button { font-size: 13px; padding: 8px 11px; letter-spacing: .03em; } }
+  #sf-mochi { margin-top: 9px; font-size: 12.5px; letter-spacing: .1em; color: #c9b88c; }
+  #sf-mochi:empty { display: none; }
+  #sora-kotoba {
+    position: fixed; z-index: 21; left: 0; right: 0; bottom: 15%; text-align: center; white-space: pre-line; pointer-events: none;
+    font-size: clamp(16px, 4.6vw, 20px); line-height: 2.1; letter-spacing: .22em; text-indent: .22em; color: #fff4d8; opacity: 0; transition: opacity 1.1s;
+    text-shadow: 0 0 10px rgba(6,6,24,.95), 0 0 24px rgba(255,205,120,.65);
+  }
+  .nagame #sora-kotoba.on { opacity: 1; }
   #sora-na small { display: block; margin-top: 4px; font-size: 12.5px; letter-spacing: .1em; text-indent: .1em; color: #cfd2f0; }
   /* 宇宙神社（Phase 4.0 はじまりの社） */
   #jinja-hud {
@@ -1382,7 +1410,13 @@
   <div class="hh-name">初日の出</div>
 </div>
 <div id="sora-na" aria-live="polite"></div>
-<button id="seiza-okuru">この星座を、わけあう</button>
+<div id="sora-btns"><button id="ryusei-yobu" type="button">流星群を呼ぶ</button><button id="seiza-okuru" type="button">この星座を、わけあう</button></div>
+<div id="sora-kotoba" aria-live="polite"></div>
+<div id="sora-fuda">
+  <div id="sf-dan"></div><div id="sf-bun"></div>
+  <div class="sf-btns"><button id="sf-a" type="button"></button><button id="sf-b" type="button"></button></div>
+  <div id="sf-mochi"></div>
+</div>
 <div id="jinja-word"></div>
 <div id="jinja-hud">
   <span class="j-sachi" id="j-sachi">幸　0</span>
@@ -1636,6 +1670,7 @@
   <div class="stats" id="hounou-stats"></div>
   <div class="btns">
     <button id="hounou-again">もうひと舞<small>つづけてささげる</small></button>
+    <button id="hounou-to-sora">星に、ささげる<small>祝詞で、星座の星を育てる</small></button>
     <button id="hounou-to-finish">境内にもどる</button>
   </div>
 </div>
@@ -1719,6 +1754,7 @@
   <div class="book-subhead musubi-head">むすびの二十八柱</div>
   <div class="musubi-norito" id="musubi-norito">手持ちの祝詞　0</div>
   <div class="musubi-link" id="open-musubi">縁をむすぶ ─ 祝詞八つ</div>
+  <div class="musubi-link" id="open-sodate-book">星に、祝詞をささげる</div>
   <div class="musubi-mandala" id="musubi-grid"></div>
   <div class="musubi-pick" id="musubi-pick"></div>
   <div class="book-detail" id="musubi-detail"></div>
@@ -2473,6 +2509,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   save.hatsumoude = save.hatsumoude || {};   // 初詣の記録（年ごとに { id, rarity, date, first }・first＝年明けいちばん）  // 守護神の顕現（お札の絵）を見たか。すでに診断済みの人にも一度見せる
   save.hounouCount = save.hounouCount || 0;    // 奉納の舞をささげた回数
   save.noritoTotal = save.noritoTotal || 0;    // 届いた祝詞の累計（記録用・減らさない）
+  save.sodate = save.sodate || {};             // 祝詞をささげて育てた星の段（神様のid ごとに 1〜4）
   save.seenHounouIntro = save.seenHounouIntro || false;  // 奉納のこころえを見たか
   // 手持ちの祝詞（奉納で＋、縁むすびで−8）。導入前から奉納していた人には累計ぶんを持たせる
   save.noritoHeld = (save.noritoHeld == null) ? save.noritoTotal : save.noritoHeld;
@@ -2716,17 +2753,18 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     nagare.dir.set(-s * (.7 + Math.random() * .5), -.45 - Math.random() * .4, 0).normalize();
     nagare.t = 0;
   }
+  let soraYoru = 0;   // 祝詞をささげる儀・流星群のあいだの、空の明暗
   let soraLum = 0.5, soraBoost = 0;   // soraBoost: 奉納の舞で、祝詞が届くほど空が明るくなる
   function updateSora(dt) {
     soraU.t.value = clockTime;
     soraU.px.value = renderer.getPixelRatio();
-    const want = (state === 'idle' ? 0.62 : breathing3() ? 0.42 : jinja ? 0.34 : 0.5) + soraBoost;   // 呼吸のあいだは、静かに
-    soraLum += (want - soraLum) * Math.min(dt * 0.6, 1);
+    const want = (state === 'idle' ? 0.62 : breathing3() ? 0.42 : jinja ? 0.34 : 0.5) + soraBoost + soraYoru;   // 呼吸のあいだは、静かに
+    soraLum += (want - soraLum) * Math.min(dt * (soraYoru ? 1.6 : 0.6), 1);
     soraU.lum.value = soraLum;
     soraU.star.value = 0.35 + soraLum * 0.9;   // 星は、星雲ほどは暗くしない
     soraU.mine.value = 0.42 + nagameAmt * 0.4;
     if (nagare.t < 0) {
-      if (!calmSora && NAGARE_OK.includes(state)) { nagare.wait -= dt; if (nagare.wait <= 0) { throwNagare(); nagare.wait = (state === 'idle' ? 5 : 13) + Math.random() * 9; } }
+      if (!calmSora && !soraYoru && NAGARE_OK.includes(state)) { nagare.wait -= dt; if (nagare.wait <= 0) { throwNagare(); nagare.wait = (state === 'idle' ? 5 : 13) + Math.random() * 9; } }
       return;
     }
     nagare.t += dt / 1.1;
@@ -3184,9 +3222,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     geo.setAttribute('col', new THREE.BufferAttribute(col, 3));
     geo.setAttribute('siz', new THREE.BufferAttribute(siz, 1));
     const pts = new THREE.Points(geo, new THREE.ShaderMaterial({
-      uniforms: { h: hikariU.h, t: soraU.t, kata: { value: kata || 0 }, map: { value: kata ? kazariTex(['', 'hanabira', 'momiji', 'yuki'][kata]) : null } },   // kata: 0光 1花びら 2もみじ 3雪
-      vertexShader: `attribute vec3 col; attribute float siz; uniform float h, t; varying vec3 vC; varying float vA;
-        void main(){ vC = col; float n = float(gl_VertexID); vA = n * 2.4 + t * (.5 + fract(n * .37)) * (mod(n, 2.) * 2. - 1.); vec4 m = modelViewMatrix * vec4(position, 1.0); gl_PointSize = siz * h / max(-m.z, 1.); gl_Position = projectionMatrix * m; }`,
+      uniforms: { h: hikariU.h, k: { value: 1 }, t: soraU.t, kata: { value: kata || 0 }, map: { value: kata ? kazariTex(['', 'hanabira', 'momiji', 'yuki'][kata]) : null } },   // kata: 0光 1花びら 2もみじ 3雪
+      vertexShader: `attribute vec3 col; attribute float siz; uniform float h, t, k; varying vec3 vC; varying float vA;
+        void main(){ vC = col; float n = float(gl_VertexID); vA = n * 2.4 + t * (.5 + fract(n * .37)) * (mod(n, 2.) * 2. - 1.); vec4 m = modelViewMatrix * vec4(position, 1.0); gl_PointSize = siz * h * k / max(-m.z, 1.); gl_Position = projectionMatrix * m; }`,
       fragmentShader: `uniform float kata; uniform sampler2D map; varying vec3 vC; varying float vA; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = length(q);
         if (kata > .5) {
           float s = sin(vA), c = cos(vA); q = mat2(c, -s, s, c) * q;
@@ -3341,6 +3379,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const halfW = Math.tan(Math.PI / 6) * (32 - pos.z) * camera.aspect;
     group.scale.setScalar(scale * Math.min(1, halfW / 10.5));
     const hk = makeHikari(def.n, def.kata), iro = def.iro.map(rgb01), rings = [], es = [];
+    if (def.k) hk.pts.material.uniforms.k.value = def.k;   // 寄って見るときは、粒も小さく
     group.add(hk.pts);
     if (def.ring) for (let i = 0; i < def.ring.n; i++) {
       const r = new THREE.Sprite(new THREE.SpriteMaterial({ map: kazariTex('wa'), color: def.ring.color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -3362,7 +3401,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   function updateArawares() {
     hikariU.h.value = renderer.domElement.height * 0.866;
     for (let k = arawares.length - 1; k >= 0; k--) {
-      const w = arawares[k], t = clockTime - w.bornAt, { hk, def } = w;
+      const w = arawares[k], t = clockTime - w.bornAt, { hk, def } = w, usu = def.usu || 1;   // usu: 寄って見るとき、白くつぶれないように薄める
       if (t > def.sec) {
         scene.remove(w.group);
         hk.pts.geometry.dispose(); hk.pts.material.dispose();
@@ -3374,7 +3413,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       }
       for (let i = 0; i < hk.N; i++) {
         def.f(i, i / hk.N, t, _ao);
-        const c = w.iro[i % w.iro.length], a = Math.max(0, _ao[3]);
+        const c = w.iro[i % w.iro.length], a = Math.max(0, _ao[3]) * Math.min(1, usu * 1.6);
         hk.pos[i*3] = _ao[0]; hk.pos[i*3+1] = _ao[1]; hk.pos[i*3+2] = _ao[2];
         hk.col[i*3] = c[0] * a; hk.col[i*3+1] = c[1] * a; hk.col[i*3+2] = c[2] * a;
         hk.siz[i] = _ao[4];
@@ -3386,7 +3425,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         sp.position.set(e.x || 0, (e.y || 0) + (e.up || 0) * easeOut(s / 2.4), e.z || 0);
         sp.scale.set(e.w * g, (e.h || e.w) * g * yura, 1);
         sp.material.rotation = (e.spin || 0) * t;
-        sp.material.opacity = s < 0 ? 0 : (e.op ?? .5) * fadeIO(s, e.fi || .5, e.fo || 1.6, end - (e.at || 0));
+        sp.material.opacity = s < 0 ? 0 : usu * (e.op ?? .5) * fadeIO(s, e.fi || .5, e.fo || 1.6, end - (e.at || 0));
       }
       w.rings.forEach((r, i) => {
         const d = def.ring, rt = t - i * d.gap, p = clamp01(rt / (def.sec - (d.n - 1) * d.gap));
@@ -3758,8 +3797,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   let nagameEndAt = -1e9;
   window.addEventListener('click', (e) => {
     if (state !== 'idle' || nagameT <= 1.5) return;
-    if (e.target.closest && e.target.closest('button, .overlay, label, #jinja-hud, #guardian-reveal, #shirabe, #bun-okuru')) return;
+    if (e.target.closest && e.target.closest('button, .overlay, label, #jinja-hud, #guardian-reveal, #shirabe, #bun-okuru, #sora-fuda')) return;
+    if (soraBusy()) { skipSasage(); return; }   // 祝詞をささげているあいだ・流星群のあいだは、もどらない
+    if (ryusei) return;
     if (touchSeiza(e.clientX, e.clientY)) return;   // 星にふれたら名が灯る。空にふれたら、もどる
+    if (fudaOpen()) { hideFuda(); return; }   // 札が出ているときは、まず札をとじる
     nagameEndAt = performance.now();
     endNagame();
   });
@@ -4700,6 +4742,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (!canPair) musubiLink.textContent = '二柱と出会うと、縁がむすべます';
     else if (save.noritoHeld < MUSUBI_COST) musubiLink.textContent = '縁をむすぶ ─ 祝詞八つ（あと' + (MUSUBI_COST - save.noritoHeld) + 'つ）';
     else musubiLink.textContent = '縁をむすぶ ─ 祝詞八つ';
+    const musunda = MUSUBI.every(m => (save.counts[m.id] || 0) > 0);
+    if (musunda) musubiLink.textContent = '縁をむすびなおす ─ 祝詞八つ';
+    document.getElementById('open-sodate-book').style.display = save.noritoHeld >= DAN[0].cost && metAll().length ? '' : 'none';
     renderMandala(null);
     musubiDetail.innerHTML = '';
   }
@@ -5293,14 +5338,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return cv;
   }
   // わたしの星座の一枚（縦4:5）。いま見ている空と星座を、そのまま大きく描きなおして、下に字を入れる
-  function soraShot(W, H, up) {   // up: 星座を、まん中からどれだけ上へ（画面の高さに対して）
+  function soraShot(W, H, up, prep) {   // up: 星座を、まん中からどれだけ上へ（画面の高さに対して）。prep: 撮る直前の支度（もどすことを返す）
     const keep = { px: renderer.getPixelRatio(), pos: camera.position.clone(), quat: camera.quaternion.clone(), rot: seiza.group.rotation.z, age: seiza.age, amt: seiza.amt,
-      lum: soraU.lum.value, star: soraU.star.value, mine: soraU.mine.value, hide: [] };
+      lum: soraU.lum.value, star: soraU.star.value, mine: soraU.mine.value, dim: seiza.dim, hide: [] };
+    let undo = null;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     try {
       // 星座のほかの光（ただよう神様・塵・流れ星）は、星座のかたちが分かりにくくなるので、写さない
-      for (const o of [...kamis.map(k => k.group), guardianObj && guardianObj.group, dustPts, nagareMesh, ...colorMists.map(m => m.sprite)]) if (o && o.visible) { o.visible = false; keep.hide.push(o); }
+      for (const o of [...kamis.map(k => k.group), guardianObj && guardianObj.group, dustPts, nagareMesh, ...colorMists.map(m => m.sprite), ...arawares.map(w => w.group), ...(sasage ? [...sasage.glyphs.map(m => m.sp), sasage.ren] : [])]) if (o && o.visible) { o.visible = false; keep.hide.push(o); }
       renderer.setPixelRatio(1);
       renderer.setSize(W, H, false);
       soraU.px.value = W / 540;
@@ -5311,18 +5357,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       camera.rotation.set(0, 0, 0);
       camera.updateMatrixWorld();
       seiza.group.rotation.z = 0;
-      seiza.age = 99; seiza.amt = 1;
+      seiza.age = 99; seiza.amt = 1; seiza.dim = 0;
       paintSeiza();
       soraU.lum.value = 0.62; soraU.star.value = 0.9; soraU.mine.value = 0.85;
+      if (prep) undo = prep();
       renderer.render(scene, camera);
       cv.getContext('2d').drawImage(renderer.domElement, 0, 0, W, H);
     } finally {
+      if (undo) undo();
       for (const o of keep.hide) o.visible = true;
       renderer.setPixelRatio(keep.px);
       resize();
       soraU.px.value = keep.px; soraU.lum.value = keep.lum; soraU.star.value = keep.star; soraU.mine.value = keep.mine;
       camera.position.copy(keep.pos); camera.quaternion.copy(keep.quat);
-      seiza.group.rotation.z = keep.rot; seiza.age = keep.age; seiza.amt = keep.amt;
+      seiza.group.rotation.z = keep.rot; seiza.age = keep.age; seiza.amt = keep.amt; seiza.dim = keep.dim;
       paintSeiza();
       renderer.render(scene, camera);   // もとの画面を、すぐ描きもどす（ちらつかないように）
     }
@@ -7616,6 +7664,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       '届いた祝詞　' + hounou.hits + ' / ' + hounou.notes.length + '<br>' +
       '手持ちの祝詞　' + save.noritoHeld + '<br>' +
       save.hounouCount + ' 度目の奉納';
+    document.getElementById('hounou-to-sora').style.display = canSodate() ? '' : 'none';
     maiOsame(hounou.seats);
     setTimeout(() => {
       if (state !== 'hounou-end') return;
@@ -7803,14 +7852,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     geo.setAttribute('at', new THREE.Float32BufferAttribute(at, 1));
     geo.setIndex(idx);
     return new THREE.Mesh(geo, new THREE.ShaderMaterial({
-      uniforms: { t: soraU.t, age: { value: 0 }, amt: { value: 0 }, nagare: { value: calmSora ? 0 : 1 } },
-      vertexShader: `attribute vec3 col; attribute float at; varying vec3 vC; varying vec2 vUv; varying float vAt;
-        void main(){ vC = col; vUv = uv; vAt = at; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform float t, age, amt, nagare; varying vec3 vC; varying vec2 vUv; varying float vAt;
+      uniforms: { t: soraU.t, age: { value: 0 }, amt: { value: 0 }, nagare: { value: calmSora ? 0 : 1 }, nami: { value: new THREE.Vector4(0, 0, -9, 0) } },
+      vertexShader: `attribute vec3 col; attribute float at; varying vec3 vC; varying vec2 vUv, vP; varying float vAt;
+        void main(){ vC = col; vUv = uv; vP = position.xy; vAt = at; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float t, age, amt, nagare; uniform vec4 nami; varying vec3 vC; varying vec2 vUv, vP; varying float vAt;
         void main(){ float on = smoothstep(0., .12, clamp((age - vAt) / 1.4, 0., 1.12) - vUv.x);
           float y = abs(vUv.y), b = .42 * exp(-y * y * 26.) + .10 * (1. - y);
           float run = nagare * exp(-pow(fract(t * .11 + vAt * .37) * 1.6 - .3 - vUv.x, 2.) * 90.);   // 線の上を、ときどき光がわたる
-          gl_FragColor = vec4(vC * b * (.62 + run * 1.3) * on * amt, 1.0); }`,
+          float wt = nami.w * exp(-pow(distance(vP, nami.xy) - nami.z, 2.) * .9);   // 満願の光が、星座をわたる
+          gl_FragColor = vec4((vC * (.62 + run * 1.3) + (vC + vec3(.3)) * wt * 1.3) * b * on * amt, 1.0); }`,
       transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     }));
   }
@@ -7825,7 +7875,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       const halo = bridgeSprite(iroKoku(k.color), 0), core = bridgeSprite(0xffffff, 0);
       g.add(halo, core);
       group.add(g);
-      stars.push({ k, g, halo, core, size, at, sub, lit: 0, ph: Math.random() * 6.28 });
+      stars.push({ k, g, halo, core, size, at, sub, lit: 0, pulse: 1, dan: danOf(k), ph: Math.random() * 6.28 });
+      kazaru(stars[stars.length - 1]);
       return { x, y };
     };
     const met = (id) => (save.counts[id] || 0) > 0;
@@ -7867,12 +7918,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     sen.frustumCulled = false;
     group.add(sen);
     scene.add(group);
-    seiza = { group, stars, sen, R, age: 0, amt: 0, sel: null, selT: 0 };
+    seiza = { group, stars, sen, R, age: 0, amt: 0, sel: null, selT: 0, dim: 0, dimTo: 0, rt: 0, nami: null };
   }
   function cleanupSeiza() {
     if (!seiza) return;
     scene.remove(seiza.group);
-    for (const s of seiza.stars) { s.halo.material.dispose(); s.core.material.dispose(); }
+    clearSoraGi();
+    for (const s of seiza.stars) { s.halo.material.dispose(); s.core.material.dispose(); for (const x of Object.values(s.kz || {})) x.material.dispose(); }
     seiza.sen.geometry.dispose();
     seiza.sen.material.dispose();
     seiza = null;
@@ -7890,28 +7942,39 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       if (l < d) { d = l; best = s; }
     }
     if (!best) return false;
-    seiza.sel = best;
+    selectStar(best);
+    return true;
+  }
+  function selectStar(s) {   // 名が灯り、下に「祝詞をささげる」の札が出る
+    seiza.sel = s;
     seiza.selT = 0;
-    best.lit = 1;
-    soraNa.textContent = best.k.name;
+    s.lit = 1;
+    soraNa.textContent = s.k.name;
     const small = document.createElement('small');
-    small.textContent = save.counts[best.k.id] + '度、縁を結びました';
+    small.textContent = save.counts[s.k.id] + '度、縁を結びました';
     soraNa.appendChild(small);
     soraNa.classList.add('on');
     playSuzu(false);
-    return true;
+    fudaStar(s);
   }
   function paintSeiza() {
     const z = seiza;
     z.sen.material.uniforms.age.value = z.age;
-    z.sen.material.uniforms.amt.value = z.amt;
+    z.sen.material.uniforms.amt.value = z.amt * (1 - z.dim);
     for (const s of z.stars) {
-      const on = Math.max(0, Math.min((z.age - s.at) / 1.2, 1)) * z.amt;
+      const on = Math.max(0, Math.min((z.age - s.at) / 1.2, 1)) * z.amt * (sasage && sasage.s === s ? (sasage.ren ? .12 : sasage.hiraita ? .6 : .85) : 1 - z.dim), d1 = s.dan >= 1 ? 1.25 : 1;
       const br = 1 + Math.sin(clockTime * 1.1 + s.ph) * (calmSora ? 0 : .08);
-      s.halo.scale.setScalar(3.3 * s.size * br * (1 + s.lit * .8));
-      s.core.scale.setScalar(.62 * s.size * (1 + s.lit * .5));
-      s.halo.material.opacity = (.8 + s.lit * .2) * on;
+      s.halo.scale.setScalar(3.3 * s.size * br * d1 * s.pulse * (1 + s.lit * .8));
+      s.core.scale.setScalar(.62 * s.size * d1 * s.pulse * (1 + s.lit * .5));
+      s.halo.material.opacity = (.8 + s.lit * .2) * on * (s.dan >= 4 ? .5 : 1);
       s.core.material.opacity = on;
+      if (s.kz) {   // 育った星の飾り
+        const { kirari, wa, hana, hana2 } = s.kz, q = s.size * s.pulse * (1 + s.lit * .35), tw = calmSora ? 1 : .88 + .12 * Math.sin(clockTime * 1.7 + s.ph * 3), mk = s.age0 = Math.min(1, (s.age0 || 0) + .02);
+        if (kirari) { kirari.scale.setScalar(3.3 * q * tw * (.4 + .6 * mk)); kirari.material.opacity = .55 * on * tw; }
+        if (wa) { wa.scale.setScalar((s.dan >= 4 ? 2.9 : 2.1) * q * (2 - mk)); wa.material.opacity = .34 * on; }
+        if (hana) { hana.scale.setScalar(2.7 * q * mk); hana.material.rotation = (calmSora ? 0 : clockTime * .07) + s.ph; hana.material.opacity = .7 * on;
+          hana2.scale.setScalar(1.5 * q * mk); hana2.material.rotation = (calmSora ? 0 : -clockTime * .1) + s.ph; hana2.material.opacity = .22 * on; }
+      }
     }
   }
   function updateSeiza(dt) {
@@ -7921,17 +7984,579 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     z.age += dt;
     z.amt = Math.max(0, Math.min(1, z.amt + (idle ? dt / 1.5 : -dt / .8)));
     if (!idle && z.amt <= 0) { cleanupSeiza(); return; }
-    if (!calmSora) z.group.rotation.z = Math.sin(clockTime * .03) * .16;   // 名を読みやすいよう、ひと回りはさせず、ゆっくり揺れるだけ
+    z.dim += (z.dimTo - z.dim) * Math.min(dt * 1.8, 1);
+    if (z.nami) {   // 満願・ささげたあとの光が、星座をわたっていく
+      const n = z.nami, r0 = n.t * 5.2;
+      n.t += dt;
+      const r1 = n.t * 5.2;
+      z.sen.material.uniforms.nami.value.set(n.x, n.y, r1, clamp01(n.t * 2) * clamp01(3.4 - n.t));
+      for (const s of z.stars) { const d = Math.hypot(s.g.position.x - n.x, s.g.position.y - n.y); if (d > r0 && d <= r1) { s.lit = Math.max(s.lit, .4); if (n.oto < 5 && r1 > n.oto * 2.2) { n.oto++; playSuzu(false); } } }
+      if (n.t > 3.4) { z.nami = null; z.sen.material.uniforms.nami.value.w = 0; }
+    }
+    if (!sasage) z.rt += dt;   // ささげているあいだは、揺れも止めて待つ
+    if (!calmSora) z.group.rotation.z = Math.sin(z.rt * .03) * .16;   // 名を読みやすいよう、ひと回りはさせず、ゆっくり揺れるだけ
     for (const s of z.stars) if (s !== z.sel) s.lit = Math.max(0, s.lit - dt);
     paintSeiza();
-    if (z.sel) {
+    if (z.sel && !sasage) {
       z.selT += dt;
       const [x, y] = seizaXY(z.sel);
       soraNa.style.left = Math.max(84, Math.min(innerWidth - 84, x)) + 'px';
       soraNa.style.top = (y > 90 ? y - 62 : y + 26) + 'px';
-      if (z.selT > 4.5) { z.sel = null; soraNa.classList.remove('on'); }
+      if (!fudaOpen() && z.selT > 4.5) { z.sel = null; soraNa.classList.remove('on'); }
     }
   }
+
+  // ===== 祝詞をささげて、星を育てる（2026-12-24・遊んでくれた方の声「貯まるだけで なんかに使えるといいなぁ」）=====
+  // 縁をむすび終えると、祝詞の行き先がなくなっていた。好きな神様の星から、四段で育てられる。満願（四段）で花がひらき、一枚の絵になる
+  // 競わせない・急かさない・減らない（育った星は、もとにもどらない）
+  const DAN = [
+    { cost: 8,  saki: '星が、ひとまわり明るくなります', ato: '星が、ひとまわり明るくなりました' },
+    { cost: 16, saki: '十字の光が、のびます',           ato: '十字の光が、のびました' },
+    { cost: 24, saki: '光の輪が、かかります',           ato: '光の輪が、かかりました' },
+    { cost: 32, saki: '満願。花がひらき、一枚の絵になります', ato: '花が、ひらきました' },
+  ];
+  const RYUSEI_COST = 88;
+  const danOf = (k) => Math.max(0, Math.min(4, Math.floor(save.sodate[k.id] || 0)));
+  const danCost = (a, b) => { let n = 0; for (let i = a; i < b; i++) n += DAN[i].cost; return n; };
+  const metAll = () => [...KAMI, ...MUSUBI, ...SEKKI].filter(k => (save.counts[k.id] || 0) > 0);
+  const canSodate = () => save.noritoHeld >= DAN[0].cost && metAll().some(k => danOf(k) < 4);
+  const isMusubi = (k) => !!k.pair;
+  const iroZurasu = (hex, h, s, l) => { const c = new THREE.Color(hex), o = {}; c.getHSL(o); return c.setHSL((o.h + h + 1) % 1, clamp01(o.s * s), clamp01(o.l * l)).getHex(); };
+  const futaIro = (k) => isMusubi(k) ? k.pair.map(id => iroKoku(kamiById(id).color)) : [iroZurasu(iroKoku(k.color), 0, 1.2, .95), iroZurasu(iroKoku(k.color), new THREE.Color(k.color).getHSL({}).h < .2 ? -.055 : .055, 1.25, .82)];   // 花の二色。むすびの神は、縁を結んだ二柱の色
+  const kazariSp = (tex, color) => { const sp = bridgeSprite(color, 0); sp.material.map = tex; return sp; };
+  function kazaru(s) {   // 段に合わせて、星に飾りをつける（十字の光・光の輪・花）
+    const kz = s.kz || (s.kz = {}), c = iroKoku(s.k.color);
+    if (s.dan >= 2 && !kz.kirari) s.g.add(kz.kirari = kazariSp(kazariTex('kirari'), new THREE.Color(c).lerp(new THREE.Color(0xffffff), .45)));
+    if (s.dan >= 3 && !kz.wa) s.g.add(kz.wa = kazariSp(kazariTex('wa'), 0xffdc96));
+    if (s.dan >= 4 && !kz.hana) { s.g.add(kz.hana = kazariSp(hanaTex, c)); s.g.add(kz.hana2 = kazariSp(hanaTex, 0xffe6b0)); }
+  }
+
+  // --- 空の札（星にふれたとき・流星群を呼ぶとき・終わったあと）---
+  const fudaEl = document.getElementById('sora-fuda'), kotobaEl = document.getElementById('sora-kotoba'), ryuseiBtn = document.getElementById('ryusei-yobu');
+  const fudaPart = (id) => document.getElementById(id);
+  let fudaA = null, fudaB = null;
+  function showFuda(o) {   // { dan, bun, a: [字, すること, 薄く], b, mochi }
+    const d = fudaPart('sf-dan');
+    d.textContent = '';
+    d.style.display = o.dan == null ? 'none' : '';
+    if (o.dan != null) for (let i = 0; i < 4; i++) { const m = document.createElement('i'); if (i < o.dan) m.className = 'on'; d.appendChild(m); }
+    const bun = fudaPart('sf-bun');
+    bun.textContent = '';
+    for (const part of o.bun.match(/[^、。]+[、。]?/g) || []) { const sp = document.createElement('span'); sp.textContent = part; bun.appendChild(sp); }
+    for (const [id, x] of [['sf-a', o.a], ['sf-b', o.b]]) {
+      const b = fudaPart(id);
+      b.style.display = x ? '' : 'none';
+      if (x) { b.textContent = x[0]; b.classList.toggle('dim', !!x[2]); }
+    }
+    fudaA = o.a && !o.a[2] ? o.a[1] : null;
+    fudaB = o.b && !o.b[2] ? o.b[1] : null;
+    fudaPart('sf-mochi').textContent = o.mochi === false ? '' : '手持ちの祝詞　' + save.noritoHeld;
+    fudaEl.classList.add('on');
+    document.body.classList.add('sora-fuda');
+  }
+  function hideFuda() {
+    fudaEl.classList.remove('on');
+    document.body.classList.remove('sora-fuda');
+    fudaA = fudaB = null;
+    if (seiza && !sasage) seiza.sel = null;
+    soraNa.classList.remove('on');
+    refreshSoraBtns();
+  }
+  fudaPart('sf-a').addEventListener('click', () => { if (fudaA) fudaA(); });
+  fudaPart('sf-b').addEventListener('click', () => { if (fudaB) fudaB(); });
+  const fudaOpen = () => fudaEl.classList.contains('on');
+  function refreshSoraBtns() {
+    const on = nagameHint && !!(seiza && seiza.stars.length), yobu = on && save.noritoHeld >= RYUSEI_COST;
+    seizaBtn.classList.toggle('on', on);
+    ryuseiBtn.classList.toggle('on', yobu);
+    document.body.classList.toggle('yobu-ok', yobu);
+  }
+  function fudaStar(s) {
+    const d = danOf(s.k);
+    if (d >= 4) {
+      showFuda({ dan: 4, bun: '満願。この星に、花が咲いています', a: ['絵を、ながめる', () => miruHoshiE(s)], b: ['絵を、いただく', () => itadakuHoshiE(s.k)], mochi: false });
+      return;
+    }
+    const c = DAN[d].cost, all = danCost(d, 4), held = save.noritoHeld;
+    showFuda({ dan: d, bun: DAN[d].saki,
+      a: held >= c ? ['祝詞をささげる ─ ' + c, () => startSasage(s, d + 1)] : ['祝詞 ' + c + '（あと' + (c - held) + '）', null, true],
+      b: d < 3 && held >= all ? ['満願まで ─ ' + all, () => startSasage(s, 4)] : null });
+  }
+  function soraKotoba(text) {   // 儀のあいだの、ことば
+    if (text) kotobaEl.textContent = text;
+    kotobaEl.classList.toggle('on', !!text);
+  }
+
+  // --- 寄っていくカメラ ---
+  const soraCam = { amt: 0, to: 0, sec: 1.8, x: 0, y: 0, z: 13, zTo: 13 };
+  const _sc = new THREE.Vector3(), _sl = new THREE.Vector3();
+  let soraHidden = null;
+  let soraYoke = 0;   // 札が出ているあいだ、星座が上へよける
+  function updateSoraCam(dt) {
+    const c = soraCam;
+    soraYoke += ((fudaOpen() && state === 'idle' ? 1 : 0) - soraYoke) * Math.min(dt * 2.6, 1);
+    if (soraYoke > .001) { const y = -4.2 * soraYoke; camera.position.y += y; camera.lookAt(0, y, 0); }
+    c.amt = c.to > c.amt ? Math.min(c.to, c.amt + dt / c.sec) : Math.max(c.to, c.amt - dt / c.sec);
+    c.z += (c.zTo - c.z) * Math.min(dt * 1.1, 1);
+    if (c.amt > 0) {
+      const u = easeInOut(c.amt);
+      camera.position.lerp(_sc.set(c.x, c.y - .6, c.z), u);
+      camera.lookAt(_sl.set(c.x * u, (c.y - .9) * u, 0));
+    }
+    // ただよう神様は、寄っているあいだと流星群のあいだ、そっと席をはずす（目の前を横切らないように）
+    const kakusu = (sasage || ryusei) && state === 'idle';
+    if (kakusu && !soraHidden) { soraHidden = [...kamis.map(k => k.group), guardianObj && guardianObj.group].filter(o => o && o.visible); for (const o of soraHidden) o.visible = false; }
+    if (!kakusu && soraHidden) { for (const o of soraHidden) o.visible = true; soraHidden = null; }
+  }
+
+  // --- 光の花（花びら一枚ずつが、つぼみからひらく）---
+  function makeRen(c1, c2) {
+    const pos = [], uv = [], inf = [], idx = [], NX = 8, NY = 16;
+    [[16, 2.7, 3], [12, 2.1, 2], [10, 1.55, 1], [8, 1.0, 0]].forEach(([n, len, layer]) => {
+      for (let p = 0; p < n; p++) {
+        const base = pos.length / 3, a = (p + (layer % 2) * .5) / n * 6.28318 + layer * .11;
+        for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) { pos.push(0, 0, 0); uv.push(x / NX * 2 - 1, y / NY); inf.push(a, len, layer, seeded(p + layer * 20, 6)); }
+        for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const i = base + y * (NX + 1) + x; idx.push(i, i + 1, i + NX + 1, i + 1, i + NX + 2, i + NX + 1); }
+      }
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('inf', new THREE.Float32BufferAttribute(inf, 4));
+    geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+      uniforms: { t: { value: 0 }, amt: { value: 0 }, kao: { value: .98 }, c1: { value: new THREE.Color().setHex(c1, THREE.LinearSRGBColorSpace) }, c2: { value: new THREE.Color().setHex(c2, THREE.LinearSRGBColorSpace) } },
+      vertexShader: `attribute vec4 inf; uniform float t, kao; varying vec2 vUv; varying float vL, vO;
+        void main(){
+          float ly = inf.z, o = clamp((t - (3. - ly) * .32 - inf.w * .35) / 2.6, 0., 1.); o = 1. - pow(1. - o, 3.);   // 外の花びらから、順に
+          float v = uv.y, wd = inf.y * .30 * sin(3.1416 * pow(v, .72)) * (.45 + .55 * o);
+          float th0 = mix(.05, .42 + ly * .25, o), cv = mix(-.10, .55 + ly * .10, o);   // 根もとの傾きと、そり
+          float th = th0 + cv * v, L = inf.y * (.35 + .65 * o);
+          float r = (cos(th0) - cos(th)) / cv * L + .06, h = (sin(th) - sin(th0)) / cv * L;
+          h += uv.x * uv.x * wd * .35;   // 花びらの、くぼみ
+          float a = inf.x + t * .035;
+          vec3 p = vec3(cos(a) * r - sin(a) * uv.x * wd, h, sin(a) * r + cos(a) * uv.x * wd);
+          float s = kao; p = vec3(p.x, p.y * cos(s) - p.z * sin(s), p.y * sin(s) + p.z * cos(s));   // こちらへ、すこし傾ける
+          vUv = uv; vL = ly; vO = o;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+        }`,
+      fragmentShader: `uniform float amt, t; uniform vec3 c1, c2; varying vec2 vUv; varying float vL, vO;
+        void main(){ float x = abs(vUv.x), v = vUv.y;
+          float rim = pow(x, 8.) * .55 + pow(v, 10.) * .45, vein = pow(.5 + .5 * cos(vUv.x * 21.), 9.) * .10 * v;
+          float run = exp(-pow((fract(t * .22 - vL * .12) * 1.7 - .3 - v) * 5., 2.)) * .16, o = .35 + .65 * vO;
+          vec3 c = mix(mix(c2, c1, .25), mix(c1, c2, mod(vL, 2.) * .6), smoothstep(.05, .6, v)) * 1.12 * (.16 + .62 * pow(v, 1.3)) * (1. - vL * .09);   // 根もとは影、先へいくほど色づく
+          c += vec3(1., .95, .86) * (rim * .8 + vein + run) + vec3(1., .74, .34) * exp(-v * 5.) * (1. - vL * .3) * .75;   // 花のまん中に、金の灯
+          gl_FragColor = vec4(c * amt * o, amt * o * (.62 + .2 * rim)); }`,
+      transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    }));
+    m.frustumCulled = false;
+    m.renderOrder = 2;
+    return m;
+  }
+
+  // --- 祝詞をささげる儀 ---
+  // 空がしんと静まる → 祝詞の文字が光になって吸いこまれる → ひと呼吸の静けさ → 星がひらく。満願だけは、花びらが一枚ずつひらいて絵になる
+  let sasage = null;
+  const NORITO_MOJI = [...'祓給清神守幸光和命恵縁結真祈'];
+  const mojiTex = (ch) => lazyTex['moji' + ch] || (lazyTex['moji' + ch] = drawTex(128, 128, (g) => {
+    g.font = '78px ' + SHARE_SERIF; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(255,205,110,1)'; g.shadowBlur = 20; g.fillStyle = '#fff3cf';
+    g.fillText(ch, 64, 66); g.shadowBlur = 8; g.fillText(ch, 64, 66);
+  }));
+  const SUIKOMI = (sec, iro) => ({ n: 260, sec, iro, k: .42, f(i, u, t, o) {   // 四方から集まる、光の粒
+    const l = 1.5 + seeded(i, 1), s = (t + seeded(i, 2) * l) % l, k = s / l, r = 11 * Math.pow(1 - k, 1.4) + .3, a = i * 2.399 + k * 2.6;
+    o[0] = Math.cos(a) * r; o[1] = Math.sin(a) * r - (1 - k) * 3; o[2] = 0;
+    o[3] = Math.sin(k * 3.14) * fadeIO(t, .8, .5, sec) * .8; o[4] = .8 - k * .4; } });
+  const HIRAKU = (iro, big) => ({ n: big ? 320 : 170, sec: big ? 5.4 : 3.4, iro, k: .42, ring: { color: iro[0], n: big ? 4 : 2, gap: .38, flat: 1, size: big ? 40 : 26, y: 0 },
+    e: [{ tex: 'gokou', c: 0xffdca0, w: big ? 38 : 24, op: big ? .34 : .3, spin: .05, from: .05, grow: 1.6, fi: .15 }, { tex: 'kirari', c: 0xffffff, w: big ? 34 : 22, op: big ? .75 : .5, from: .05, grow: .8, fi: .06, fo: 1.3, end: 1.7 }, { tex: 'tama', c: iro[0], w: big ? 36 : 22, op: .22, fi: .1 }],
+    f(i, u, t, o) {
+      const a = i * 2.399, r = easeOut(t / 2.2) * (2 + Math.sqrt(seeded(i, 1)) * (big ? 13 : 8));
+      o[0] = Math.cos(a + t * .1) * r; o[1] = Math.sin(a + t * .1) * r - t * t * .12; o[2] = 0;
+      o[3] = fadeIO(t, .08, 2, big ? 5.4 : 3.4) * (.55 + .45 * Math.sin(t * 5 + i * 1.9)); o[4] = .4 + seeded(i, 2) * .8; } });
+  const HANACHIRU = (iro) => ({ n: 64, sec: 6, kata: 1, iro, k: .42, f(i, u, t, o) { chiruF(i, u, t, o); o[3] *= .8; } });
+  const chiruF = chiru(1.5, 1.4, 1.5);
+  function startSasage(s, to) {
+    const k = s.k, from = danOf(k), cost = danCost(from, to);
+    if (sasage || from >= to || save.noritoHeld < cost) return;
+    autoSound();
+    save.noritoHeld -= cost;   // 受けとったら、すぐ記録（途中でとじても、祝詞も星もなくならない）
+    save.sodate[k.id] = to;
+    persist();
+    seiza.sel = s;
+    const full = to >= 4;
+    s.g.getWorldPosition(_sz);
+    sasage = { s, k, from, to, full, t: 0, at: _sz.clone(), glyphs: [], next: 0, hiraita: false, ren: null, e: null, dekita: false, done: false,
+      n: full ? 34 : 16, tame: full ? 4.6 : 2.5, saku: full ? 5.5 : 2.9, owari: full ? 11.6 : 6.0 };
+    if (full) sasage.e = hoshiEUrl(k).catch(() => null);
+    hideFuda();
+    setHint('');
+    document.body.classList.add('sora-gi');
+    Object.assign(soraCam, { to: 1, sec: full ? 2.6 : 1.6, x: _sz.x, y: _sz.y, z: 14, zTo: full ? 10.5 : 12 });
+    startAraware(SUIKOMI(sasage.tame + .3, [0xffd890, k.color, 0xfff4d8]), sasage.at, .40);
+    playSho(sasage.tame + .5);
+  }
+  function hiraku(g) {   // 星がひらく
+    const { s, k, full } = g, c = iroKoku(k.color);
+    g.hiraita = true;
+    s.dan = g.to;
+    kazaru(s);
+    s.saku = 1;
+    startAraware(HIRAKU([k.color, 0xffe6b0, 0xffffff], full), g.at, .40);
+    const own = isMusubi(k) ? k.pair.map(id => ARAWARE[id]) : [arawareOf(k)];
+    own.forEach((d, i) => { if (d) startAraware({ ...d, k: .42, usu: (full ? .26 : .42) / own.length }, g.at, full ? .44 : .34); });
+    if (full) {
+      g.ren = makeRen(...futaIro(k));
+      g.ren.position.copy(g.at);
+      g.ren.scale.setScalar(1.35);
+      scene.add(g.ren);
+      startAraware(HANACHIRU([c, 0xffe0b0, 0xffffff]), g.at, .42);
+      playTaiko(true);
+      playSho(5);
+    }
+    playBirthChime(true);
+    soraCam.zTo = full ? 16 : 14;
+  }
+  function updateSasage(dt) {
+    const g = sasage;
+    if (!g) return;
+    g.t += dt;
+    const { s, full } = g, t = g.t;
+    // 祝詞の文字が、うずを巻いて星へ
+    const end = g.tame - 1.5;
+    while (g.next < g.n && t > .5 + g.next / g.n * (end - .5)) {
+      const sp = bridgeSprite(0xffcf78, 0);
+      sp.material.map = mojiTex(NORITO_MOJI[g.next % NORITO_MOJI.length]);
+      sp.material.depthTest = false;
+      scene.add(sp);
+      g.glyphs.push({ sp, t: 0, a: g.next * 2.399 + .4, r: 5.4 + seeded(g.next, 4) * 2 });
+      if (g.next % (full ? 5 : 4) === 0) playSuzu(false);
+      g.next++;
+    }
+    for (let i = g.glyphs.length - 1; i >= 0; i--) {
+      const m = g.glyphs[i], u = (m.t += dt) / 1.75;
+      if (u >= 1) { scene.remove(m.sp); m.sp.material.dispose(); g.glyphs.splice(i, 1); s.lit = Math.min(1, s.lit + .3); continue; }
+      const r = m.r * Math.pow(1 - u, 1.25), a = m.a + u * u * 3.4;
+      m.sp.position.set(g.at.x + Math.cos(a) * r, g.at.y + Math.sin(a) * r - (1 - u) * 1.6, .2);
+      m.sp.scale.setScalar(1.15 * (1 - u * .72));
+      m.sp.material.opacity = Math.min(1, u * 4) * (1 - Math.pow(u, 7));
+    }
+    // 星のふくらみ: 集めて → 息をひそめて → ひらく
+    s.pulse = t < g.tame ? 1 + .9 * clamp01(t / g.tame) : t < g.saku ? 1.9 - 1.65 * easeInOut((t - g.tame) / (g.saku - g.tame) * 1.4) : 1 + (full ? .7 : .35) * Math.exp(-(t - g.saku) * 1.3);
+    soraYoru = t < g.saku ? -.3 * clamp01(t / 1.5) : .22 * Math.exp(-(t - g.saku) * .5);
+    seiza.dimTo = full ? .88 : .6;
+    if (full) soraKotoba(t < .7 ? '' : t < 2.5 ? '祓え給い　清め給え' : t < g.tame ? '神ながら　守り給い\n幸え給え' : t < g.saku + 1.6 ? '' : g.k.name + 'の星に、\n花がひらきました');
+    else soraKotoba(t < g.saku + .5 ? '' : DAN[g.to - 1].ato);
+    if (!g.hiraita && t >= g.saku) hiraku(g);
+    if (g.ren) { g.ren.material.uniforms.t.value = t - g.saku; g.ren.material.uniforms.amt.value = Math.min(1, (t - g.saku) * 3); }
+    if (t >= g.owari && !g.dekita) {
+      g.dekita = true;
+      soraKotoba('');
+      if (!full) { endSasage(); return; }
+      g.e.then((src) => {   // 光の中から、絵があらわれる
+        if (sasage !== g) return;
+        if (!src) { endSasage(); return; }
+        revealHoshiE(g.k, src, endSasage);
+      });
+    }
+  }
+  function endSasage() {   // 光が、となりの星へ、またとなりへと渡っていく
+    const g = sasage;
+    if (!g) return;
+    clearSasage();
+    if (!seiza) return;
+    soraCam.to = 0;
+    soraCam.sec = 2.4;
+    seiza.nami = { x: g.s.g.position.x, y: g.s.g.position.y, t: -.5, oto: 0 };
+    seiza.sel = null;
+    playSho(3);
+    setTimeout(() => { if (state === 'idle' && seiza && !sasage && !ryusei && !fudaOpen() && seiza.stars.includes(g.s)) selectStar(g.s); }, 3300);
+  }
+  function clearSasage() {
+    const g = sasage;
+    if (!g) return;
+    for (const m of g.glyphs) { scene.remove(m.sp); m.sp.material.dispose(); }
+    if (g.ren) { scene.remove(g.ren); g.ren.geometry.dispose(); g.ren.material.dispose(); }
+    g.s.pulse = 1;
+    sasage = null;
+    soraYoru = 0;
+    soraKotoba('');
+    if (seiza) seiza.dimTo = 0;
+    document.body.classList.remove('sora-gi');
+  }
+  function skipSasage() {   // ふれると、先へ
+    const g = sasage;
+    if (!g || g.t < 1) return;
+    if (!g.hiraita) g.t = Math.max(g.t, g.saku - .1);
+    else if (g.t > g.saku + 1.2) g.t = Math.max(g.t, g.owari);
+  }
+  function miruHoshiE(s) {
+    const k = s.k;
+    hoshiEUrl(k).then((src) => { if (src && state === 'idle') revealHoshiE(k, src, null); }, () => {});
+  }
+  function revealHoshiE(k, src, onClose) {
+    showReveal({ src, color: k.color, name: k.name, yomi: k.yomi, lead: '満願', trait: '祝詞をささげて、星に花が咲きました。', phrases: true, tap: 'ふれると、空へもどります', onClose });
+  }
+  function itadakuHoshiE(k) { shareCanvas(drawHoshiCard(k), '「' + k.name + '」の星に、花が咲きました ─ 星の社', SHARE_URL + '/'); }
+
+  // --- 満願の一枚（星の絵）: いまの空の上に、光の花・祝詞の輪・神様のお姿を描く ---
+  let hoshiEKeep = { id: '', url: '' };
+  async function hoshiEUrl(k) {
+    if (hoshiEKeep.id === k.id) return hoshiEKeep.url;
+    const cv = await drawHoshiE(k, 1080, 1440, 640);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+    if (!blob) return null;
+    if (hoshiEKeep.url) URL.revokeObjectURL(hoshiEKeep.url);
+    hoshiEKeep = { id: k.id, url: URL.createObjectURL(blob) };
+    return hoshiEKeep.url;
+  }
+  function tintTex(id, color, w) {   // 白い光の絵に、色をつける
+    const src = (id === 'hana' ? hanaTex : kazariTex(id)).image, c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = w;
+    g.drawImage(src, 0, 0, w, w);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = '#' + color.toString(16).padStart(6, '0'); g.fillRect(0, 0, w, w);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 0, 0, w, w);
+    return c;
+  }
+  async function loadE(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
+  function sugataWa(img, d, top) {   // お姿を、光の輪の中におさめる
+    const c = document.createElement('canvas'), g = c.getContext('2d'), sw = img.width * .86;
+    c.width = c.height = d;
+    g.drawImage(img, (img.width - sw) / 2, img.height * top, sw, sw, 0, 0, d, d);
+    g.globalCompositeOperation = 'destination-in';
+    const m = g.createRadialGradient(d / 2, d / 2, d * .36, d / 2, d / 2, d / 2);
+    m.addColorStop(0, '#000'); m.addColorStop(.72, 'rgba(0,0,0,.92)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = m; g.fillRect(0, 0, d, d);
+    return c;
+  }
+  async function drawHoshiE(k, W, H, cy) {
+    const srcs = isMusubi(k) ? k.pair.map(id => sugataImg(kamiById(id))) : [k.id === 'ryujin' ? 'img/ryujin.webp' : sugataImg(k)].filter(Boolean);
+    const imgs = (await Promise.all(srcs.map(s => loadE(s).catch(() => null)))).filter(Boolean);
+    const pair = futaIro(k), cv = soraShot(W, H, .5 - cy / H, () => {   // 儀で咲いた花を、そのまま空に咲かせて撮る
+      const v = seiza.group.visible, g = new THREE.Group(), px = 2 * Math.tan(Math.PI / 6) * camera.position.z / H, ren = makeRen(...pair), hi = [];
+      seiza.group.visible = false;
+      for (const [tex, color, w, op, rot] of [['tama', pair[0], 1500, .5, 0], ['tama', pair[1], 1000, .45, 0], ['gokou', 0xffe2ac, 1560, .5, .03], ['gokou', pair[0], 1300, .75, .16], ['kirari', 0xffffff, 1180, .5, 0]]) {
+        const sp = kazariSp(kazariTex(tex), color);
+        sp.material.opacity = op; sp.material.rotation = rot; sp.material.depthTest = false; sp.scale.setScalar(w * px); sp.renderOrder = 1;
+        g.add(sp); hi.push(sp);
+      }
+      ren.scale.setScalar(424 * px / 2.6);
+      Object.assign(ren.material.uniforms.t, { value: 30 }); ren.material.uniforms.amt.value = 1; ren.material.uniforms.kao.value = 1.42;
+      g.add(ren);
+      scene.add(g);
+      return () => { seiza.group.visible = v; scene.remove(g); ren.geometry.dispose(); ren.material.dispose(); for (const sp of hi) sp.material.dispose(); };
+    });
+    const c = cv.getContext('2d'), cx = W / 2, col = iroKoku(k.color);
+    const put = (id, color, w, a, rot, x, y) => { c.save(); c.translate(x ?? cx, y ?? cy); c.rotate(rot || 0); c.globalAlpha = a; c.drawImage(tintTex(id, color, Math.min(1024, Math.round(w))), -w / 2, -w / 2, w, w); c.restore(); };
+    c.globalCompositeOperation = 'lighter';
+    // 祝詞の輪
+    c.save(); c.translate(cx, cy);
+    const moji = [...'祓え給い清め給え神ながら守り給い幸え給え・'.repeat(2)];
+    c.font = '25px ' + SHARE_SERIF; c.textAlign = 'center'; c.fillStyle = 'rgba(255,226,164,.92)'; c.shadowColor = 'rgba(255,190,90,.9)'; c.shadowBlur = 10;
+    moji.forEach((m, i) => { c.save(); c.rotate(i / moji.length * 6.28318); c.fillText(m, 0, -469); c.restore(); });
+    c.shadowBlur = 0; c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,220,150,.6)';
+    for (const r of [456, 505]) { c.beginPath(); c.arc(0, 0, r, 0, 6.2832); c.stroke(); }
+    c.restore();
+    for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28318; put('kirari', i % 3 ? 0xffe8c0 : 0xffffff, i % 3 ? 34 : 76, .9, 0, cx + Math.cos(a) * 505, cy + Math.sin(a) * 505); }
+    // まん中: お姿（むすびの神は、縁を結んだ二柱）。お姿のない節気の神は、節気の名
+    c.globalCompositeOperation = 'source-over';
+    if (imgs.length) {
+      const two = imgs.length > 1, d = two ? 310 : 470;
+      imgs.forEach((im, i) => {
+        const x = cx + (two ? (i ? 108 : -108) : 0), y = cy + (two ? (i ? 34 : -34) : 0);
+        c.drawImage(sugataWa(im, d, k.id === 'ryujin' ? .06 : .07), x - d / 2, y - d / 2);
+        c.save(); c.globalCompositeOperation = 'lighter'; put('wa', 0xffdc9c, d * 1.30, .6, 0, x, y); c.restore();
+      });
+    } else {
+      const na = [...k.name.replace('の神', '')], fs = na.length > 2 ? 96 : 122, sm = c.createRadialGradient(cx, cy, 0, cx, cy, 190);
+      sm.addColorStop(0, 'rgba(10,6,30,.62)'); sm.addColorStop(.6, 'rgba(10,6,30,.34)'); sm.addColorStop(1, 'rgba(10,6,30,0)'); c.fillStyle = sm; c.fillRect(cx - 190, cy - 190, 380, 380);   // 字のうしろを、すこし沈める
+      c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = fs + 'px ' + SHARE_SERIF; c.fillStyle = '#fffaf0'; c.shadowColor = 'rgba(20,10,40,.95)'; c.shadowBlur = 26;
+      for (let q = 0; q < 2; q++) { na.forEach((m, i) => c.fillText(m, cx, cy + (i - (na.length - 1) / 2) * fs * 1.12)); c.shadowColor = rgbaOf(col, 1); c.shadowBlur = 14; }
+      c.restore();
+    }
+    // 舞う光: 節気は、その季節の花びら・葉・雪。ほかは、星のきらめき
+    c.globalCompositeOperation = 'lighter';
+    const si = SEKKI.indexOf(k), kata = si < 0 ? '' : ['hanabira', '', 'momiji', 'yuki'][Math.floor(si / 6)], sd = k.color % 89;
+    const iro = si < 0 ? [pair[0], pair[1], 0xffffff] : ARAWARE[['haru', 'natsu', 'aki', 'fuyu'][Math.floor(si / 6)]].iro;
+    for (let i = 0; i < 74; i++) {
+      const a = seeded(i, sd) * 6.28318, r = 330 + Math.pow(seeded(i, sd + 1), .8) * 640, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * H / 1400, z = seeded(i, sd + 2);
+      if (kata) put(kata, iro[i % 3], 26 + z * z * 78, .35 + z * .6, seeded(i, sd + 3) * 6.28, x, y);
+      else put(i % 4 ? 'tama' : 'kirari', iro[i % 3], i % 4 ? 8 + z * z * (si < 0 ? 26 : 60) : 40 + z * 110, .5 + z * .45, 0, x, y);
+    }
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1;
+    return cv;
+  }
+  async function drawHoshiCard(k) {   // 手もとに残す縦長の一枚（待ち受けにもなる）
+    const W = 1080, H = 1920, cv = await drawHoshiE(k, W, H, 800), c = cv.getContext('2d');
+    const f = c.createLinearGradient(0, 1380, 0, H); f.addColorStop(0, 'rgba(5,5,20,0)'); f.addColorStop(1, 'rgba(5,5,20,.72)');
+    c.fillStyle = f; c.fillRect(0, 1380, W, H - 1380);
+    c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 14;
+    c.fillStyle = '#ffe09e'; c.font = '38px ' + SHARE_SERIF; c.fillText('満　願', W / 2, 1512);
+    c.fillStyle = '#f8f5ff'; c.font = '92px ' + SHARE_SERIF; c.fillText(k.name, W / 2, 1628);
+    c.fillStyle = '#d6d4f0'; c.font = '34px ' + SHARE_SERIF; c.fillText('祝詞をささげて、星に花が咲きました', W / 2, 1704);
+    c.shadowBlur = 0;
+    shareFooter(c, W, H);
+    return cv;
+  }
+
+  // ===== 流星群を呼ぶ（祝詞八十八・何度でも）=====
+  // 水面に立つ鳥居の上。ひとすじ流れて、しんとして、それから空いちめんに。おしまいに、大きな火球がひとつ
+  const RYUSEI = { sec: 27, peak: 18.4, n: 260, hz: -24 };
+  let ryusei = null;
+  const ryuseiVert = `attribute vec4 a; attribute vec4 b; attribute vec3 col; uniform float T, ro, flip, hz, asp; varying vec2 vQ; varying vec3 vC; varying float vOn, vLen, vW, vY;
+    void main(){
+      float s = (T - a.w) / b.x, on = smoothstep(0., .14, s) * (1. - smoothstep(.62, 1., s));
+      if (ro > .5) { on = step(a.w, T) * step(T - 7.5, a.w) * .95; s = 1.; }   // 一枚の絵のときは、長くシャッターをひらいたように
+      vec2 d = vec2(cos(a.x), sin(a.x)), head = vec2(0., 44.) + d * (a.y + a.z * clamp(s, 0., 1.));
+      float w = b.z, len = ro > .5 ? min(a.z, b.y * 1.25) : b.y * min(max(s, 0.) * 3.2, 1.), x = mix(-len, w, uv.x), y = (uv.y * 2. - 1.) * w;
+      vec2 p = head + d * x + vec2(-d.y, d.x) * y;
+      vQ = vec2(x, y); vC = col; vOn = on; vLen = len; vW = w; vY = p.y - hz;
+      if (flip > .5) p.y = 2. * hz - p.y;
+      gl_Position = on < .002 ? vec4(2., 2., 2., 1.) : projectionMatrix * modelViewMatrix * vec4(p, 0., 1.);
+    }`;
+  const ryuseiFrag = `uniform float A, T, flip; varying vec2 vQ; varying vec3 vC; varying float vOn, vLen, vW, vY;
+    void main(){
+      if (vY < 0.) discard;
+      float k = clamp(1. + vQ.x / vLen, 0., 1.), th = vW * .15 * (.25 + k), tail = vQ.x > 0. ? 0. : pow(k, 2.1) * exp(-vQ.y * vQ.y / (th * th));
+      float r2 = dot(vQ, vQ) / (vW * vW), head = exp(-r2 * 26.) * 1.5 + exp(-r2 * 5.) * .28 * smoothstep(1., .5, r2);
+      vec3 c = mix(vC, vec3(1., .98, .93), clamp(head + tail * k * .45, 0., 1.)) * (tail + head) * vOn * A;
+      if (flip > .5) c *= .46 * exp(-vY * .028) * (.62 + .38 * sin(vY * 2.6 + T * 1.7 + sin(vY * .7) * 2.));   // 水鏡は、さざ波でゆらぐ
+      gl_FragColor = vec4(c, 1.);
+    }`;
+  let toriiTex = null;
+  const loadTorii = () => { toriiTex = toriiTex || new THREE.TextureLoader().load('img/torii-hoshi.webp'); };
+  function startRyusei() {
+    if (ryusei || sasage || save.noritoHeld < RYUSEI_COST || !seiza) return;
+    autoSound();
+    save.noritoHeld -= RYUSEI_COST;
+    save.ryuseiCount = (save.ryuseiCount || 0) + 1;
+    persist();
+    hideFuda();
+    setHint('');
+    document.body.classList.add('sora-gi');
+    const N = RYUSEI.n, A = [], B = [], C = [], uv = [], idx = [], pos = [], iro = [0xbcd0ff, 0xffffff, 0xffe2b0, ...metAll().map(k => iroKoku(k.color))], sd = Math.random() * 90;   // 縁を結んだ神様の色も、まじって流れる
+    for (let i = 0; i < N; i++) {
+      const q = (j) => seeded(i, sd + j);
+      let t0 = 12.6 + (q(1) + q(2) + q(3) - 1.5) * 9.4, ang = -1.5708 + (q(4) * 2 - 1) * 1.75, r0 = 5 + q(5) * 44, big = q(6) > .90, dist = 16 + r0 * .85 + q(7) * 14, life = 1 + q(8) * .9, len = 13 + r0 * .45 + q(9) * 10, w = 1.5 + q(10) * .9, c = iro[Math.floor(q(11) * iro.length)];
+      t0 = Math.max(6.6, t0);
+      if (big) { w = 4; len *= 1.5; life += .5; }
+      if (i === 0) { t0 = 2.4; ang = -1.05; r0 = 8; dist = 46; life = 1.7; len = 30; w = 3; c = 0xffffff; }
+      if (i === 1) { t0 = 18.0; ang = -1.98; r0 = 4; dist = 78; life = 3.4; len = 58; w = 10; c = 0xffc878; }   // おしまいの火球
+      if (i === 2) { t0 = 13.2; ang = -1.0; r0 = 8; dist = 62; life = 2.5; len = 44; w = 6.5; c = 0x8fd8ff; }
+      const col = rgb01(c);
+      for (const [u, v] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { pos.push(0, 0, 0); uv.push(u, v); A.push(ang, r0, dist, t0); B.push(life, len, w, 0); C.push(...col); }
+      idx.push(i*4, i*4+1, i*4+2, i*4+2, i*4+1, i*4+3);
+    }
+    const geo = new THREE.BufferGeometry();
+    for (const [n, d, k] of [['position', pos, 3], ['uv', uv, 2], ['a', A, 4], ['b', B, 4], ['col', C, 3]]) geo.setAttribute(n, new THREE.Float32BufferAttribute(d, k));
+    geo.setIndex(idx);
+    const group = new THREE.Group(), mats = [], U = { T: { value: 0 }, A: { value: 0 }, ro: { value: 0 }, hz: { value: RYUSEI.hz } };
+    group.position.z = -80;
+    const add = (g, m, o) => { const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = o; group.add(x); mats.push(m); return x; };
+    const add2 = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide };
+    // 水面: 星雲を暗く沈め、水平線がほのかに光る
+    const mizu = add(new THREE.PlaneGeometry(420, 90), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthTest: false, depthWrite: false,
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float A, T; varying vec2 vP;
+        void main(){ float d = 45. - vP.y, glow = exp(-d * .9) * .9 + exp(-d * .10) * .16, mid = exp(-vP.x * vP.x * .0011);
+          float sz = pow(.5 + .5 * sin(d * 3.1 / (1. + d * .05) + T * .9 + sin(vP.x * .16 + T * .4) * 1.6), 6.) * exp(-d * .06) * .11 * mid;   // さざ波
+          vec3 c = vec3(.012, .02, .07) + vec3(.42, .56, 1.) * (glow * (.35 + .65 * mid) + sz);
+          gl_FragColor = vec4(c, A * (.86 + glow * .14)); }` }), -7);
+    mizu.position.y = RYUSEI.hz - 45;
+    for (const f of [1, 0]) add(geo, new THREE.ShaderMaterial({ ...add2, uniforms: { ...U, flip: { value: f } }, vertexShader: ryuseiVert, fragmentShader: ryuseiFrag }), -6);
+    // 水に立つ、星々の鳥居と、その影
+    loadTorii();
+    for (const f of [1, 0]) {
+      const m = add(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ ...add2, uniforms: { ...U, flip: { value: f }, map: { value: toriiTex }, hi: { value: 0 } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: `uniform sampler2D map; uniform float A, T, flip, hi; varying vec2 vUv;
+          void main(){ vec2 q = vUv; if (flip > .5) q.x += sin(q.y * 70. + T * 1.6) * .006 * (1.2 - q.y);
+            vec4 m = texture2D(map, vec2(q.x, .235 + q.y * .765)); vec3 c = m.rgb * m.a; c *= smoothstep(0., .02, q.y);
+            gl_FragColor = vec4(c * A * (flip > .5 ? .34 * q.y * (1.3 - q.y) + .16 * (1. - q.y) : 1.) * (1. + hi), 1.); }` }), -5);
+      const sz = 47;
+      m.scale.set(sz, sz * .765 * (f ? -1 : 1), 1);
+      m.position.y = RYUSEI.hz + (f ? -1 : 1) * sz * .765 / 2;
+      if (!f) group.userData.torii = m;
+    }
+    scene.add(group);
+    ryusei = { t: 0, U, group, geo, mats, oto: 0, owari: false, amt: 0 };
+    Object.assign(soraCam, { to: 1, sec: 4, x: 0, y: .75, z: 32, zTo: 32 });
+    playSho(6);
+  }
+  function updateRyusei(dt) {
+    const g = ryusei;
+    if (!g) return;
+    g.t += dt;
+    const t = g.t, still = calmSora, end = still ? 13 : RYUSEI.sec;   // 動きを減らす設定の人には、流れたあとの光の筋を、静かに見せる
+    g.U.T.value = still ? RYUSEI.peak + 1 : t;
+    g.U.ro.value = still ? 1 : 0;
+    if (!g.owari) g.amt = Math.min(1, t / 3);
+    else g.amt = Math.max(0, g.amt - dt / 1.8);
+    g.U.A.value = easeInOut(g.amt);
+    seiza.dimTo = g.owari && g.toji ? 0 : .97;
+    const p = t - 18.2;   // 火球のあかり
+    const hi = still ? 0 : (p > 0 ? Math.min(1, p * 1.2) * Math.exp(-Math.max(0, p - 1.6) * 1.1) : 0) + .35 * Math.exp(-Math.pow((t - 13) / 4, 2));
+    g.group.userData.torii.material.uniforms.hi.value = hi * .8;
+    soraYoru = g.toji ? 0 : -.2 * g.amt + .24 * hi;
+    if (!g.toji) soraKotoba(t < .8 ? '' : t < 2.6 && !still ? '空が、しんと静まりました' : still ? (t < 6 ? '流星群が、空をわたります' : t < 12 ? '願いを、ひとつ' : '') : t < 6 ? '' : t < 9.5 ? '流星群が、空をわたります' : t < 11 ? '' : t < 16.5 ? '願いを、ひとつ' : t < 21.5 ? '' : t < 26 ? 'その願いは、星にのって\n空の奥へ' : '');
+    const oto = [2.4, 7, 9, 10.4, 11.6, 12.6, 13.6, 14.8, 16.2];
+    if (!still && g.oto < oto.length && t > oto[g.oto]) { if (g.oto === 4) playDaikichiChime(); else playSuzu(g.oto > 2); g.oto++; }
+    if (!g.sho && t > 6.4) { g.sho = 1; playSho(8); }
+    if (g.sho === 1 && t > 18.3) { g.sho = 2; playBirthChime(true); playSho(6); }
+    if (t >= end && !g.fuda) {
+      g.fuda = true;
+      g.e = drawRyuseiCard();   // 星の筋が、消えないうちに
+      document.body.classList.remove('sora-gi');
+      showFuda({ bun: '今夜の空を、一枚の絵にできます', a: ['絵を、いただく', () => shareCanvas(g.e, '流星群の空に、願いをひとつ、のせました ─ 星の社', SHARE_URL + '/')], b: ['星座にもどる', endRyusei] });
+    }
+    if (g.owari && g.amt <= 0) clearRyusei();
+  }
+  function endRyusei() {
+    if (!ryusei) return;
+    ryusei.owari = ryusei.toji = true;
+    soraCam.to = 0;
+    soraCam.sec = 2.4;
+    soraKotoba('');
+    document.body.classList.remove('sora-gi');
+    hideFuda();
+  }
+  function clearRyusei() {
+    const g = ryusei;
+    if (!g) return;
+    scene.remove(g.group);
+    g.geo.dispose();
+    for (const m of g.mats) m.dispose();
+    ryusei = null;
+    soraYoru = 0;
+    soraKotoba('');
+    document.body.classList.remove('sora-gi');
+    if (seiza) seiza.dimTo = 0;
+  }
+  async function drawRyuseiCard() {
+    const W = 1080, H = 1920, g = ryusei, cv = soraShot(W, H, 0, () => {
+      const v = [g.U.T.value, g.U.ro.value, g.U.A.value, seiza.group.visible], hi = g.group.userData.torii.material.uniforms.hi, h = hi.value;
+      g.U.T.value = RYUSEI.peak + 1; g.U.ro.value = 1; g.U.A.value = 1; hi.value = .5; seiza.group.visible = false;
+      camera.position.set(0, .75, 32);
+      camera.updateMatrixWorld();
+      return () => { [g.U.T.value, g.U.ro.value, g.U.A.value, seiza.group.visible] = v; hi.value = h; };
+    }), c = cv.getContext('2d');
+    const f = c.createLinearGradient(0, 1560, 0, H); f.addColorStop(0, 'rgba(5,5,20,0)'); f.addColorStop(1, 'rgba(5,5,20,.7)');
+    c.fillStyle = f; c.fillRect(0, 1560, W, H - 1560);
+    c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 14;
+    c.fillStyle = '#f8f5ff'; c.font = '66px ' + SHARE_SERIF; c.fillText('流星群の夜', W / 2, 1690);
+    c.fillStyle = '#ffe09e'; c.font = '32px ' + SHARE_SERIF; c.fillText('願いを、ひとつ', W / 2, 1752);
+    c.shadowBlur = 0;
+    shareFooter(c, W, H);
+    return cv;
+  }
+  function askRyusei() {
+    if (save.noritoHeld < RYUSEI_COST || !seiza) return;
+    loadTorii();
+    showFuda({ bun: '祝詞八十八をささげて、空いちめんに流星群を呼びます', a: ['流星群を呼ぶ ─ ' + RYUSEI_COST, startRyusei], b: ['やめておく', hideFuda] });
+  }
+  ryuseiBtn.addEventListener('click', askRyusei);
+  const soraBusy = () => !!(sasage || (ryusei && !ryusei.fuda));
+  function clearSoraGi() { clearSasage(); clearRyusei(); Object.assign(soraCam, { to: 0, sec: 1.2 }); soraYoru = 0; fudaEl.classList.remove('on'); document.body.classList.remove('sora-fuda', 'sora-gi', 'yobu-ok'); ryuseiBtn.classList.remove('on'); fudaA = fudaB = null; }
 
   // 空をながめる: その人が生んだ星の空を、カメラがゆっくり大きく漂う（人によって見える景色がちがう）。
   // ふれると、はじめの画面へ（2026-12-05 本人「空眺めるなら、空眺めた画像とか動画でもいいから見たい」「その人によって見る景色が違うっていうのが最高にいい」。
@@ -7939,7 +8564,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   let nagameT = 0;      // ながめはじめてからの秒
   let nagameAmt = 0;    // 漂いの大きさ（0＝ふだん、1＝ながめ。ゆっくり移る）
   let nagameHint = false;
-  document.getElementById('open-nagame-start').addEventListener('click', () => {   // 境内から（2026-12-10。前は締め画面にしかなく、本人も探した）
+  function openNagame() {   // 境内から（2026-12-10。前は締め画面にしかなく、本人も探した）
     state = 'idle';
     showOverlay(null);
     setHint('');
@@ -7951,8 +8576,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     document.body.classList.add('nagame');
     refreshMineStars();
     buildSeiza();
-    seizaBtn.classList.remove('on');
-  });
+    refreshSoraBtns();
+  }
+  for (const id of ['open-nagame-start', 'hounou-to-sora', 'open-sodate-book']) document.getElementById(id).addEventListener('click', openNagame);
   function endNagame() { goKeidai(); }
   // 境内（はじめの画面）へもどる。どの遊びのあとも、ここへ（2026-12-10「迷ったら境内にもどれば全部ある」）
   function goKeidai() {
@@ -7961,6 +8587,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     dotsEl.style.opacity = '';
     breathWrap.style.opacity = '';
     document.body.classList.remove('nagame');
+    clearSoraGi();
     seizaBtn.classList.remove('on');
     soraNa.classList.remove('on');
     // その日はじめて来た人も、星を迎えたあとなので「おかえり」の顔に
@@ -8072,12 +8699,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     nagameAmt += ((state === 'idle' ? 1 : 0) - nagameAmt) * Math.min(dt * 0.25, 1);
     if (state === 'idle') {
       nagameT += dt;
-      if (nagameT > 5 && !nagameHint) { nagameHint = true; setHint(seiza && seiza.stars.length ? '星にふれると、名が灯ります\n空にふれると、もどります' : 'ふれると、はじめの画面にもどります'); seizaBtn.classList.toggle('on', !!(seiza && seiza.stars.length)); }
+      if (nagameT > 5 && !nagameHint) { nagameHint = true; if (!fudaOpen() && !soraBusy()) setHint(!(seiza && seiza.stars.length) ? 'ふれると、はじめの画面にもどります' : (canSodate() ? '星にふれると、祝詞で育てられます' : '星にふれると、名が灯ります') + '\n空にふれると、もどります'); refreshSoraBtns(); }
     }
     camera.position.x = Math.sin(clockTime * 0.05) * (1.5 + nagameAmt * 7);
     camera.position.y = Math.cos(clockTime * 0.04) * (1.0 + nagameAmt * 4);
     camera.position.z = 32 - nagameAmt * (7 + Math.sin(clockTime * 0.03) * 4);
     camera.lookAt(0, 0, 0);
+    updateSoraCam(dt);
 
     // 塵の動き
     const attract = holding && seed && state === 'summon';
@@ -8178,6 +8806,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     }
 
     updateSora(dt);
+    updateSasage(dt);
+    updateRyusei(dt);
     updateSeiza(dt);
     updateRyu(dt, bs);
     updateDragons();
@@ -8277,6 +8907,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (miruTest.has('seiza')) {
       for (const a of [KAMI, SEKKI, MUSUBI]) for (const k of a) save.counts[k.id] = save.counts[k.id] || 1 + Math.floor(seeded(k.color % 97, 3) * 9);
       save.born = Math.max(save.born, 600);
+      save.noritoHeld = Math.max(save.noritoHeld, 2070);   // 祝詞をささげて星を育てる・流星群も試せるように（記録はされない）
       document.getElementById('open-nagame-start').click();
     } else {
       state = 'miru';
@@ -8353,6 +8984,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     birth: () => birthKami(new THREE.Vector3(0, 0, -8)), // テスト用: 星の誕生を一度起こす。返り値は「縁が結ばれました」までの秒数
     araware: (id) => startAraware(ARAWARE[id], new THREE.Vector3(0, 0, 0), 1),   // テスト用: 神様の現れ方だけ
     sora: () => ({ dan: karuku.dan, px: renderer.getPixelRatio(), lum: soraLum, mine: mineStars.geometry.attributes.position.count, seiza: seiza && seiza.stars.map(s => [s.k.name, ...seizaXY(s).map(Math.round)]) }),   // テスト用: 空と星座のようす
+    sodate: (id, n) => { if (id === 'all') { for (const k of metAll()) save.sodate[k.id] = n; } else if (id) save.sodate[id] = n; persist(); return save.sodate; },   // テスト用: 星の段
+    sasage: (id, to) => { const s = seiza && seiza.stars.find(x => x.k.id === id); if (s) startSasage(s, to); return sasage && sasage.t; },
+    ryusei: () => { startRyusei(); return ryusei && ryusei.t; },
+    gi: () => ({ sasage: sasage && +sasage.t.toFixed(1), ryusei: ryusei && +ryusei.t.toFixed(1), cam: +soraCam.amt.toFixed(2), fuda: fudaOpen(), reveal: grEl.className }),
+    hoshiE: async (id) => (await drawHoshiCard([...KAMI, ...MUSUBI, ...SEKKI].find(k => k.id === id))).toDataURL('image/jpeg', .9),
+    ryuseiE: async () => (await drawRyuseiCard()).toDataURL('image/jpeg', .9),
     seizaCard: async () => (await drawSeizaCard()).toDataURL('image/png'),   // テスト用: わたしの星座の一枚
     soraShot: (w, h, up) => soraShot(w, h, up || 0).toDataURL('image/png'),   // お知らせの絵づくり用: 字のない星座
     nagare: () => throwNagare(),   // テスト用: 流れ星をひとつ
