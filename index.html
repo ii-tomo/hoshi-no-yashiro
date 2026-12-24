@@ -145,7 +145,7 @@
   }
   #title, #subtitle { transition: opacity 1.2s; }
   .nagame #title, .nagame #subtitle { opacity: 0; }   /* 空をながめるあいだは、文字をしまって空だけに */
-  .nagame #hint { white-space: pre-line; line-height: 1.9; bottom: 34px; letter-spacing: .2em; }
+  .nagame #hint.lower { white-space: pre-line; line-height: 1.9; bottom: 88px; letter-spacing: .2em; }
   #hint.lower { top: auto; bottom: calc(44px + var(--hud, 20px)); } /* 宇宙神社では鳥居に被らない下の余白へ */
 
   #sound-btn {
@@ -1277,6 +1277,13 @@
     text-shadow: 0 0 12px rgba(6,6,24,.95), 0 0 22px rgba(255,224,158,.6);
   }
   #sora-na.on { opacity: 1; }
+  #seiza-okuru {
+    position: fixed; z-index: 21; left: 50%; bottom: 28px; transform: translateX(-50%); min-height: 44px; padding: 8px 22px;
+    font: inherit; font-size: 14px; letter-spacing: .14em; color: #ffe9b8; white-space: nowrap; cursor: pointer;
+    background: rgba(12,12,34,.6); border: 1px solid rgba(255,214,140,.45); border-radius: 24px;
+    opacity: 0; visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s;
+  }
+  .nagame #seiza-okuru.on { opacity: 1; visibility: visible; transition: opacity 1.2s; }
   #sora-na small { display: block; margin-top: 4px; font-size: 12.5px; letter-spacing: .1em; text-indent: .1em; color: #cfd2f0; }
   /* 宇宙神社（Phase 4.0 はじまりの社） */
   #jinja-hud {
@@ -1375,6 +1382,7 @@
   <div class="hh-name">初日の出</div>
 </div>
 <div id="sora-na" aria-live="polite"></div>
+<button id="seiza-okuru">この星座を、わけあう</button>
 <div id="jinja-word"></div>
 <div id="jinja-hud">
   <span class="j-sachi" id="j-sachi">幸　0</span>
@@ -2764,7 +2772,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     transparent: true, opacity: 0.65,
     depthWrite: false, blending: THREE.AdditiveBlending,
   });
-  scene.add(new THREE.Points(dustGeo, dustMat));
+  const dustPts = new THREE.Points(dustGeo, dustMat);
+  scene.add(dustPts);
 
   // ===== おみくじ =====
   function rollOnce() {
@@ -3749,7 +3758,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   let nagameEndAt = -1e9;
   window.addEventListener('click', (e) => {
     if (state !== 'idle' || nagameT <= 1.5) return;
-    if (e.target.closest && e.target.closest('button, .overlay, label, #jinja-hud, #guardian-reveal, #shirabe')) return;
+    if (e.target.closest && e.target.closest('button, .overlay, label, #jinja-hud, #guardian-reveal, #shirabe, #bun-okuru')) return;
     if (touchSeiza(e.clientX, e.clientY)) return;   // 星にふれたら名が灯る。空にふれたら、もどる
     nagameEndAt = performance.now();
     endNagame();
@@ -5281,6 +5290,61 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     for (const ln of wrapTrait(ctx, g.trait, 880)) { ctx.fillText(ln, W / 2, y); y += 54; }
     ctx.shadowBlur = 0;
     shareFooter(ctx, W, H, SHARE_URL + '/shugoshin');   // 画像だけが回っても、守護神の入口がわかるように
+    return cv;
+  }
+  // わたしの星座の一枚（縦4:5）。いま見ている空と星座を、そのまま大きく描きなおして、下に字を入れる
+  function soraShot(W, H, up) {   // up: 星座を、まん中からどれだけ上へ（画面の高さに対して）
+    const keep = { px: renderer.getPixelRatio(), pos: camera.position.clone(), quat: camera.quaternion.clone(), rot: seiza.group.rotation.z, age: seiza.age, amt: seiza.amt,
+      lum: soraU.lum.value, star: soraU.star.value, mine: soraU.mine.value, hide: [] };
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    try {
+      // 星座のほかの光（ただよう神様・塵・流れ星）は、星座のかたちが分かりにくくなるので、写さない
+      for (const o of [...kamis.map(k => k.group), guardianObj && guardianObj.group, dustPts, nagareMesh, ...colorMists.map(m => m.sprite)]) if (o && o.visible) { o.visible = false; keep.hide.push(o); }
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      soraU.px.value = W / 540;
+      camera.aspect = W / H;
+      camera.updateProjectionMatrix();
+      const t = Math.tan(Math.PI / 6), z = seiza.R / (0.86 * t * Math.min(camera.aspect, 1));
+      camera.position.set(0, -2 * up * t * z, z);
+      camera.rotation.set(0, 0, 0);
+      camera.updateMatrixWorld();
+      seiza.group.rotation.z = 0;
+      seiza.age = 99; seiza.amt = 1;
+      paintSeiza();
+      soraU.lum.value = 0.62; soraU.star.value = 0.9; soraU.mine.value = 0.85;
+      renderer.render(scene, camera);
+      cv.getContext('2d').drawImage(renderer.domElement, 0, 0, W, H);
+    } finally {
+      for (const o of keep.hide) o.visible = true;
+      renderer.setPixelRatio(keep.px);
+      resize();
+      soraU.px.value = keep.px; soraU.lum.value = keep.lum; soraU.star.value = keep.star; soraU.mine.value = keep.mine;
+      camera.position.copy(keep.pos); camera.quaternion.copy(keep.quat);
+      seiza.group.rotation.z = keep.rot; seiza.age = keep.age; seiza.amt = keep.amt;
+      paintSeiza();
+      renderer.render(scene, camera);   // もとの画面を、すぐ描きもどす（ちらつかないように）
+    }
+    return cv;
+  }
+  async function drawSeizaCard() {
+    const W = 1080, H = 1350, cv = soraShot(W, H, 0.115), ctx = cv.getContext('2d');
+    const fade = ctx.createLinearGradient(0, 960, 0, H);
+    fade.addColorStop(0, 'rgba(6,6,24,0)'); fade.addColorStop(.45, 'rgba(6,6,24,.72)'); fade.addColorStop(1, 'rgba(6,6,24,.92)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 960, W, H - 960);
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,.8)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#f4f2ff';
+    ctx.font = '72px ' + SHARE_SERIF;
+    ctx.fillText('わたしの星座', W / 2, 1092);
+    ctx.fillStyle = '#ffe09e';
+    ctx.font = '36px ' + SHARE_SERIF;
+    ctx.fillText('結んだ縁　' + seiza.stars.length + '柱　・　生んだ星　' + save.born, W / 2, 1160);
+    ctx.shadowBlur = 0;
+    shareFooter(ctx, W, H);
     return cv;
   }
   // 年賀の一枚（初詣の今年の一柱・縦4:5）
@@ -7717,6 +7781,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   // 内の輪＝八柱、まん中＝龍神様、八柱のあいだの金の線とその上の星＝むすびの神、外の輪＝節気の神（まだの場所は、かすかな点）
   let seiza = null;
   const soraNa = document.getElementById('sora-na');
+  const seizaBtn = document.getElementById('seiza-okuru');
+  seizaBtn.addEventListener('click', () => { if (seiza) shareCanvas(drawSeizaCard(), '縁を結んだ神様が、わたしだけの星座になりました。あなたの星座は、どんな形？ ─ 星の社', SHARE_URL + '/'); });
   // 淡い神様の色を、光の玉にしても色と分かるように、すこし濃くする
   const iroKoku = (hex) => { const h = {}; const c = new THREE.Color(hex); c.getHSL(h); return c.setHSL(h.h, Math.min(1, h.s * 1.15), Math.min(h.l, .6)).getHex(); };
   function seizaSen(segs) {   // 光の線をまとめて描く。segs: [{a, b, color, w, at}]。at の順に、すっと引かれる
@@ -7801,7 +7867,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     sen.frustumCulled = false;
     group.add(sen);
     scene.add(group);
-    seiza = { group, stars, sen, age: 0, amt: 0, sel: null, selT: 0 };
+    seiza = { group, stars, sen, R, age: 0, amt: 0, sel: null, selT: 0 };
   }
   function cleanupSeiza() {
     if (!seiza) return;
@@ -7835,6 +7901,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     playSuzu(false);
     return true;
   }
+  function paintSeiza() {
+    const z = seiza;
+    z.sen.material.uniforms.age.value = z.age;
+    z.sen.material.uniforms.amt.value = z.amt;
+    for (const s of z.stars) {
+      const on = Math.max(0, Math.min((z.age - s.at) / 1.2, 1)) * z.amt;
+      const br = 1 + Math.sin(clockTime * 1.1 + s.ph) * (calmSora ? 0 : .08);
+      s.halo.scale.setScalar(3.3 * s.size * br * (1 + s.lit * .8));
+      s.core.scale.setScalar(.62 * s.size * (1 + s.lit * .5));
+      s.halo.material.opacity = (.8 + s.lit * .2) * on;
+      s.core.material.opacity = on;
+    }
+  }
   function updateSeiza(dt) {
     const z = seiza;
     if (!z) return;
@@ -7843,17 +7922,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     z.amt = Math.max(0, Math.min(1, z.amt + (idle ? dt / 1.5 : -dt / .8)));
     if (!idle && z.amt <= 0) { cleanupSeiza(); return; }
     if (!calmSora) z.group.rotation.z = Math.sin(clockTime * .03) * .16;   // 名を読みやすいよう、ひと回りはさせず、ゆっくり揺れるだけ
-    z.sen.material.uniforms.age.value = z.age;
-    z.sen.material.uniforms.amt.value = z.amt;
-    for (const s of z.stars) {
-      const on = Math.max(0, Math.min((z.age - s.at) / 1.2, 1)) * z.amt;
-      if (s !== z.sel) s.lit = Math.max(0, s.lit - dt);
-      const br = 1 + Math.sin(clockTime * 1.1 + s.ph) * (calmSora ? 0 : .08);
-      s.halo.scale.setScalar(3.3 * s.size * br * (1 + s.lit * .8));
-      s.core.scale.setScalar(.62 * s.size * (1 + s.lit * .5));
-      s.halo.material.opacity = (.8 + s.lit * .2) * on;
-      s.core.material.opacity = on;
-    }
+    for (const s of z.stars) if (s !== z.sel) s.lit = Math.max(0, s.lit - dt);
+    paintSeiza();
     if (z.sel) {
       z.selT += dt;
       const [x, y] = seizaXY(z.sel);
@@ -7881,6 +7951,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     document.body.classList.add('nagame');
     refreshMineStars();
     buildSeiza();
+    seizaBtn.classList.remove('on');
   });
   function endNagame() { goKeidai(); }
   // 境内（はじめの画面）へもどる。どの遊びのあとも、ここへ（2026-12-10「迷ったら境内にもどれば全部ある」）
@@ -7890,6 +7961,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     dotsEl.style.opacity = '';
     breathWrap.style.opacity = '';
     document.body.classList.remove('nagame');
+    seizaBtn.classList.remove('on');
     soraNa.classList.remove('on');
     // その日はじめて来た人も、星を迎えたあとなので「おかえり」の顔に
     if (save.born > 0) {
@@ -8000,7 +8072,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     nagameAmt += ((state === 'idle' ? 1 : 0) - nagameAmt) * Math.min(dt * 0.25, 1);
     if (state === 'idle') {
       nagameT += dt;
-      if (nagameT > 5 && !nagameHint) { nagameHint = true; setHint(seiza && seiza.stars.length ? '星にふれると、名が灯ります\n空にふれると、もどります' : 'ふれると、はじめの画面にもどります'); }
+      if (nagameT > 5 && !nagameHint) { nagameHint = true; setHint(seiza && seiza.stars.length ? '星にふれると、名が灯ります\n空にふれると、もどります' : 'ふれると、はじめの画面にもどります'); seizaBtn.classList.toggle('on', !!(seiza && seiza.stars.length)); }
     }
     camera.position.x = Math.sin(clockTime * 0.05) * (1.5 + nagameAmt * 7);
     camera.position.y = Math.cos(clockTime * 0.04) * (1.0 + nagameAmt * 4);
@@ -8281,6 +8353,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     birth: () => birthKami(new THREE.Vector3(0, 0, -8)), // テスト用: 星の誕生を一度起こす。返り値は「縁が結ばれました」までの秒数
     araware: (id) => startAraware(ARAWARE[id], new THREE.Vector3(0, 0, 0), 1),   // テスト用: 神様の現れ方だけ
     sora: () => ({ dan: karuku.dan, px: renderer.getPixelRatio(), lum: soraLum, mine: mineStars.geometry.attributes.position.count, seiza: seiza && seiza.stars.map(s => [s.k.name, ...seizaXY(s).map(Math.round)]) }),   // テスト用: 空と星座のようす
+    seizaCard: async () => (await drawSeizaCard()).toDataURL('image/png'),   // テスト用: わたしの星座の一枚
+    soraShot: (w, h, up) => soraShot(w, h, up || 0).toDataURL('image/png'),   // お知らせの絵づくり用: 字のない星座
     nagare: () => throwNagare(),   // テスト用: 流れ星をひとつ
     omoi: (off) => { if (off) karuku.dan = 9; else karukuSuru(); },   // テスト用: 遅い端末のときの軽い空に
     snap: (w, dragonAge) => { // テスト用: 3D画面を縮小JPEGで取り出す。dragonAge を渡すと龍のその瞬間を描く
