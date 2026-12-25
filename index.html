@@ -144,8 +144,12 @@
     opacity: 0;
   }
   #title, #subtitle { transition: opacity 1.2s; }
+  body:has(#musubi-modoru.on) #title, body:has(#musubi-modoru.on) #subtitle { opacity: 0; }   /* 「もどる」と重なるので */
   .nagame #title, .nagame #subtitle { opacity: 0; }   /* 空をながめるあいだは、文字をしまって空だけに */
-  #hint { white-space: pre-line; }
+  #hint { white-space: pre-line; line-height: 1.8; }
+  #hint.hakkiri { font-size: clamp(15px, 4.3vw, 18px); letter-spacing: .14em; color: #f4f1ff; text-shadow: 0 0 8px rgba(6,6,24,1), 0 0 18px rgba(6,6,24,.95); }
+  #hint.ue { top: 21%; }   /* 指のまわりの輪と重なるときは、上へよける */
+  @media (max-width: 420px) { #hint.lower { letter-spacing: .1em; } }   /* 社で、常連さんの名が長くても一行に */
   .nagame #hint.lower { white-space: pre-line; line-height: 1.9; bottom: 88px; letter-spacing: .2em; }
   #hint.lower { top: auto; bottom: calc(44px + var(--hud, 20px)); } /* 宇宙神社では鳥居に被らない下の余白へ */
 
@@ -202,12 +206,12 @@
   }
   #ryu-word b { display: block; font-weight: normal; font-size: 14px; letter-spacing: .3em; color: #ffe09e; }
   #ryu-word span { display: inline-block; }
-  #ryu-back {
+  #ryu-back, #musubi-modoru {
     position: fixed; left: 14px; top: calc(14px + env(safe-area-inset-top)); z-index: 23; display: none;
     font: inherit; font-size: 14px; letter-spacing: .14em; color: #c8c8e8; cursor: pointer;
     padding: 9px 16px; border-radius: 999px; background: rgba(12,12,34,.6); border: 1px solid rgba(160,160,210,.45);
   }
-  #ryu-back.on { display: block; }
+  #ryu-back.on, #musubi-modoru.on { display: block; }
   #ryu-end .stats b { color: #ffe9a8; font-weight: normal; font-size: 17px; }
   /* 龍神様を育てる（2026-11-16）。龍は絵で見せる。卵・雲・鱗もここ。大きさと明るさは JS が --rs-* で渡す */
   #ryu-sugata { position: fixed; inset: 0; z-index: 21; pointer-events: none; display: none; --rs-s: .36; --rs-b: .8; --rs-aura: .25; --rs-iro: #7fffd4; }
@@ -700,9 +704,9 @@
     margin-bottom: 14px;
   }
   #howto .lines strong, #hounou-intro .lines strong, #ryu-intro .lines strong, #jinja-intro .lines strong { color: #ffe09e; font-weight: normal; }
-  #hounou-intro .lines { line-height: 2.2; letter-spacing: .09em; }
-  @media (max-width: 360px) { #hounou-intro .lines { font-size: 13px; letter-spacing: 0; width: 290px; margin-left: -8px; margin-right: -8px; } }
-  @media (max-height: 600px) { #hounou-intro h2 { margin-bottom: 12px; } #hounou-intro .lines { line-height: 1.95; margin-bottom: 12px; } }
+  #hounou-intro .lines, #jinja-intro .lines, #howto .lines { line-height: 2.2; letter-spacing: .09em; }
+  @media (max-width: 360px) { #hounou-intro .lines, #jinja-intro .lines, #howto .lines { font-size: 13px; letter-spacing: 0; width: 290px; margin-left: -8px; margin-right: -8px; } }
+  @media (max-height: 600px) { #hounou-intro h2, #jinja-intro h2, #howto h2 { margin-bottom: 12px; } #hounou-intro .lines, #jinja-intro .lines, #howto .lines { line-height: 1.95; margin-bottom: 12px; } }
   #hounou-end .ato { font-size: 14px; letter-spacing: .1em; line-height: 1.9; color: #ffe09e; text-align: center; margin: -14px 0 26px; padding: 0 20px; }
   #hounou-end .ato span { display: inline-block; }
   #hounou-end .ato b { font-weight: normal; font-size: 19px; padding: 0 3px; }
@@ -765,14 +769,23 @@
   #keiko .kk-kazu i.on { background: #ffe09e; box-shadow: 0 0 10px 2px rgba(255,205,110,.7); }
   #keiko .kk-koto { position: absolute; left: 0; right: 0; top: 45%; padding: 0 14px; text-align: center; white-space: pre-line; font-size: clamp(16px, 4.8vw, 22px); line-height: 1.9; letter-spacing: .12em; text-indent: .12em; color: #f4f1ff; text-shadow: 0 0 8px rgba(6,6,24,1), 0 0 18px rgba(6,6,24,.95); }
   #keiko.ima .kk-koto { color: #ffe39a; text-shadow: 0 0 8px rgba(6,6,24,1), 0 0 26px rgba(255,200,100,.75); }
-  #keiko .kk-yubi { position: absolute; left: 50%; top: 70%; width: 0; height: 0; opacity: 0; transition: opacity .3s; }
-  #keiko.ima .kk-yubi { opacity: 1; }
-  #keiko .kk-yubi b, #keiko .kk-yubi::before, #keiko .kk-yubi::after { content: ''; position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
-  #keiko .kk-yubi b { width: 26px; height: 26px; background: radial-gradient(circle, #fff6dc 0 22%, rgba(255,214,130,.75) 50%, rgba(255,190,90,0) 72%); box-shadow: 0 0 26px 8px rgba(255,200,110,.4); }
-  #keiko .kk-yubi::before, #keiko .kk-yubi::after { width: 104px; height: 104px; border: 1.5px solid rgba(255,224,158,.85); animation: kk-wa 1.8s ease-out infinite; }
-  #keiko .kk-yubi::after { animation-delay: .9s; }
+  .kk-yubi { position: absolute; left: 50%; top: 70%; width: 0; height: 0; opacity: 0; transition: opacity .3s; }
+  #keiko.ima .kk-yubi, #tame.sasou .kk-yubi { opacity: 1; }
+  .kk-yubi b, .kk-yubi::before, .kk-yubi::after { content: ''; position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+  .kk-yubi b { width: 26px; height: 26px; background: radial-gradient(circle, #fff6dc 0 22%, rgba(255,214,130,.75) 50%, rgba(255,190,90,0) 72%); box-shadow: 0 0 26px 8px rgba(255,200,110,.4); }
+  .kk-yubi::before, .kk-yubi::after { width: 104px; height: 104px; border: 1.5px solid rgba(255,224,158,.85); animation: kk-wa 1.8s ease-out infinite; }
+  .kk-yubi::after { animation-delay: .9s; }
   @keyframes kk-wa { from { transform: translate(-50%, -50%) scale(.22); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.25); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #keiko .kk-yubi::before { animation: none; opacity: .7; } #keiko .kk-yubi::after { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .kk-yubi::before { animation: none; opacity: .7; } .kk-yubi::after { display: none; } }
+  /* 触れたまま待つところ（星迎え・むすびの呼吸）: 指のまわりに、満ちていく光の輪 */
+  #tame { position: fixed; z-index: 21; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  #tame.on { opacity: 1; }
+  #tame svg { position: absolute; left: -72px; top: -72px; width: 144px; height: 144px; transform: rotate(-90deg); opacity: 0; transition: opacity .5s; }
+  #tame.wa svg { opacity: 1; }
+  #tame circle { fill: none; stroke-width: 3; stroke: rgba(190,190,240,.24); }
+  #tame circle + circle { stroke: #ffdc90; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 7px rgba(255,200,110,.85)); }
+  #tame .kk-yubi { top: 0; left: 0; }
+  #tame.hikari .kk-yubi b { display: none; }   /* 参拝者の光には、波だけ */
   #keiko button { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); min-height: 44px; padding: 8px 20px; font: inherit; font-size: 14px; letter-spacing: .14em; color: #c9c9ea; background: rgba(12,12,34,.55); border: 1px solid rgba(170,170,215,.35); border-radius: 24px; cursor: pointer; pointer-events: none; white-space: nowrap; }
   #keiko.on button { pointer-events: auto; }
   #hounou-end .keiko-mata { display: none; font: inherit; font-size: 13.5px; letter-spacing: .1em; color: #c9c9ea; background: none; border: 0; border-bottom: 1px solid rgba(170,170,215,.45); margin-top: 20px; padding: 12px 6px 6px; cursor: pointer; }
@@ -1298,7 +1311,7 @@
   #musubi-select .m-cell.off .m-name { color: #9494b8; }
   #musubi-select .m-chosen { font-size: 14px; color: #d8d8f2; letter-spacing: .15em; min-height: 44px; text-align: center; line-height: 1.9; margin-bottom: 16px; }
   #musubi-select .m-chosen small { display: block; font-size: 12px; color: #8f8fc0; }
-  #musubi-select .btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  #musubi-select .btns, #jinja-intro .btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   #musubi-select button.dim { opacity: .4; cursor: default; }
   #musubi-select button.dim:hover { background: rgba(20,20,50,.6); box-shadow: none; }
 
@@ -1617,6 +1630,7 @@
       <div class="k-go" id="open-book-start" style="display:none;"><i data-ic="book"></i>御朱印帳</div>
       <div class="k-go" id="open-nagame-start" style="display:none;"><i data-ic="sora"></i>空をながめる</div>
       <div class="k-go" id="open-hounou-start" style="display:none;"><i data-ic="suzu"></i>奉納の舞</div>
+      <div class="k-go" id="open-musubi-start" style="display:none;"><i data-ic="musubi"></i>縁をむすぶ</div>
       <div class="k-go" id="open-jinja-start" style="display:none;"><i data-ic="torii"></i>宇宙神社</div>
       <div class="k-go" id="open-ryu-start" style="display:none;"><i data-ic="uroko"></i>龍神様と、<br>空をゆく</div>
       <a class="k-go" id="open-omamori-start" href="omamori/" style="display:none;"><i data-ic="mamori"></i>きょうの御守</a>
@@ -1663,7 +1677,8 @@
     一、<strong>吐くときは「はぁー」と小さく声に出して。<br>
     　　否定的なエネルギーが、息と一緒に<br>
     　　体から出ていくイメージで</strong><br>
-    一、三回の呼吸が終わったら、星を迎えます
+    一、三回の呼吸が終わったら、<br>
+    　　<strong>画面に触れたまま</strong>、星を迎えます
   </div>
   <div class="mode-desc" id="mode-desc"></div>
   <label><input type="checkbox" id="hide-howto"> 次からこの説明を表示しない</label>
@@ -1746,6 +1761,8 @@
 </div></div>
 <div id="ryu-word"></div>
 <button id="ryu-back" type="button">もどる</button>
+<button id="musubi-modoru" type="button">もどる</button>
+<div id="tame" aria-hidden="true"><svg viewBox="0 0 144 144"><circle cx="72" cy="72" r="64"/><circle cx="72" cy="72" r="64" pathLength="1" stroke-dasharray="0 1"/></svg><div class="kk-yubi"><b></b></div></div>
 
 <!-- 御朱印帳（図鑑） -->
 <div class="overlay hidden" id="goshuincho">
@@ -1831,15 +1848,13 @@
 <div class="overlay hidden" id="jinja-intro">
   <h2>宇宙神社</h2>
   <div class="lines">
-    一、シリウスのほとりに、小さな社があります<br>
-    一、参拝者の光が、ときおり社をたずねてきます<br>
-    一、<strong>光にふれると、ねがいがひとこと聞こえます</strong><br>
-    一、出会った神様から一柱えらんで、とりつぎます<br>
-    一、<strong>どの神様をえらんでも、だいじょうぶ</strong><br>
-    一、とりつぐたび、社に「幸（さち）」が積もり<br>
-    　　幸で、社の設え（しつらえ）がととのいます<br>
-    一、参拝者は、一日に五人まで<br>
-    　　また明日も、光がたずねてきます
+    一、小さな社に、参拝者の光がたずねてきます<br>
+    一、<strong>光にふれると、ねがいが聞こえます</strong><br>
+    一、神様を一柱えらんで、とりつぎます<br>
+    　　<strong>どの神様でも、だいじょうぶ</strong><br>
+    一、とりつぐと「幸（さち）」が積もり、<br>
+    　　社がすこしずつ、ととのいます<br>
+    一、参拝者は、一日に五人まで
   </div>
   <div class="btns">
     <button id="jinja-intro-start">社へまいる</button>
@@ -3818,6 +3833,48 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     holdTarget.copy(camera.position).addScaledVector(dir, t);
   }
 
+  // 触れたまま待つところの道しるべ（星迎え・むすびの呼吸）。2026-12-25: ちょんと触れて離すと、案内が消えたまま何も起きず、止まって見えた。
+  // 指のまわりに満ちていく輪を出し、離したら「止まっています・つづきから」と伝える。まだ触れていない人には、触れるところの光の波
+  const tameEl = document.getElementById('tame'), tameWa = tameEl.querySelector('circle + circle');
+  const tame = { on: false, x: 0, y: 0, hanashi: 0, hint: '', nare: false };
+  const _tv = new THREE.Vector3();
+  function tameHajime(nare) {   // nare: もう慣れている人（ことばは少なめに）
+    Object.assign(tame, { on: true, x: window.innerWidth / 2, y: window.innerHeight * 0.4, hanashi: 0, hint: null, nare });
+  }
+  function tameKoto(h) { if (tame.hint !== h) { tame.hint = h; setHint(h); } }
+  function updateTame(dt) {
+    const mu = state === 'musubi' && musubi && !musubi.done;
+    if (state === 'summon' || mu) {
+      const p = clamp01(mu ? musubi.holdTime / MUSUBI_BREATH : seed ? seed.progress : 0);
+      if (holding) {
+        tame.x = (pointerNDC.x * 0.5 + 0.5) * window.innerWidth;
+        tame.y = (0.5 - pointerNDC.y * 0.5) * window.innerHeight;
+        tame.hanashi = 0;
+        tameKoto(tame.nare ? '' : p < 0.6 ? 'そのまま、触れていてください' : 'もうすこし…');
+      } else {
+        tame.hanashi += dt;
+        if (p > 0 && tame.hanashi > 0.35) { tame.nare = false; tameKoto('指をはなすと、止まります\nもういちど触れると、つづきから'); }
+      }
+      tameEl.style.left = tame.x + 'px';
+      tameEl.style.top = tame.y + 'px';
+      tameWa.setAttribute('stroke-dasharray', p.toFixed(4) + ' 1');
+      tameEl.classList.add('on');
+      tameEl.classList.toggle('wa', p > 0);
+      tameEl.classList.toggle('sasou', !holding && tame.hanashi > (p > 0 ? 0.35 : tame.nare ? 6 : 1.2));
+      tameEl.classList.remove('hikari');
+      hintEl.classList.add('hakkiri');
+      const hy = window.innerHeight * 0.56;
+      hintEl.classList.toggle('ue', p > 0 && tame.y + 84 > hy && tame.y - 84 < hy + 60);
+    } else if (state === 'jinja' && sanpaisha && sanpaisha.state === 'waiting' && save.toritsugiCount < 3) {   // 社にはじめて来た人には、参拝者の光に波を
+      _tv.copy(sanpaisha.group.position).project(camera);
+      tameEl.style.left = (_tv.x * 0.5 + 0.5) * window.innerWidth + 'px';
+      tameEl.style.top = (0.5 - _tv.y * 0.5) * window.innerHeight + 'px';
+      tameEl.classList.add('on', 'sasou', 'hikari');
+      tameEl.classList.remove('wa');
+      tame.on = true;
+    } else if (tame.on) { tame.on = false; tameEl.classList.remove('on', 'sasou'); hintEl.classList.remove('hakkiri', 'ue'); }
+  }
+
   window.addEventListener('pointerdown', (e) => {
     if (e.target.closest && e.target.closest('button, .overlay, label, #jinja-hud, #guardian-reveal, #shirabe')) return;
     if (state === 'summon') {
@@ -3825,11 +3882,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       updateHoldTarget(e.clientX, e.clientY);
       if (!seed) seed = createSeed(holdTarget);
       else seed.pos.copy(holdTarget);
-      setHint('');
     } else if (state === 'hounou') {
       if (hounou && !hounou.closing) judgeTouch();  // 画面のどこにふれてもよい
     } else if (state === 'musubi') {
-      if (musubi && !musubi.done) { holding = true; setHint(''); }  // ふれたまま、ひと呼吸
+      if (musubi && !musubi.done) { holding = true; updateHoldTarget(e.clientX, e.clientY); }  // ふれたまま、ひと呼吸
     } else if (state === 'jinja') {
       if (sanpaisha && sanpaisha.state === 'waiting') openToritsugi();  // 参拝者の光にふれる（画面のどこでも）
     }
@@ -4207,6 +4263,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     book: '<rect x="8" y="5" width="16" height="22" rx="1.5"/><path d="M11.5 5v22"/><circle cx="18" cy="14" r="3.6" fill="currentColor" fill-opacity=".35"/>',
     sora: '<path d="M19 6a10 10 0 1 0 8 15A8 8 0 0 1 19 6z"/><path d="M9 6.5v3M7.5 8h3M25 8.5v2M24 9.5h2"/>',
     suzu: '<circle cx="16" cy="9" r="2"/><circle cx="16" cy="18.5" r="7.5"/><path d="M8.7 18.5h14.6M14.5 22.5h3"/><path d="M13 26.5l-2 3.5M19 26.5l2 3.5"/>',
+    musubi: '<circle cx="11.5" cy="17" r="7"/><circle cx="20.5" cy="17" r="7"/><path d="M16 2.5v4M14 4.5h4"/>',
     torii: '<path d="M4 8.5Q16 5.5 28 8.5"/><path d="M6.5 13h19M10 9v19M22 9v19M16 8v5"/>',
     uroko: '<path d="M16 4C18.5 8 24 11.5 24 19a8 8 0 0 1-16 0C8 11.5 13.5 8 16 4z"/><path d="M16 23a3.5 3.5 0 0 1 0-7a2 2 0 0 1 0 4"/>',   // 龍神様の宝珠
     mamori: '<path d="M10 10l6-5 6 5v17H10z"/><path d="M10 10h12"/><rect x="13" y="14" width="6" height="9" rx=".8"/>',
@@ -4223,6 +4280,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     document.getElementById('keidai').style.display = back ? '' : 'none';
     document.getElementById('open-book-start').style.display = back ? '' : 'none';
     document.getElementById('open-nagame-start').style.display = back ? '' : 'none';
+    // 縁をむすぶ: 二柱と出会い、祝詞が八つあれば境内にも（2026-12-25。前は御朱印帳の下のほうだけで、その先の宇宙神社に気づけなかった）。
+    // 札は6つまで（1枚に収めるため）なので、龍神様と縁を結ぶまで。二十八柱がそろったら出さない
+    const musubiOk = back && collectedCount() >= 2 && save.noritoHeld >= MUSUBI_COST && !((save.counts.ryujin || 0) > 0) && !MUSUBI.every(m => (save.counts[m.id] || 0) > 0);
+    const musubiFuda = document.getElementById('open-musubi-start');
+    musubiFuda.style.display = musubiOk ? '' : 'none';
+    musubiFuda.classList.toggle('atarashii', musubiOk && !MUSUBI.some(m => (save.counts[m.id] || 0) > 0));
+    document.getElementById('open-jinja-start').classList.toggle('atarashii', canJinja() && !save.seenJinjaIntro);   // はじめて社がひらいたとき
     const box = document.getElementById('tsutome');
     box.style.display = back ? '' : 'none';
     document.getElementById('start').classList.toggle('kei', back);
@@ -5637,14 +5701,30 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     shareCanvas(drawBookCard(), met + '柱の神々と縁をむすんでいます ─ 星の社');
   });
 
-  musubiLink.addEventListener('click', () => {
-    if (musubiLink.classList.contains('dim')) return;
+  let musubiKara = 'book';   // どこから来たか（御朱印帳／境内）。おわったら、そこへもどる
+  function openMusubiSelect(kara) {
+    musubiKara = kara;
     musubiSel = [];
     renderMusubiSelect();
     state = 'musubi-select';
     showOverlay('musubi-select');
+  }
+  function musubiModoru() { if (musubiKara === 'start') goKeidai(); else openBook(bookReturn); }
+  musubiLink.addEventListener('click', () => { if (!musubiLink.classList.contains('dim')) openMusubiSelect('book'); });
+  document.getElementById('open-musubi-start').addEventListener('click', () => openMusubiSelect('start'));
+  document.getElementById('musubi-cancel').addEventListener('click', musubiModoru);
+  // むすびの呼吸のとちゅうで、もどる（祝詞は、むすばれたときに使うので、減らない）
+  const musubiModoruEl = document.getElementById('musubi-modoru');
+  musubiModoruEl.addEventListener('click', () => {
+    if (state !== 'musubi' || !musubi || musubi.done) return;
+    holding = false;
+    cleanupMusubi();
+    musubiModoruEl.classList.remove('on');
+    setHint('');
+    renderMusubiSelect();
+    state = 'musubi-select';
+    showOverlay('musubi-select');
   });
-  document.getElementById('musubi-cancel').addEventListener('click', () => openBook(bookReturn));
   musubiGo.addEventListener('click', () => {
     if (musubiGo.classList.contains('dim') || musubiSel.length < 2) return;
     if (save.noritoHeld < MUSUBI_COST) return;
@@ -5706,6 +5786,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     musubi = { m, orbA, orbB, bridge, N, holdTime: 0, appear: 0, done: false };
     breathCount.textContent = '';
     setHint('画面にふれたまま、ひと呼吸');
+    tameHajime(MUSUBI.some(m => (save.counts[m.id] || 0) > 0));
+    musubiModoruEl.classList.add('on');
     playSummonBell();
   }
   function musubiBreathState() {
@@ -5721,6 +5803,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const mu = musubi;
     mu.done = true;
     holding = false;
+    musubiModoruEl.classList.remove('on');
     const m = mu.m;
     // その日最初の誕生なら streak 更新（縁むすびも、ひと呼吸のお参り）
     const today = localDate();
@@ -5766,7 +5849,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     playBirthChime(false);
     setTimeout(() => {
       cleanupMusubi();
-      if (state === 'musubi-card') openBook(bookReturn);
+      if (state === 'musubi-card') musubiModoru();
     }, 5200);
   }
   function cleanupMusubi() {
@@ -6371,7 +6454,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   function sanpaiHint() {
     const j = sanpaisha && sanpaisha.jouren ? jourenOf(sanpaisha.jouren) : null;
     if (!j) return '光にふれると、ねがいが聞こえます';
-    return 'いつもの、' + j.name + 'が来ています';
+    return 'いつもの、' + j.name + 'が来ています\n光に、ふれてみてください';
   }
   function openToritsugi() {
     const j = sanpaisha.jouren ? jourenOf(sanpaisha.jouren) : null;
@@ -7968,6 +8051,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     breathCount.textContent = '';
     cueEl.style.opacity = '0';
     setHint('画面に触れたまま、星を迎えましょう');
+    tameHajime(save.born >= 3);
     playSummonBell();
   }
 
@@ -9539,6 +9623,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         scene.remove(seed.group);
         seed = null;
         holding = false;
+        setHint('');
         state = 'card';
         // 龍神様のときは、顕現を見せきるまで「縁が結ばれました」を待たせる
         // 絵のある八柱との、はじめての縁は null（姿の顕現を閉じたときに先へ）
@@ -9546,6 +9631,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         if (waitSec != null) setTimeout(toAfterBirth, waitSec * 1000);
       }
     }
+
+    updateTame(dt);
 
     // 神様たちの漂い
     for (const k of kamis) {
@@ -9651,18 +9738,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   }
 
   // 確認用（手元と試し用のページだけ。記録は書きかえない）: ?hajimete＝神様とひとり縁を結んだばかりの人の、大晦日。=ganjitsu で元日の昼（初詣のあと）。
-  // ?mai＝ふだんの日に、今日もう二度舞った人（あと一度で、今日の祝詞がぜんぶ届く）
+  // ?musubi＝二柱と出会って、祝詞が十六ある人（境内に「縁をむすぶ」が出る。むすぶと宇宙神社がひらく）。?mai＝ふだんの日に、今日もう二度舞った人（あと一度で、今日の祝詞がぜんぶ届く）
   const hajimeTest = new URLSearchParams(location.search);
-  if (location.hostname !== 'hoshi-no-yashiro.pages.dev' && (hajimeTest.has('hajimete') || hajimeTest.has('mai'))) {
+  if (location.hostname !== 'hoshi-no-yashiro.pages.dev' && (hajimeTest.has('hajimete') || hajimeTest.has('mai') || hajimeTest.has('musubi'))) {
     utsushiChu = true;
     const skip = document.getElementById('op-skipall');
     if (skip) skip.click();
     setTimeout(() => {
       document.documentElement.classList.remove('op-first', 'op-kaeri');
       const y = new Date().getFullYear(), gan = hajimeTest.get('hajimete') === 'ganjitsu';
-      clockOverride = hajimeTest.has('mai') ? y + 1 + '-01-20T20:00' : gan ? y + 1 + '-01-01T12:00' : y + '-12-31T20:00';
+      clockOverride = hajimeTest.has('mai') || hajimeTest.has('musubi') ? y + 1 + '-01-20T20:00' : gan ? y + 1 + '-01-01T12:00' : y + '-12-31T20:00';
       Object.assign(save, { born: 1, streak: 1, counts: { hi: 1 }, noritoHeld: hajimeTest.has('mai') ? 32 : 0, noritoTotal: 0, hounouCount: hajimeTest.has('mai') ? 2 : 0, seenHounouIntro: hajimeTest.has('mai'),
         sodate: {}, yozora: {}, yozoraLast: '', tokuMita: {}, hatsumoude: gan ? { [hatsuYear()]: { id: 'hi', rarity: 0, date: localDate(nowDate()) } } : {}, mai: { day: localDate(nowDate()), n: hajimeTest.has('mai') ? 2 : 0 } });
+      if (hajimeTest.has('musubi')) Object.assign(save, { born: 2, counts: { hi: 1, kaze: 1 }, noritoHeld: 16, seenHounouIntro: true, seenJinjaIntro: false, toritsugiCount: 0 });
       goKeidai();
     }, 1500);
   }
