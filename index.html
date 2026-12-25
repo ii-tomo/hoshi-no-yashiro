@@ -8766,7 +8766,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     // 節分: はじけた福の豆があつまって、空に「福」の字
     setsubun(k) {
       men(k, 240, 100, RYUSEI.hz + 50, -9, {}, `void main(){ vec2 d = vP + vec2(0., cy + 8.); float r = length(d), a = atan(d.y, d.x); float s = (smoothstep(.1, .9, sin(a * 18. + T * .10)) * .5 + .18) * exp(-r * .022) * smoothstep(4., 9., T); gl_FragColor = vec4(mix(vec3(1., .72, .30), vec3(.9, .22, .24), smoothstep(8., 70., r)) * s * .42 * A, 1.); }`);
-      // 「福」を、書き順どおりに一画ずつ、太い筆で。書体の形をそのまま星で埋めると画がくっつき、細い線だと力がない（2026-12-26 本人「くっついててもやっぱ太い方がかっこいい」）。
+      // 「福」を、書き順どおりに一画ずつ、太い筆で。書体の形をそのまま星で埋めると画がくっつき、細い線だと力がない（2026-12-25 本人「くっついててもやっぱ太い方がかっこいい」）。
       // 太くしても画のあいだが残るように、形は自前で持つ（FUKU）。うしろに金の筆あとをうっすら敷いて、字に厚みを出す
       const P = [], AIDA = .0068, fude = ichimai(k, 'fuku', 1, 1, -5, 0);
       let naga = 0;
