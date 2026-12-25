@@ -8608,12 +8608,34 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       moya(x, 64, 42, 42, '255,0,0', .5); x.fillStyle = 'rgba(210,0,0,1)'; x.beginPath(); x.ellipse(64, 42, 20, 24, 0, 0, 7); x.fill(); moya(x, 64, 44, 24, '255,220,0', .8);
       x.fillStyle = 'rgb(120,40,0)'; x.fillRect(52, 15, 24, 4); x.fillRect(52, 65, 24, 4); x.fillRect(62, 69, 4, 46); x.fillRect(48, 114, 32, 5); x.fillStyle = 'rgba(0,0,0,.3)'; }),
     yuzu: () => e2((x) => { moya(x, 64, 64, 60, '255,0,0', .4); x.fillStyle = 'rgba(200,0,0,1)'; x.beginPath(); x.arc(64, 66, 30, 0, 7); x.fill(); moya(x, 56, 56, 20, '60,170,0', .9); }),
-    tsuru: () => e2((x) => {   // 折り鶴
-      kata2(x, [[50, 82], [76, 80], [92, 10]], 'rgba(150,20,0,1)'); kata2(x, [[44, 80], [70, 84], [36, 16]], 'rgba(235,90,0,.9)');
-      kata2(x, [[40, 80], [62, 96], [84, 80], [62, 72]], 'rgba(200,50,0,.8)'); kata2(x, [[52, 86], [46, 78], [12, 42], [14, 50]], 'rgba(230,80,0,1)'); kata2(x, [[12, 42], [20, 50], [2, 56]], 'rgba(255,120,0,1)'); kata2(x, [[72, 86], [80, 78], [124, 40]], 'rgba(210,60,0,1)'); }),
     tori: () => e2((x) => { x.strokeStyle = 'rgba(255,110,0,1)'; x.lineCap = 'round'; x.lineWidth = 9; x.beginPath(); x.moveTo(14, 50); x.quadraticCurveTo(44, 34, 64, 66); x.quadraticCurveTo(84, 34, 114, 50); x.stroke(); moya(x, 64, 58, 50, '255,0,0', .3); }),
     hoshi: () => e2((x) => { moya(x, 64, 64, 62, '255,0,0', .55); moya(x, 64, 64, 20, '255,255,0', 1); for (const [a, b] of [[60, 2.2], [2.2, 60]]) { x.save(); x.translate(64, 64); x.scale(a, b); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,200,0,1)'); g.addColorStop(1, 'rgba(255,0,0,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); } }),
     // ここから下は、色つきの大きな絵
+    fuku: () => drawTex(640, 640, (x) => {   // 金の筆あと（1.1倍の余白つき）
+      const px = (v) => (v / 1.1 + .5) * 640, py = (v) => (.5 - v / 1.1) * 640;
+      x.lineJoin = 'round'; x.lineWidth = 7;
+      for (const [f, c, bl] of [[.8, 'rgba(255,150,50,.5)', 34], [.8, 'rgba(255,190,90,.8)', 9]]) for (const K of FUKU) {
+        x.strokeStyle = c; x.shadowColor = c; x.shadowBlur = bl; const A = [], B = []; for (let i = 0; i <= 60; i++) { const [a, b, w, nx, ny] = fudeAto(K, i / 60); A.push([px(a + nx * w * f), py(b + ny * w * f)]); B.unshift([px(a - nx * w * f), py(b - ny * w * f)]); }
+        kata2(x, [...A, ...B], c); x.stroke();
+      } }),
+    tancho: () => { const t = drawTex(1024, 768, (x) => {   // 丹頂鶴。上の段＝ひろげた翼（左が付け根・上が前）、下の段＝からだ（左を向く）
+      const hane = (bx, by, r, L, w, c, e) => { x.save(); x.translate(bx, by); x.rotate(r); x.beginPath(); x.moveTo(-w * .32, 0); x.bezierCurveTo(-w * .6, L * .45, -w * .55, L * .86, 0, L); x.bezierCurveTo(w * .55, L * .9, w * .55, L * .4, w * .32, 0); x.closePath(); x.fillStyle = c; x.fill(); x.strokeStyle = e; x.lineWidth = 2; x.stroke(); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, L * .93); x.globalAlpha = .5; x.stroke(); x.restore(); };
+      const mae = (s) => 92 - 58 * Math.sin(Math.PI * Math.min(1, s / .92) * .9);   // 翼の前のふち
+      for (let i = 0; i < 10; i++) { const f = i / 9, s = .665 - f * .17; hane(s * 1024, mae(s) + 20, -(1.40 - f * 1.02), 372 - Math.abs(f - .35) * 90, 40, i % 2 ? '#f7f5ff' : '#ffffff', '#b9b2d0'); }   // 風切り羽（白）
+      for (let i = 0; i < 17; i++) { const f = i / 16, s = .50 - f * .475; hane(s * 1024, mae(s) + 56, -.34 + f * .30, 300 + 60 * f * f - 30 * Math.sin(f * 3), 44, i % 2 ? '#1b1722' : '#120f18', '#4a4258'); }   // 次列の風切り羽（黒）
+      for (const [n, dy, L, w] of [[17, 40, 158, 46], [18, 26, 104, 40], [19, 12, 62, 34]]) for (let i = 0; i < n; i++) { const f = i / (n - 1), s = .63 - f * .61; hane(s * 1024, mae(s) + dy, -.62 + f * .56, L * (1 - .25 * (1 - f)), w, i % 2 ? '#ffffff' : '#f3f0fb', '#cfc9e0'); }   // 雨おおい（白）
+      x.strokeStyle = '#fff'; x.lineWidth = 26; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i <= 30; i++) { const s = .012 + i / 30 * .66; x.lineTo(s * 1024, mae(s) + 14); } x.stroke();
+      // からだ
+      x.save(); x.translate(0, 512);
+      x.strokeStyle = '#3a3440'; x.lineCap = 'round'; for (const d of [0, 9]) { x.lineWidth = 7; x.beginPath(); x.moveTo(620, 146 + d); x.quadraticCurveTo(800, 150 + d, 940, 138 + d); x.stroke(); x.lineWidth = 4; for (const e of [-7, 0, 7]) { x.beginPath(); x.moveTo(940, 138 + d); x.lineTo(1008, 134 + d + e); x.stroke(); } }
+      for (let i = 0; i < 6; i++) hane(610, 118 + i * 9, -1.62 + i * .05, 128 - i * 7, 30, '#ffffff', '#cfc9e0');   // 尾
+      const g = x.createLinearGradient(0, 84, 0, 200); g.addColorStop(0, '#ffffff'); g.addColorStop(.55, '#f6f2fc'); g.addColorStop(1, '#b8aecb');
+      x.fillStyle = g; x.beginPath(); x.moveTo(300, 122); x.bezierCurveTo(380, 80, 540, 88, 670, 128); x.bezierCurveTo(610, 182, 470, 206, 380, 186); x.bezierCurveTo(330, 174, 300, 156, 300, 122); x.fill();
+      x.fillStyle = '#16121c'; x.beginPath(); x.moveTo(352, 116); x.bezierCurveTo(280, 112, 190, 86, 116, 80); x.lineTo(96, 100); x.bezierCurveTo(180, 112, 262, 150, 344, 164); x.bezierCurveTo(372, 150, 372, 126, 352, 116); x.fill();   // 首（黒）
+      x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(352, 113); x.bezierCurveTo(280, 108, 190, 80, 118, 74); x.bezierCurveTo(108, 82, 112, 88, 124, 89); x.bezierCurveTo(200, 98, 270, 122, 340, 128); x.fill();   // うなじ（白）
+      x.fillStyle = '#f4f0fa'; x.beginPath(); x.ellipse(110, 88, 24, 14, .12, 0, 7); x.fill(); x.fillStyle = '#16121c'; x.beginPath(); x.ellipse(98, 95, 17, 9, .1, 0, 7); x.fill();
+      x.fillStyle = '#ee1c2e'; x.beginPath(); x.ellipse(105, 77, 18, 7.5, .1, 0, 7); x.fill(); x.fillStyle = '#b9a878'; kata2(x, [[88, 86], [86, 100], [12, 104]], '#b9a878'); x.fillStyle = '#fff'; x.beginPath(); x.arc(99, 89, 2.6, 0, 7); x.fill();
+      x.restore(); }); t.premultiplyAlpha = true; t.anisotropy = 4; return t; },
     kane: () => drawTex(192, 256, (x) => {   // 梵鐘
       const g = x.createLinearGradient(30, 0, 162, 0); g.addColorStop(0, '#3a2408'); g.addColorStop(.28, '#e8b458'); g.addColorStop(.42, '#fff0c0'); g.addColorStop(.6, '#b47a2c'); g.addColorStop(1, '#2c1a06');
       x.strokeStyle = '#d8a24a'; x.lineWidth = 9; x.beginPath(); x.arc(96, 22, 15, Math.PI, 0); x.stroke(); x.beginPath(); x.moveTo(52, 62); x.bezierCurveTo(54, 24, 138, 24, 140, 62); x.bezierCurveTo(146, 130, 150, 190, 164, 238); x.lineTo(28, 238); x.bezierCurveTo(42, 190, 46, 130, 52, 62); x.fillStyle = g; x.fill();
@@ -8638,6 +8660,17 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       const eda = (P, n, s) => { x.strokeStyle = 'rgba(120,190,110,.8)'; x.lineWidth = 5; x.beginPath(); x.moveTo(P[0], P[1]); x.quadraticCurveTo(P[2], P[3], P[4], P[5]); x.stroke(); for (let j = 0; j < n; j++) { const v = .12 + j / n * .88, px = (1 - v) * (1 - v) * P[0] + 2 * (1 - v) * v * P[2] + v * v * P[4], py = (1 - v) * (1 - v) * P[1] + 2 * (1 - v) * v * P[3] + v * v * P[5]; for (let k = 0; k < 3; k++) ha(px, py, .5 + k * .55 + (seeded(j, s + k) - .5) * .5, 62 + seeded(j, s + k + 5) * 42, 'rgba(' + (k === 1 ? '150,226,140' : '78,160,104') + ',' + (.45 + seeded(j, s + k + 8) * .35) + ')'); } };
       eda([0, 40, 230, 30, 400, 190], 9, 1); eda([0, 0, 200, -10, 480, 60], 9, 20); eda([0, 90, 130, 120, 210, 330], 7, 40); }),
   };
+  // 「福」の十三画。点のつながりを、筆の太さをつけてたどる（右あがり）
+  const FUKU = [[[-.33, .47], [-.24, .385]], [[-.47, .27], [-.13, .27], [-.20, .14], [-.32, .01], [-.49, -.10]], [[-.28, .05], [-.28, -.49]], [[-.20, .05], [-.11, -.06]],
+    [[-.03, .445], [.48, .445]], [[.06, .315], [.06, .115]], [[.06, .315], [.40, .315], [.40, .115]], [[.06, .115], [.40, .115]],
+    [[-.01, -.02], [-.01, -.49]], [[-.01, -.02], [.47, -.02], [.47, -.49]], [[.23, -.02], [.23, -.47]], [[-.01, -.25], [.47, -.25]], [[-.01, -.475], [.47, -.475]]];
+  function fudeAto(K, u) {   // u: 0〜1。[x, y, 太さの半分, 横向きx, 横向きy]
+    let L = 0; const D = []; for (let j = 1; j < K.length; j++) { const d = Math.hypot(K[j][0] - K[j-1][0], K[j][1] - K[j-1][1]); D.push(d); L += d; }
+    let s = u * L, j = 0; while (j < D.length - 1 && s > D[j]) s -= D[j++];
+    const f = s / D[j], dx = (K[j+1][0] - K[j][0]) / D[j], dy = (K[j+1][1] - K[j][1]) / D[j], x = K[j][0] + (K[j+1][0] - K[j][0]) * f, y = K[j][1] + (K[j+1][1] - K[j][1]) * f;
+    const yoko = Math.abs(dx) > Math.abs(dy) * 3, w = (yoko ? .021 : .031) * (.86 + .34 * Math.pow(Math.abs(u * 2 - 1), 3)) * (K.length > 4 && u > .55 ? 1.25 - (u - .55) * 1.7 : 1);
+    return [x, y + x * .05, w, -dy, dx];
+  }
   const shirushi = (id) => lazyTex['t-' + id] || (lazyTex['t-' + id] = SHIRUSHI[id]());
 
   // --- 景色の部品 ---
@@ -8648,14 +8681,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   function makeMure(k, N, id, o) {
     const geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), col = new Float32Array(N * 3), siz = new Float32Array(N), rot = new Float32Array(N);
     for (const [n, d, w] of [['position', pos, 3], ['col', col, 3], ['siz', siz, 1], ['rot', rot, 1]]) geo.setAttribute(n, new THREE.BufferAttribute(d, w));
-    const mat = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { h: hikariU.h, T: k.U.T, muki: { value: 1 }, hane: { value: 0 }, map: { value: shirushi(id) } },   // muki: -1で左右を返す ／ hane: 羽ばたき
-      vertexShader: 'attribute vec3 col; attribute float siz, rot; uniform float h, T, hane; varying vec3 vC; varying vec2 vR; varying float vF, vH; void main(){ vC = col; vH = 1. - hane * (.5 + .5 * sin(T * 5.2 + float(gl_VertexID) * 1.9)); vR = vec2(sin(rot), cos(rot)); vF = sign(siz); vec4 m = modelViewMatrix * vec4(position, 1.); gl_PointSize = abs(siz) * h / max(-m.z, 1.); gl_Position = projectionMatrix * m; }',
-      fragmentShader: 'uniform sampler2D map; uniform float muki; varying vec3 vC; varying vec2 vR; varying float vF, vH; void main(){ vec2 q = gl_PointCoord - .5; q.x *= muki; q = vec2(q.x * vR.y - q.y * vR.x, q.x * vR.x + q.y * vR.y); q.y *= -vF; if (q.y > -.13) q.y = -.13 + (q.y + .13) / mix(1., vH, smoothstep(.34, .22, abs(q.x))); if (max(abs(q.x), abs(q.y)) > .5) discard; vec4 m = texture2D(map, q + .5); m.rgb *= m.a; gl_FragColor = vec4(vC * m.r + vec3(1., .94, .8) * m.g * max(vC.r, max(vC.g, vC.b)), 1.); }' });
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { h: hikariU.h, map: { value: shirushi(id) } },
+      vertexShader: 'attribute vec3 col; attribute float siz, rot; uniform float h; varying vec3 vC; varying vec2 vR; varying float vF; void main(){ vC = col; vR = vec2(sin(rot), cos(rot)); vF = sign(siz); vec4 m = modelViewMatrix * vec4(position, 1.); gl_PointSize = abs(siz) * h / max(-m.z, 1.); gl_Position = projectionMatrix * m; }',
+      fragmentShader: 'uniform sampler2D map; varying vec3 vC; varying vec2 vR; varying float vF; void main(){ vec2 q = gl_PointCoord - .5; q = vec2(q.x * vR.y - q.y * vR.x, q.x * vR.x + q.y * vR.y); q.y *= -vF; if (max(abs(q.x), abs(q.y)) > .5) discard; vec4 m = texture2D(map, q + .5); m.rgb *= m.a; gl_FragColor = vec4(vC * m.r + vec3(1., .94, .8) * m.g * max(vC.r, max(vC.g, vC.b)), 1.); }' });
     const pts = new THREE.Points(geo, mat);
     pts.frustumCulled = false; pts.renderOrder = o;
     k.group.add(pts); k.geos.push(geo); k.mats.push(mat);
     const M = { N, put(i, x, y, s, c, a, r) { pos[i*3] = x; pos[i*3+1] = y; pos[i*3+2] = 0; siz[i] = s; rot[i] = r || 0; for (let j = 0; j < 3; j++) col[i*3+j] = c[j] * a; }, ok() { for (const n of ['position', 'col', 'siz', 'rot']) geo.attributes[n].needsUpdate = true; } };
-    M.un = mat.uniforms;
     return M;
   }
   // 大きな面に、景色を描く。中心 (0, cy)。式のなかの p は、景色の座標
@@ -8670,6 +8702,24 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const s01 = (a, b, t) => { const u = clamp01((t - a) / (b - a)); return u * u * (3 - 2 * u); };
   const kagayaki = (k, o) => { const m = men(k, 1, 1, 0, o, { c: { value: new THREE.Vector3(1, .9, .7) }, i: { value: 0 } }, `uniform vec3 c; uniform float i; void main(){ vec2 q = (vUv - .5) * 2.; float r = length(q), f = smoothstep(1., .4, r);
     float s = exp(-r * r * 160.) * 1.6 + exp(-r * 9.) * .5 + (exp(-abs(q.y) * 70.) * exp(-abs(q.x) * 5.) + exp(-abs(q.x) * 70.) * exp(-abs(q.y) * 5.)) * .8; vec2 d = vec2(q.x + q.y, q.x - q.y) * .707; s += (exp(-abs(d.y) * 90.) * exp(-abs(d.x) * 9.) + exp(-abs(d.x) * 90.) * exp(-abs(d.y) * 9.)) * .35; gl_FragColor = vec4(mix(c, vec3(1.), clamp(exp(-r * 14.), 0., 1.)) * s * f * i * A, 1.); }`); return { m, at(x, y, s, i) { m.position.set(x, y, 0); m.scale.set(s, s, 1); m.material.uniforms.i.value = i; } }; };
+
+  // 丹頂鶴の群れ: 翼を、付け根から先へおくれてしなる面として、羽ばたかせる。B: 場所x, y・大きさ・羽ばたきのずれ
+  function makeTancho(k, N, o) {
+    const uv = [], pt = [], idx = [], pos = [];
+    for (let n = 0; n < N; n++) for (const part of [0, 1, 2]) { const su = part === 1 ? 1 : 14, sv = part === 1 ? 1 : 3, b0 = pos.length / 3; for (let i = 0; i <= su; i++) for (let j = 0; j <= sv; j++) { uv.push(i / su, j / sv); pt.push(part, n); pos.push(0, 0, 0); } for (let i = 0; i < su; i++) for (let j = 0; j < sv; j++) { const a = b0 + i * (sv + 1) + j, c = a + sv + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); } }
+    const geo = new THREE.BufferGeometry(); for (const [n, d, w] of [['position', pos, 3], ['uv', uv, 2], ['pt', pt, 2]]) geo.setAttribute(n, new THREE.Float32BufferAttribute(d, w)); geo.setIndex(idx);
+    const B = [...Array(N)].map(() => new THREE.Vector4(0, 0, 0, 0)), un = { ...k.U, B: { value: B }, muki: { value: k.g }, hi: { value: 0 }, map: { value: shirushi('tancho') } };
+    k.add(geo, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: un,
+      vertexShader: `attribute vec2 pt; uniform vec4 B[${N}]; uniform float T, muki; varying vec2 vUv; varying float vL;
+        void main(){ vec4 b = B[int(pt.y + .5)]; float ph = T * 3.1 + b.w, am = .62 + .22 * sin(T * .5 + b.w * 1.7); vec3 p; vL = 1.;
+          if (pt.x > .5 && pt.x < 1.5) { p = vec3(-.95 + uv.x * 1.9, (.5 - uv.y) * .475 - .05 * sin(ph - .4), 0.); vUv = vec2(uv.x, (1. - uv.y) / 3.); }
+          else { float s = uv.x, y = 0., z = 0., th = 0.; for (int i = 0; i < 8; i++) { float q = (float(i) + .5) / 8. * s; th = .20 + am * sin(ph - q * 1.5) * (.62 + .38 * q) - .16 * q; y += sin(th) * s * .15; z += cos(th) * s * .15; }
+            float side = pt.x > 1. ? 1. : -1.; p = vec3(-.27 + uv.y * .60 + s * s * .05, y + .05 - .05 * sin(ph - .4) - uv.y * (.05 + .10 * s * cos(ph - s * 1.5)), z * side + .05 * side); vUv = vec2(s, 1. - uv.y * 2. / 3.); vL = (side > 0. ? .96 : .74) + .16 * sin(th) * side; }
+          float cy = cos(.50), sy = sin(.50); vec3 r = vec3(p.x * cy - p.z * sy, p.y, p.x * sy + p.z * cy); vec2 q = vec2(r.x, r.y * .94 + r.z * .30); q = mat2(.985, -.17, .17, .985) * q;   // すこしこちらへ、すこし下から
+          gl_Position = b.z < .01 ? vec4(2., 2., 2., 1.) : projectionMatrix * modelViewMatrix * vec4(b.xy + vec2(q.x * muki, q.y) * b.z, 0., 1.); }`,
+      fragmentShader: `uniform sampler2D map; uniform float A, hi; varying vec2 vUv; varying float vL; void main(){ vec4 m = texture2D(map, vUv); gl_FragColor = vec4(m.rgb * mix(vec3(.66, .52, .72), vec3(1., .95, .88), clamp(vL * (.55 + .45 * hi), 0., 1.)), m.a) * A; }` }), o);
+    return { B, un };
+  }
 
   const BUTAI = {
     // 大晦日: 鐘が九つ鳴るたびに十二の星がひろがって、百八の星の輪になる
@@ -8689,7 +8739,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         hoshi.at(0, 34, 60, s01(18.2, 19.4, t) * (.45 + .1 * Math.sin(t * 1.4)));
       };
     },
-    // 元日: 富士の頂から、初日がのぼる。折り鶴が渡る
+    // 元日: 富士の頂から、初日がのぼる。丹頂鶴の群れが渡る
     ganjitsu(k) {
       const PK = RYUSEI.hz + 54, un = { u: { value: 0 }, sy: { value: 0 }, ho: { value: 0 } };
       men(k, 320, 100, RYUSEI.hz + 50, -9, un, `uniform float u, sy, ho; void main(){ vec2 p = vP + vec2(0., cy); float h = (p.y - hz) / 90.;
@@ -8702,35 +8752,33 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         float yuki = smoothstep(-.8, .8, hh - 35. - 5. * abs(fract(p.x * .13 + ns(vec2(p.x * .4, 5.)) * .5) - .5) * 2. + 3. * ns(p * .5)), hida = fb(vec2(p.x * .5 / (1. + (54. - hh) * .03), p.y * .06));
         vec3 f = mix(vec3(.07, .07, .20), vec3(.26, .13, .30), u) * (.75 + .5 * hida); f = mix(f, mix(vec3(.42, .48, .82), vec3(1., .74, .66), u) * (.62 + .5 * hida), yuki); f += vec3(1., .62, .30) * exp(-max(fy - p.y, 0.) * .55) * ho * .7; f = mix(f, vec3(.9, .45, .36) * (.15 + .6 * u), exp(-hh * .16) * .75);
         gl_FragColor = vec4(mix(c, f, m), max(m, (1. - .8 * smoothstep(.3, 1., h) * (1. - u * .75)) * (.3 + .7 * u)) * A); gl_FragColor.a = max(gl_FragColor.a, smoothstep(R + 5., R, r) * ho * A * (1. - m)); }`, true);
-      const dia = kagayaki(k, -7), M = makeMure(k, 9, 'tsuru', 1);
-      M.un.muki.value = k.g;   // 絵は左向き。左から右へ渡るときは、返す
-      M.un.hane.value = .55;
+      const dia = kagayaki(k, -7), NARABI = [[34, 15, 5.6], [27, 9, 6.4], [33, -5, 7.2], [19, 4, 7.6], [22, -9, 8.6], [10, -3, 9.4], [0, 0, 10.6]], M = makeTancho(k, NARABI.length, 1);   // 遠くの鶴から描く
       return (t, A) => {
         const u = s01(9, 21, t), sy = PK - 12 + 24 * s01(13.5, 26.5, t), ho = s01(PK - 7, PK - 2, sy);
         un.u.value = u; un.sy.value = sy; un.ho.value = ho;
         k.U.tuki.value = ho * 1.2; k.U.mi.value.set(.35 + .75 * u, .42 + .25 * u, .8 - .42 * u);
         dia.at(0, PK + .6, 120, 1.5 * Math.exp(-Math.pow((sy - PK + 3.6) / 2.6, 2)));
-        for (let i = 0; i < 9; i++) { const a = (t - 15.6 - i * .42) / 11, near = .7 + seeded(i, 2) * .7; M.put(i, k.g * (1 - a * 2.1) * (HABA() + 12), 30 + seeded(i, 3) * 24 + Math.sin(t * .8 + i * 2) * 2 + a * 8, 11.5 * near, [1, .82, .46], a > 0 && a < 1 ? A * .95 : 0, Math.sin(t * .9 + i) * .12); }
-        M.ok();
+        const a = (t - 14.6) / 15, W = HABA() + 12;
+        NARABI.forEach(([dx, dy, s], i) => M.B[i].set(k.g * (W - a * (W * 2 + 46) + dx), 25 + a * 20 + dy + Math.sin(t * .7 + i * 1.7) * 1.1, a > -.1 && a < 1.1 ? s : 0, i * 1.37));
+        M.un.hi.value = .35 + .65 * ho;
       };
     },
     // 節分: はじけた福の豆があつまって、空に「福」の字
     setsubun(k) {
       men(k, 240, 100, RYUSEI.hz + 50, -9, {}, `void main(){ vec2 d = vP + vec2(0., cy + 8.); float r = length(d), a = atan(d.y, d.x); float s = (smoothstep(.1, .9, sin(a * 18. + T * .10)) * .5 + .18) * exp(-r * .022) * smoothstep(4., 9., T); gl_FragColor = vec4(mix(vec3(1., .72, .30), vec3(.9, .22, .24), smoothstep(8., 70., r)) * s * .42 * A, 1.); }`);
-      // 「福」を、書き順どおりに一画ずつ。書体の形を星で埋めると、画がくっついて読めない（2026-12-25 本人「くっついちゃってる…細くするとか？」）ので、細い線で書く
-      const KAKU = [[[-.33, .47], [-.25, .38]], [[-.46, .27], [-.13, .27], [-.20, .14], [-.32, .01], [-.48, -.10]], [[-.28, .06], [-.28, -.48]], [[-.21, .04], [-.12, -.07]],
-        [[-.01, .44], [.47, .44]], [[.07, .31], [.07, .12]], [[.07, .31], [.40, .31], [.40, .12]], [[.07, .12], [.40, .12]],
-        [[0, -.02], [0, -.48]], [[0, -.02], [.47, -.02], [.47, -.48]], [[.235, -.02], [.235, -.48]], [[0, -.25], [.47, -.25]], [[0, -.48], [.47, -.48]]];
-      const P = [], AIDA = .0105;   // P: 場所と、書かれる順（0〜1）
+      // 「福」を、書き順どおりに一画ずつ、太い筆で。書体の形をそのまま星で埋めると画がくっつき、細い線だと力がない（2026-12-26 本人「くっついててもやっぱ太い方がかっこいい」）。
+      // 太くしても画のあいだが残るように、形は自前で持つ（FUKU）。うしろに金の筆あとをうっすら敷いて、字に厚みを出す
+      const P = [], AIDA = .0068, fude = ichimai(k, 'fuku', 1, 1, -5, 0);
       let naga = 0;
-      for (const K of KAKU) { for (let j = 1; j < K.length; j++) { const [x0, y0] = K[j-1], [x1, y1] = K[j], L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / AIDA); for (let i = j > 1 ? 1 : 0; i <= n; i++) P.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, naga + L * i / n]); naga += L; } naga += .12; }
-      for (let i = 0; i < P.length; i++) { const s = .0065 + .004 * Math.sin(P[i][2] * 9); P[i][1] += P[i][0] * .07 + rnd(i, 21) * s; P[i][0] += rnd(i, 22) * s; }   // 右あがりと、筆のゆらぎ
+      FUKU.forEach((K, h) => { let L = 0; for (let j = 1; j < K.length; j++) L += Math.hypot(K[j][0] - K[j-1][0], K[j][1] - K[j-1][1]); const n = Math.round(L / AIDA);
+        for (let i = 0; i <= n; i++) { const [x, y, w, nx, ny] = fudeAto(K, i / n), v = (seeded(P.length, 21) * 2 - 1) * w * .88; P.push([x + nx * v, y + ny * v, naga + L * i / n]); } naga += L + .1; });
       const N = P.length, M = makeMure(k, N, 'hoshi', -4), C = [[1, .76, .30], [1, .92, .62], [1, .58, .24]], flare = kagayaki(k, -5);
       return (t, A) => {
-        const Z = Math.min(56, HABA() * 1.46), pk = Math.exp(-Math.pow(t - 18.8, 2) * 1.6);
-        for (let i = 0; i < N; i++) { const oo = seeded(i, 7) > .74, t0 = 9.6 + P[i][2] / naga * 6.6, u = easeInOut(clamp01((t - t0) / 1.9)), w = (1 - u) * 24, a = seeded(i, 2) * 6.28 + u * 3; M.put(i, P[i][0] * Z * u + Math.cos(a) * w * u, -12 + (46 + P[i][1] * Z) * u + Math.sin(a) * w * u, (oo ? 3 + seeded(i, 3) * 1.7 : 1.5 + seeded(i, 3) * .6) * (1 + .2 * pk), C[i % 3], t > t0 ? A * ((oo ? .72 : .66) + (oo ? .28 : .1) * Math.sin(t * 2.6 + i * 2.3) + .25 * pk) : 0); }
+        const Z = Math.min(56, HABA() * 1.42), pk = Math.exp(-Math.pow(t - 18.8, 2) * 1.6);
+        for (let i = 0; i < N; i++) { const oo = seeded(i, 7) > .8, t0 = 9.6 + P[i][2] / naga * 6.6, u = easeInOut(clamp01((t - t0) / 1.9)), w = (1 - u) * 24, a = seeded(i, 2) * 6.28 + u * 3; M.put(i, P[i][0] * Z * u + Math.cos(a) * w * u, -12 + (45 + P[i][1] * Z) * u + Math.sin(a) * w * u, (oo ? 3.2 + seeded(i, 3) * 1.8 : 1.7 + seeded(i, 3) * .8) * (1 + .2 * pk), C[i % 3], t > t0 ? A * ((oo ? .72 : .66) + (oo ? .28 : .1) * Math.sin(t * 2.6 + i * 2.3) + .25 * pk) : 0); }
         M.ok();
         flare.at(0, 34, 120, .14 * pk);
+        fude.scale.set(Z * 1.1, Z * 1.1, 1); fude.position.set(0, 33, 0); fude.material.uniforms.al.value = s01(15.6, 18.4, t) * (.62 + .3 * pk);
       };
     },
     // ひな祭り: ぼんぼりが、手前から鳥居へ、ひとつずつ灯る
