@@ -145,6 +145,7 @@
   }
   #title, #subtitle { transition: opacity 1.2s; }
   .nagame #title, .nagame #subtitle { opacity: 0; }   /* 空をながめるあいだは、文字をしまって空だけに */
+  #hint { white-space: pre-line; }
   .nagame #hint.lower { white-space: pre-line; line-height: 1.9; bottom: 88px; letter-spacing: .2em; }
   #hint.lower { top: auto; bottom: calc(44px + var(--hud, 20px)); } /* 宇宙神社では鳥居に被らない下の余白へ */
 
@@ -699,6 +700,12 @@
     margin-bottom: 14px;
   }
   #howto .lines strong, #hounou-intro .lines strong, #ryu-intro .lines strong, #jinja-intro .lines strong { color: #ffe09e; font-weight: normal; }
+  #hounou-intro .lines { line-height: 2.2; letter-spacing: .09em; }
+  @media (max-width: 360px) { #hounou-intro .lines { font-size: 13px; letter-spacing: 0; width: 290px; margin-left: -8px; margin-right: -8px; } }
+  @media (max-height: 600px) { #hounou-intro h2 { margin-bottom: 12px; } #hounou-intro .lines { line-height: 1.95; margin-bottom: 12px; } }
+  #hounou-end .ato { font-size: 14px; letter-spacing: .1em; line-height: 1.9; color: #ffe09e; text-align: center; margin: -14px 0 26px; padding: 0 20px; }
+  #hounou-end .ato span { display: inline-block; }
+  #hounou-end .ato b { font-weight: normal; font-size: 19px; padding: 0 3px; }
   #howto .mode-desc {
     font-size: 14px; color: #9a9ac8; letter-spacing: .15em;
     margin-bottom: 26px; line-height: 2;
@@ -805,6 +812,10 @@
   }
   #start .oharae .o-name small { display: inline-block; margin-left: 4px; font-size: 12.5px; letter-spacing: .08em; text-indent: 0; color: #a8a8d0; text-shadow: none; }
   #start .oharae .o-line { font-size: 13px; letter-spacing: .03em; }
+  #start .oharae .o-line b { font-weight: normal; font-size: 16px; color: #ffe09e; padding: 0 3px; }
+  #start .oharae.saki { cursor: pointer; padding: 7px 12px 8px; border: 1px solid rgba(255,214,140,.38); border-radius: 14px; background: rgba(40,30,60,.35); }   /* 特別な夜の道しるべ（ふれると、つぎの行き先へ） */
+  #start .oharae.saki:focus-visible { outline: 2px solid #ffe09e; outline-offset: 2px; }
+  #start .oharae .o-saki { color: #ffe09e; letter-spacing: .08em; margin-left: 8px; white-space: nowrap; }
   #start .oharae .o-line span { display: inline-block; }   /* せまい画面では「、」のところで折る */
   #start a.book-link { display: inline-block; text-decoration: none; }
   #start .book-link {
@@ -1655,9 +1666,10 @@
     一、<strong>環が神様にかさなる刹那、画面にふれて<br>
     　　祝詞（のりと）をささげます</strong><br>
     一、ふれるのは、<strong>画面のどこでも</strong>かまいません<br>
-    　　（大切なのは、場所ではなく呼吸のあうこと）<br>
+    　　（場所ではなく、呼吸のあうことが大切）<br>
     一、外れても、だいじょうぶ。<br>
-    　　音はすべて、宇宙にとけていきます
+    　　音はすべて、宇宙にとけていきます<br>
+    一、<span id="hounou-kagiri"></span>
   </div>
   <div class="btns">
     <button id="hounou-start">舞をはじめる</button>
@@ -1667,8 +1679,9 @@
 
 <!-- 奉納のあと -->
 <div class="overlay hidden" id="hounou-end">
-  <div class="msg">祝詞が、届きました。</div>
+  <div class="msg" id="hounou-msg">祝詞が、届きました。</div>
   <div class="stats" id="hounou-stats"></div>
+  <div class="ato" id="hounou-ato"></div>
   <div class="btns">
     <button id="hounou-again">もうひと舞<small>つづけてささげる</small></button>
     <button id="hounou-to-sora">星に、ささげる<small>祝詞で、星座の星を育てる</small></button>
@@ -2512,6 +2525,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   save.noritoTotal = save.noritoTotal || 0;    // 届いた祝詞の累計（記録用・減らさない）
   save.sodate = save.sodate || {};             // 祝詞をささげて育てた星の段（神様のid ごとに 1〜4）
   save.yozora = save.yozora || {};             // 流星群で出会った夜（流れ方-空 ごとの回数）
+  save.mai = save.mai || { day: '', n: 0 };    // きょう、祝詞が届いた舞の数（MAI_PER_DAY まで）
+  save.tokuMita = save.tokuMita || {};         // 特別な夜を呼んだ年（夜のid → 年）
   save.seenHounouIntro = save.seenHounouIntro || false;  // 奉納のこころえを見たか
   // 手持ちの祝詞（奉納で＋、縁むすびで−8）。導入前から奉納していた人には累計ぶんを持たせる
   save.noritoHeld = (save.noritoHeld == null) ? save.noritoTotal : save.noritoHeld;
@@ -4248,6 +4263,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   // 端末の日付で開くので、当日に何もしなくてよい。入口をはじめて押すまでは、暦の知らせにも一行
   const OMAMORI_HIRAKU = '2027-01-01';
   function omamoriOpen() { return localDate(nowDate()) >= OMAMORI_HIRAKU; }
+  // 特別な夜の道しるべ（2026-12-25 本人「初めての人とか、これから始めてもらおうっていう人のため」）。その日の夜をまだ呼んでいなければ { k, need: あと何祝詞 }
+  let michi = () => null;   // 中身は、特別な夜の表（TOKU）のあとで入る
+  let oharaeSaki = null;    // 知らせにふれたときの行き先
+  document.getElementById('oharae-note').addEventListener('click', () => { if (oharaeSaki) oharaeSaki(); });
+  document.getElementById('oharae-note').addEventListener('keydown', (e) => { if (oharaeSaki && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); oharaeSaki(); } });
   function populateOharae() {
     const omo = omamoriOpen();
     document.getElementById('open-omamori-start').style.display = omo ? '' : 'none';
@@ -4266,7 +4286,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const note = (name, small, line) => '<div class="o-name">' + name + ' <small>' + small + '</small></div>' +
       '<div class="o-line">' + line.map(x => '<span>' + x + '</span>').join('') + '</div>';
     let html = '';
-    if (o) {
+    oharaeSaki = null;
+    const mi = hatsumoudeDue() ? null : michi();   // お正月は、まず初詣から
+    if (mi) {
+      const [mo, da] = [mi.k.itsu(now.getFullYear())[1]].flatMap(x => [+x.slice(0, 2), +x.slice(2)]);
+      const small = mi.k.id === 'oomisoka' ? '大祓も、今日まで' : mi.k.id === 'toji' ? '夜ふけに、冬至の神も' : mi.k.itsu(now.getFullYear())[0] === mi.k.itsu(now.getFullYear())[1] ? '今日だけ' : mo + '月' + da + '日まで';
+      if (!back || collectedCount() < 1) html = note(mi.k.hi + 'だけの夜', small, ['はじめての方も、見られます。', 'まずは、下の呼吸から']);
+      else if (mi.need > 0) {
+        html = note(mi.k.hi + 'だけの夜', small, ['祝詞があと<b>' + mi.need + '</b>で、呼べます', '<span class="o-saki">奉納の舞へ ›</span>']);
+        oharaeSaki = () => openHounou('start');
+      } else {
+        html = note(mi.k.hi + 'だけの夜', small, ['いま、呼べます', '<span class="o-saki">空をながめる ›</span>']);
+        oharaeSaki = yobiNiYuku;
+      }
+    } else if (o) {
       const [mo, da] = o.to.split('-').map(Number);
       html = note(o.name, md === '12-31' ? '今日まで・あすから初詣' : mo + '月' + da + '日まで',
         bridgeSekki().length > 0 ? ['まだ会えていない節気の神も、', 'おみくじに混ざります'] : ['節気の神とは、', 'すべて縁を結んでいます']);
@@ -4280,6 +4313,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     }
     el.style.display = html ? '' : 'none';
     el.innerHTML = html;
+    el.classList.toggle('saki', !!oharaeSaki);
+    if (oharaeSaki) { el.setAttribute('role', 'button'); el.tabIndex = 0; } else { el.removeAttribute('role'); el.removeAttribute('tabindex'); }
     document.getElementById('start').classList.toggle('shirase', !!html);
   }
   populateOharae();
@@ -7579,6 +7614,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     hounou = null;
   }
 
+  // 祝詞が届くのは、一日に三度の舞まで（2026-12-25 本人「限度がないから、すぐ終わっちゃう」「毎日通ってもらえるんじゃないかな」）。舞は何度でも。
+  // 特別な夜の日（お祭りの日）は、はじめて来た人もその日のうちに呼べるように、何度でも届く。ひとつも届かなかった舞は、数えない
+  const MAI_PER_DAY = 3;
+  function maiToday() {
+    const t = localDate(nowDate());
+    if (save.mai.day !== t) save.mai = { day: t, n: 0 };
+    return save.mai;
+  }
+  const maiNokori = () => tokuNow() ? Infinity : Math.max(0, MAI_PER_DAY - maiToday().n);
   function startHounou() {
     cleanupHounou();
     state = 'hounou';
@@ -7603,12 +7647,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       time: 0, seats, notes, beats, hits: 0, fines: 0,
       endAt: HOUNOU_LEADIN + HOUNOU_BARS * 4 * HOUNOU_BEAT + 2.0,
       closing: false, fade: 1,
+      todoku: maiNokori() > 0,   // この舞で、祝詞が届くか（はじめに決める。とちゅうで日がかわっても変わらない）
     };
     if (audioCtx && droneGain && soundOn) {
       droneGain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 1.0);  // 環境音を下げて太鼓を立たせる
     }
     playSho(3.0);
-    setHint('環がかさなったら、画面のどこかにふれる');
+    setHint(hounou.todoku ? '環がかさなったら、画面のどこかにふれる' : '今日の祝詞は、もう届いています\n心のままに、舞をどうぞ');
     setTimeout(() => { if (state === 'hounou') setHint(''); }, 4500);
   }
 
@@ -7619,6 +7664,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (save.seenHounouIntro) {
       startHounou();
     } else {
+      document.getElementById('hounou-kagiri').innerHTML = tokuNow() ? '今日はお祭り。<strong>何度でも祝詞が届きます</strong>' : '祝詞が届くのは、<strong>一日に三度の舞</strong>まで';
       state = 'hounou-intro';
       showOverlay('hounou-intro');
     }
@@ -7661,18 +7707,33 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     hounou.closing = true;
     save.hounouCount++;
     tsutomeToday().hounou = true;   // 今日のおつとめ: 奉納の舞
-    save.noritoTotal += hounou.hits;
-    save.noritoHeld += hounou.hits;   // 手持ちにも加わる（縁むすびで使える）
+    const todoku = hounou.todoku;
+    if (todoku) {
+      if (hounou.hits > 0) maiToday().n++;
+      save.noritoTotal += hounou.hits;
+      save.noritoHeld += hounou.hits;   // 手持ちにも加わる（縁むすびで使える）
+    }
     persist();
     playSho(4.0);
     if (audioCtx && droneGain && soundOn) {
       droneGain.gain.linearRampToValueAtTime(0.25, audioCtx.currentTime + 2.0);  // 環境音を戻す
     }
+    document.getElementById('hounou-msg').textContent = todoku ? '祝詞が、届きました。' : '舞が、天へのぼりました。';
     document.getElementById('hounou-stats').innerHTML =
-      '届いた祝詞　' + hounou.hits + ' / ' + hounou.notes.length + '<br>' +
+      (todoku ? '届いた祝詞　' : 'かさなった環　') + hounou.hits + ' / ' + hounou.notes.length + '<br>' +
       '手持ちの祝詞　' + save.noritoHeld + '<br>' +
       save.hounouCount + ' 度目の奉納';
-    document.getElementById('hounou-to-sora').style.display = canSodate() ? '' : 'none';
+    // つぎの道しるべを、一行だけ
+    const mi = michi(), nokori = maiNokori();
+    document.getElementById('hounou-ato').innerHTML = (
+      mi ? (mi.need > 0 ? [mi.k.hi + 'だけの夜まで、', '祝詞があと<b>' + mi.need + '</b>'] : [mi.k.hi + 'だけの夜を、', '呼べるようになりました']) :
+      nokori === Infinity ? ['今日は、お祭りの日。', '舞うたびに、祝詞が届きます'] :
+      !todoku ? ['祝詞は、また明日届きます'] :
+      nokori > 0 ? ['今日、祝詞が届く舞は', 'あと<b>' + nokori + '</b>度'] : ['今日の祝詞は、ぜんぶ届きました。', 'また明日、届きます']).map(x => '<span>' + x + '</span>').join('');
+    document.querySelector('#hounou-again small').textContent = nokori > 0 ? 'つづけてささげる' : '心のままに、舞うだけ';
+    const sora = document.getElementById('hounou-to-sora');
+    sora.innerHTML = mi && mi.need === 0 ? mi.k.hi + 'の夜を呼ぶ<small>空をながめて、流星群を</small>' : '星に、ささげる<small>祝詞で、星座の星を育てる</small>';
+    sora.style.display = (mi && mi.need === 0) || canSodate() ? '' : 'none';
     maiOsame(hounou.seats);
     setTimeout(() => {
       if (state !== 'hounou-end') return;
@@ -8075,11 +8136,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const fudaOpen = () => fudaEl.classList.contains('on');
   function refreshSoraBtns() {
     const on = nagameHint && !!(seiza && seiza.stars.length), yobu = on && save.noritoHeld >= RYUSEI_COST;
+    const mi = on && !yobu && collectedCount() >= 1 ? michi() : null;   // 特別な夜の日だけ、足りないうちも道しるべを出す
     seizaBtn.classList.toggle('on', on);
-    ryuseiBtn.classList.toggle('on', yobu);
+    ryuseiBtn.classList.toggle('on', yobu || !!mi);
     const tk = tokuTsugi();
-    ryuseiBtn.textContent = tk ? tk.hi + 'の夜を呼ぶ' : '流星群を呼ぶ';
-    document.body.classList.toggle('yobu-ok', yobu);
+    ryuseiBtn.textContent = mi ? mi.k.hi + 'だけの夜 ─ 祝詞あと' + mi.need : tk ? tk.hi + 'の夜を呼ぶ' : '流星群を呼ぶ';
+    document.body.classList.toggle('yobu-ok', yobu || !!mi);
   }
   function fudaStar(s) {
     const d = danOf(s.k);
@@ -8557,7 +8619,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const d = nowDate(), y = d.getFullYear(), md = localDate(d).slice(5).replace('-', '');
     return TOKU.find(k => { const [a, b] = k.itsu(y); return a <= md && md <= b; }) || null;
   }
-  const tokuTsugi = () => { const k = tokuNow(); return k && (tokuTest >= 0 || !(save.yozoraLast || '').startsWith('toku-')) ? k : null; };   // つぎに呼ぶと来る、特別な夜
+  const tokuMita = (k) => save.tokuMita[k.id] === nowDate().getFullYear();   // 今年は、もう呼んだ
+  const tokuTsugi = () => { const k = tokuNow(); return k && (tokuTest >= 0 || !tokuMita(k) || save.yozoraLast !== 'toku-' + k.id) ? k : null; };   // つぎに呼ぶと来る、特別な夜（その年はじめては、かならず。大晦日につづけて元日に呼んでも、初日の出が来る）
+  michi = () => { const k = tokuNow(); return k && !tokuMita(k) ? { k, need: Math.max(0, RYUSEI_COST - save.noritoHeld) } : null; };
+  populateOharae();   // 特別な夜の表ができたので、境内の知らせをもう一度
   const tokuSeen = () => TOKU.filter(k => save.yozora['toku-' + k.id]).length;
 
   Object.assign(NAGASU, {
@@ -8917,6 +8982,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const hajimete = !save.yozora[y.id];
     save.yozora[y.id] = (save.yozora[y.id] || 0) + 1;
     save.yozoraLast = y.id;
+    if (y.toku) save.tokuMita[y.toku.id] = nowDate().getFullYear();
     persist();
     hideFuda();
     setHint('');
@@ -9120,7 +9186,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return cv;
   }
   function askRyusei() {
-    if (save.noritoHeld < RYUSEI_COST || !seiza) return;
+    if (!seiza) return;
+    if (save.noritoHeld < RYUSEI_COST) {
+      const mi = michi();
+      if (mi) showFuda({ bun: mi.k.hi + 'だけの夜は、祝詞八十八で呼べます。祝詞は、奉納の舞で届きます', a: ['奉納の舞へ', () => { goKeidai(); openHounou('start'); }], b: ['やめておく', hideFuda] });
+      return;
+    }
     loadTorii();
     const n = yoruSeen(), all = yoruAll().length, tk = tokuTsugi();
     showFuda({ bun: tk ? '今日は、' + tk.hi + '。祝詞八十八をささげて、この日だけの夜を呼びます' : '祝詞八十八をささげて、流星群を呼びます。' + (n < all ? 'どんな夜が来るかは、お楽しみ' : '今夜は、どの夜がめぐってくるでしょう'), a: [(tk ? tk.hi + 'の夜を呼ぶ ─ ' : '流星群を呼ぶ ─ ') + RYUSEI_COST, () => startRyusei()], b: ['やめておく', hideFuda], ato: '出会った夜　' + n + ' / ' + all + '　・　祝詞　' + save.noritoHeld });
@@ -9141,6 +9212,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     setHint('');
     nagameT = 0;
     nagameHint = false;
+    suguYobu = false;
     counterEl.style.opacity = '0';   // 文字はしまって、星空だけに
     dotsEl.style.opacity = '0';
     breathWrap.style.opacity = '0';
@@ -9149,7 +9221,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     buildSeiza();
     refreshSoraBtns();
   }
-  for (const id of ['open-nagame-start', 'hounou-to-sora', 'open-sodate-book']) document.getElementById(id).addEventListener('click', openNagame);
+  let suguYobu = false;   // 「呼ぶ」から来たときは、星座がひらいたら、そのままたずねる
+  function yobiNiYuku() { openNagame(); suguYobu = true; }
+  for (const id of ['open-nagame-start', 'open-sodate-book']) document.getElementById(id).addEventListener('click', openNagame);
+  document.getElementById('hounou-to-sora').addEventListener('click', () => { const mi = michi(); if (mi && mi.need === 0) yobiNiYuku(); else openNagame(); });
   function endNagame() { goKeidai(); }
   // 境内（はじめの画面）へもどる。どの遊びのあとも、ここへ（2026-12-10「迷ったら境内にもどれば全部ある」）
   function goKeidai() {
@@ -9270,7 +9345,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     nagameAmt += ((state === 'idle' ? 1 : 0) - nagameAmt) * Math.min(dt * 0.25, 1);
     if (state === 'idle') {
       nagameT += dt;
-      if (nagameT > 5 && !nagameHint) { nagameHint = true; if (!fudaOpen() && !soraBusy()) setHint(!(seiza && seiza.stars.length) ? 'ふれると、はじめの画面にもどります' : (canSodate() ? '星にふれると、祝詞で育てられます' : '星にふれると、名が灯ります') + '\n空にふれると、もどります'); refreshSoraBtns(); }
+      if (nagameT > (suguYobu ? 2.6 : 5) && !nagameHint) { nagameHint = true; if (!fudaOpen() && !soraBusy()) setHint(!(seiza && seiza.stars.length) ? 'ふれると、はじめの画面にもどります' : (canSodate() ? '星にふれると、祝詞で育てられます' : '星にふれると、名が灯ります') + '\n空にふれると、もどります'); refreshSoraBtns(); if (suguYobu) { suguYobu = false; askRyusei(); } }
     }
     camera.position.x = Math.sin(clockTime * 0.05) * (1.5 + nagameAmt * 7);
     camera.position.y = Math.cos(clockTime * 0.04) * (1.0 + nagameAmt * 4);
@@ -9436,6 +9511,23 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (returning) populateWelcome();
   }
 
+  // 確認用（手元と試し用のページだけ。記録は書きかえない）: ?hajimete＝神様とひとり縁を結んだばかりの人の、大晦日。=ganjitsu で元日の昼（初詣のあと）。
+  // ?mai＝ふだんの日に、今日もう二度舞った人（あと一度で、今日の祝詞がぜんぶ届く）
+  const hajimeTest = new URLSearchParams(location.search);
+  if (location.hostname !== 'hoshi-no-yashiro.pages.dev' && (hajimeTest.has('hajimete') || hajimeTest.has('mai'))) {
+    utsushiChu = true;
+    const skip = document.getElementById('op-skipall');
+    if (skip) skip.click();
+    setTimeout(() => {
+      document.documentElement.classList.remove('op-first', 'op-kaeri');
+      const y = new Date().getFullYear(), gan = hajimeTest.get('hajimete') === 'ganjitsu';
+      clockOverride = hajimeTest.has('mai') ? y + 1 + '-01-20T20:00' : gan ? y + 1 + '-01-01T12:00' : y + '-12-31T20:00';
+      Object.assign(save, { born: 1, streak: 1, counts: { hi: 1 }, noritoHeld: hajimeTest.has('mai') ? 32 : 0, noritoTotal: 0, hounouCount: hajimeTest.has('mai') ? 2 : 0, seenHounouIntro: false,
+        sodate: {}, yozora: {}, yozoraLast: '', tokuMita: {}, hatsumoude: gan ? { [hatsuYear()]: { id: 'hi', rarity: 0, date: localDate(nowDate()) } } : {}, mai: { day: localDate(nowDate()), n: hajimeTest.has('mai') ? 2 : 0 } });
+      goKeidai();
+    }, 1500);
+  }
+
   // ローカルでの確認用: ?sorayuku を付けて開くと、龍神様と縁を結んだことにして「龍神様と、空をゆく」がすぐひらく。
   // 本番（pages.dev）では動かない ― 龍神様に会った人のためのものなので
   if (new URLSearchParams(location.search).has('sorayuku') &&
@@ -9560,7 +9652,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     sasage: (id, to) => { const s = seiza && seiza.stars.find(x => x.k.id === id); if (s) startSasage(s, to); return sasage && sasage.t; },
     ryusei: (kata, sora) => { startRyusei(kata === 'toku' ? TOKU_YORU[sora] : kata && { kata, sora: sora || 'shizuka', id: kata + '-' + (sora || 'shizuka') }); return ryusei && ryusei.y.id; },
     kaneTest: { tsukuruKane, narasuKane, kaneOut, T: KANE_T },   // テスト用: 鐘の音だけを書き出して、大きさを測る
-    toku: () => { const k = tokuNow(); return k && k.hi; },   // テスト用: 今日の特別な夜
+    toku: () => { const k = tokuNow(); return k && k.hi; },
+    maiOwari: (hits) => { startHounou(); hounou.hits = hits; finishHounou(); return { held: save.noritoHeld, total: save.noritoTotal, mai: save.mai.n }; },   // テスト用: ひと舞を、届いた数を決めて舞いおさめる
+    michi: () => { const m = michi(); return m && [m.k.hi, m.need]; },
+    tsugi: () => { const k = tokuTsugi(); return k && k.hi; },   // テスト用: 今日の特別な夜
     yoru: (n) => { const o = []; for (let i = 0; i < n; i++) { const y = pickYoru(); save.yozora[y.id] = (save.yozora[y.id] || 0) + 1; save.yozoraLast = y.id; o.push(y.id); } return o; },   // テスト用: 夜の順番だけ
     gi: () => ({ sasage: sasage && +sasage.t.toFixed(1), ryusei: ryusei && +ryusei.t.toFixed(1), cam: +soraCam.amt.toFixed(2), g: ryusei && ryusei.g, fuda: fudaOpen(), reveal: grEl.className }),
     hoshiE: async (id) => (await drawHoshiCard([...KAMI, ...MUSUBI, ...SEKKI].find(k => k.id === id))).toDataURL('image/jpeg', .9),
