@@ -757,6 +757,27 @@
     margin-top: 14px; text-align: center;
   }
 
+  /* 舞のおけいこ（はじめての人だけ・三度）: ことばと、ふれるところのしるし */
+  #keiko { position: fixed; inset: 0; z-index: 21; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .8s, visibility 0s .8s; }
+  #keiko.on { opacity: 1; visibility: visible; transition: opacity .8s; }
+  #keiko .kk-kazu { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 13px; letter-spacing: .22em; text-indent: .22em; color: #b4b4dc; text-shadow: 0 0 8px rgba(6,6,24,.95); }
+  #keiko .kk-kazu i { display: inline-block; width: 8px; height: 8px; margin: 0 4px 1px; transform: rotate(45deg); border: 1px solid rgba(255,220,150,.65); }
+  #keiko .kk-kazu i.on { background: #ffe09e; box-shadow: 0 0 10px 2px rgba(255,205,110,.7); }
+  #keiko .kk-koto { position: absolute; left: 0; right: 0; top: 45%; padding: 0 14px; text-align: center; white-space: pre-line; font-size: clamp(16px, 4.8vw, 22px); line-height: 1.9; letter-spacing: .12em; text-indent: .12em; color: #f4f1ff; text-shadow: 0 0 8px rgba(6,6,24,1), 0 0 18px rgba(6,6,24,.95); }
+  #keiko.ima .kk-koto { color: #ffe39a; text-shadow: 0 0 8px rgba(6,6,24,1), 0 0 26px rgba(255,200,100,.75); }
+  #keiko .kk-yubi { position: absolute; left: 50%; top: 70%; width: 0; height: 0; opacity: 0; transition: opacity .3s; }
+  #keiko.ima .kk-yubi { opacity: 1; }
+  #keiko .kk-yubi b, #keiko .kk-yubi::before, #keiko .kk-yubi::after { content: ''; position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+  #keiko .kk-yubi b { width: 26px; height: 26px; background: radial-gradient(circle, #fff6dc 0 22%, rgba(255,214,130,.75) 50%, rgba(255,190,90,0) 72%); box-shadow: 0 0 26px 8px rgba(255,200,110,.4); }
+  #keiko .kk-yubi::before, #keiko .kk-yubi::after { width: 104px; height: 104px; border: 1.5px solid rgba(255,224,158,.85); animation: kk-wa 1.8s ease-out infinite; }
+  #keiko .kk-yubi::after { animation-delay: .9s; }
+  @keyframes kk-wa { from { transform: translate(-50%, -50%) scale(.22); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.25); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #keiko .kk-yubi::before { animation: none; opacity: .7; } #keiko .kk-yubi::after { display: none; } }
+  #keiko button { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); min-height: 44px; padding: 8px 20px; font: inherit; font-size: 14px; letter-spacing: .14em; color: #c9c9ea; background: rgba(12,12,34,.55); border: 1px solid rgba(170,170,215,.35); border-radius: 24px; cursor: pointer; pointer-events: none; white-space: nowrap; }
+  #keiko.on button { pointer-events: auto; }
+  #hounou-end .keiko-mata { display: none; font: inherit; font-size: 13.5px; letter-spacing: .1em; color: #c9c9ea; background: none; border: 0; border-bottom: 1px solid rgba(170,170,215,.45); margin-top: 20px; padding: 12px 6px 6px; cursor: pointer; }
+  #hounou-end .keiko-mata.on { display: block; }
+
   /* 奉納の舞: 判定のことば（祝詞が届いた神様のそばに出る。位置はJSで指定） */
   #norito-pop {
     left: 0; top: 0;
@@ -1414,6 +1435,8 @@
   <div id="birth-story"></div>
 </div>
 <div class="ui" id="norito-pop"></div>
+<!-- 舞のおけいこ（はじめての人だけ） -->
+<div id="keiko"><div class="kk-kazu">おけいこ　<i></i><i></i><i></i></div><div class="kk-koto" aria-live="polite"></div><div class="kk-yubi" aria-hidden="true"><b></b></div><button id="keiko-tobasu" type="button">とばして、舞へ</button></div>
 <!-- 初詣の初日の出（宇宙から見た、地球のふちからのぼる光） -->
 <div id="hatsuhi">
   <div class="hh-sky"></div><div class="hh-sky2"></div>
@@ -1661,18 +1684,14 @@
 <div class="overlay hidden" id="hounou-intro">
   <h2>奉納の舞</h2>
   <div class="lines">
-    一、太鼓の音に、耳をすませます<br>
-    一、神様のまわりに、光の環がちかづきます<br>
-    一、<strong>環が神様にかさなる刹那、画面にふれて<br>
-    　　祝詞（のりと）をささげます</strong><br>
-    一、ふれるのは、<strong>画面のどこでも</strong>かまいません<br>
-    　　（場所ではなく、呼吸のあうことが大切）<br>
-    一、外れても、だいじょうぶ。<br>
-    　　音はすべて、宇宙にとけていきます<br>
+    一、祝詞（のりと）を、神様にささげます<br>
+    一、<strong>光の環が神様にかさなったら、<br>
+    　　画面のどこかにふれます</strong><br>
+    一、外れても、だいじょうぶ<br>
     一、<span id="hounou-kagiri"></span>
   </div>
   <div class="btns">
-    <button id="hounou-start">舞をはじめる</button>
+    <button id="hounou-start">はじめる<small>三度だけ、おけいこから</small></button>
     <button id="hounou-cancel">やめておく</button>
   </div>
 </div>
@@ -1687,6 +1706,7 @@
     <button id="hounou-to-sora">星に、ささげる<small>祝詞で、星座の星を育てる</small></button>
     <button id="hounou-to-finish">境内にもどる</button>
   </div>
+  <button class="keiko-mata" id="keiko-mata" type="button">もういちど、おけいこをする</button>
 </div>
 
 <!-- 龍神様と、空をゆく（龍神様と縁を結んだ人だけ） -->
@@ -7611,6 +7631,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (!hounou) return;
     for (const s of hounou.seats) scene.remove(s.group);
     for (const n of hounou.notes) if (n.ring) scene.remove(n.ring);
+    if (hounou.keiko) { if (hounou.keiko.ring) scene.remove(hounou.keiko.ring); for (const o of hounou.keiko.kieru) scene.remove(o.r); }
     hounou = null;
   }
 
@@ -7623,7 +7644,121 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     return save.mai;
   }
   const maiNokori = () => tokuNow() ? Infinity : Math.max(0, MAI_PER_DAY - maiToday().n);
-  function startHounou() {
+  // 舞のおけいこ（2026-12-25 本人「初めての場合は、多分やり方わかんないから」）。はじめての舞の前に、三度だけ。
+  // 一・二度目は、環がゆっくり来て、かさなったところで止まって待つ。三度目は、舞とおなじ速さ。祝詞には数えない。外しても、とばしても、そのまま舞へ
+  const KEIKO_OSOI = 3.4;   // 一・二度目の環が近づく秒（舞は RING_APPROACH）
+  const keikoEl = document.getElementById('keiko');
+  function keikoKoto(text, ima) {
+    keikoEl.querySelector('.kk-koto').textContent = text;
+    keikoEl.classList.toggle('ima', !!ima);
+  }
+  function startKeiko() {
+    cleanupHounou();
+    state = 'hounou';
+    showOverlay(null);
+    setHint('');
+    breathWrap.style.opacity = '0';
+    hounou = { time: 0, seats: buildSeats(), notes: [], closing: false, fade: 1, keiko: { n: 0, fase: 'aisatsu', t: 0, ring: null, kieru: [] } };
+    keikoEl.querySelectorAll('.kk-kazu i').forEach(e => e.classList.remove('on'));
+    keikoKoto('光の環が、神様に近づきます\nかさなるまで、見ていてください');
+    keikoEl.classList.add('on');
+    if (audioCtx && droneGain && soundOn) droneGain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 1.0);
+    playSho(3.0);
+  }
+  function keikoFase(k, fase) { k.fase = fase; k.t = 0; }
+  function keikoRing(k) {
+    const seat = hounou.seats[0];
+    k.ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: seat.kami.color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    k.ring.position.copy(seat.pos);
+    scene.add(k.ring);
+    k.taiko = 0;
+  }
+  function keikoAtari(k, pop) {   // かさなった
+    const seat = hounou.seats[0];
+    seat.glow = 1;
+    playSuzu(true);
+    showNoritoPop(pop, seat);
+    sakaseru(seat.pos, seat.kami.color, true);
+    k.kieru.push({ r: k.ring, hit: true });
+    k.ring = null;
+    keikoEl.querySelectorAll('.kk-kazu i')[k.n].classList.add('on');
+  }
+  function keikoTouch() {
+    playKashiwade();
+    const k = hounou.keiko;
+    if (k.fase === 'matsu') {
+      keikoAtari(k, 'お見事');
+      keikoKoto(k.n === 0 ? 'そう、その調子\nもういちど' : 'きれいに、かさなりました');
+      keikoFase(k, 'ma');
+    } else if (k.fase === 'chika') {
+      if (k.n < 2) { keikoKoto('まだ、もうすこし…\n環がかさなるまで'); return; }
+      if (Math.abs(RING_APPROACH - k.t) <= JUDGE_OK) {
+        keikoAtari(k, Math.abs(RING_APPROACH - k.t) <= JUDGE_FINE ? 'お見事' : '良き');
+        keikoKoto('そう、ばっちりです');
+        keikoFase(k, 'ma');
+      }
+    }
+  }
+  function updateKeiko(dt) {
+    const k = hounou.keiko, seat = hounou.seats[0];
+    k.t += dt;
+    seat.aim = 0;
+    const machi = k.fase === 'aisatsu' ? 2.6 : k.n === 1 ? 2.4 : 2;
+    if (k.fase === 'aisatsu' && k.t > machi) { keikoRing(k); keikoFase(k, 'chika'); }
+    else if (k.fase === 'chika') {
+      const sec = k.n < 2 ? KEIKO_OSOI : RING_APPROACH, x = (sec - k.t) / sec;
+      if (k.n === 2 && !k.taiko && k.t >= HOUNOU_BEAT) { k.taiko = 1; playTaiko(true); }
+      if (x >= 0) {
+        k.ring.scale.setScalar(5.5 + x * 9);
+        k.ring.material.opacity = Math.min((1 - x) * 1.8, 0.85);
+      } else if (k.n < 2) {   // かさなったところで、止まって待つ
+        k.ring.scale.setScalar(5.5);
+        k.ring.material.color.set(0xffa628);
+        playSuzu(false);
+        keikoKoto('いま！\n画面のどこかに、ふれてください', true);
+        keikoFase(k, 'matsu');
+      } else {
+        const p = Math.min((k.t - sec) / JUDGE_OK, 1);
+        k.ring.scale.setScalar(5.5 - p * 1.8);
+        k.ring.material.opacity = 0.85 * (1 - p);
+        if (p >= 1) {   // 外れても、責めない
+          scene.remove(k.ring); k.ring = null;
+          keikoEl.querySelectorAll('.kk-kazu i')[k.n].classList.add('on');
+          keikoKoto('外れても、だいじょうぶ\n舞でも、おなじです');
+          keikoFase(k, 'ma');
+        }
+      }
+      if (k.ring) seat.aim = k.ring.material.opacity;
+    } else if (k.fase === 'matsu') {
+      const y = 0.5 + 0.5 * Math.cos(k.t * 4.2);
+      k.ring.scale.setScalar(5.5 + (calmSora ? 0 : y * 0.35));
+      k.ring.material.opacity = 0.8 + 0.2 * y;
+      seat.aim = 1.6;
+    } else if (k.fase === 'ma' && k.t > machi) {
+      if (++k.n > 2) { keikoKoto('では、舞をはじめましょう'); keikoFase(k, 'owari'); }
+      else if (k.n === 1) { keikoKoto('かさなるまで、待って…'); keikoRing(k); keikoFase(k, 'chika'); }
+      else { keikoKoto('つぎは、止まりません\n舞とおなじ速さです'); keikoFase(k, 'mae'); }
+    } else if (k.fase === 'mae' && k.t > 2.4) { keikoRing(k); keikoFase(k, 'chika'); }
+    else if (k.fase === 'owari' && k.t > 1.8) { keikoOwari(); return; }
+    k.kieru = k.kieru.filter(o => {   // ふれた環は、光紋になって広がる
+      o.r.scale.multiplyScalar(1 + dt * 2.2);
+      o.r.material.opacity -= dt * 1.4;
+      if (o.r.material.opacity > 0) return true;
+      scene.remove(o.r);
+      return false;
+    });
+  }
+  function keikoOwari() {   // おけいこのおわり（とばしたときも）。そのまま、舞へ
+    if (!hounou || !hounou.keiko) return;
+    save.seenHounouIntro = true;
+    persist();
+    keikoEl.classList.remove('on', 'ima');
+    startHounou(true);
+  }
+  document.getElementById('keiko-tobasu').addEventListener('click', keikoOwari);
+  document.getElementById('keiko-mata').addEventListener('click', startKeiko);
+
+  function startHounou(tsuzuki) {   // tsuzuki: おけいこから、そのまま（神様はもう座についている）
     cleanupHounou();
     state = 'hounou';
     showOverlay(null);
@@ -7646,7 +7781,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     hounou = {
       time: 0, seats, notes, beats, hits: 0, fines: 0,
       endAt: HOUNOU_LEADIN + HOUNOU_BARS * 4 * HOUNOU_BEAT + 2.0,
-      closing: false, fade: 1,
+      closing: false, fade: 1, tsuzuki: tsuzuki === true,
       todoku: maiNokori() > 0,   // この舞で、祝詞が届くか（はじめに決める。とちゅうで日がかわっても変わらない）
     };
     if (audioCtx && droneGain && soundOn) {
@@ -7691,6 +7826,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   }
 
   function judgeTouch() {
+    if (hounou.keiko) { keikoTouch(); return; }
     playKashiwade();  // 叩けば必ず柏手が返る（外れても・責めない）
     let best = null, bestAbs = Infinity;
     for (const n of hounou.notes) {
@@ -7718,7 +7854,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (audioCtx && droneGain && soundOn) {
       droneGain.gain.linearRampToValueAtTime(0.25, audioCtx.currentTime + 2.0);  // 環境音を戻す
     }
-    document.getElementById('hounou-msg').textContent = todoku ? '祝詞が、届きました。' : '舞が、天へのぼりました。';
+    document.getElementById('hounou-msg').textContent = todoku && hounou.hits > 0 ? '祝詞が、届きました。' : '舞が、天へのぼりました。';
     document.getElementById('hounou-stats').innerHTML =
       (todoku ? '届いた祝詞　' : 'かさなった環　') + hounou.hits + ' / ' + hounou.notes.length + '<br>' +
       '手持ちの祝詞　' + save.noritoHeld + '<br>' +
@@ -7733,6 +7869,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     document.querySelector('#hounou-again small').textContent = nokori > 0 ? 'つづけてささげる' : '心のままに、舞うだけ';
     const sora = document.getElementById('hounou-to-sora');
     sora.innerHTML = mi && mi.need === 0 ? mi.k.hi + 'の夜を呼ぶ<small>空をながめて、流星群を</small>' : '星に、ささげる<small>祝詞で、星座の星を育てる</small>';
+    document.getElementById('keiko-mata').classList.toggle('on', hounou.hits <= 4);   // あまり合わなかった人にだけ、そっと
     sora.style.display = (mi && mi.need === 0) || canSodate() ? '' : 'none';
     maiOsame(hounou.seats);
     setTimeout(() => {
@@ -7744,7 +7881,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
   function updateHounou(dt) {
     const h = hounou;
-    if (!h.closing) {
+    if (h.keiko) {
+      h.time += dt;
+      updateKeiko(dt);
+      if (hounou !== h) return;   // おけいこがおわって、舞がはじまった
+    } else if (!h.closing) {
       h.time += dt;
       // 太鼓の拍
       for (const b of h.beats) {
@@ -7787,7 +7928,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       h.fade = Math.max(0, h.fade - dt * 0.5);
     }
     // 環が来ている神様をほのかに明るく（いまどの子なのか、目でわかるように）
-    for (const s of h.seats) s.aim = 0;
+    if (!h.keiko) for (const s of h.seats) s.aim = 0;
     if (!h.closing) {
       for (const n of h.notes) {
         if (n.status === 'wait' && n.ring) n.seat.aim = Math.max(n.seat.aim, n.ring.material.opacity);
@@ -7796,7 +7937,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     // 座の神様のたたずまい
     for (const s of h.seats) {
       s.glow = Math.max(0, s.glow - dt * 0.9);
-      const appear = Math.min(h.time / 2, 1) * h.fade;
+      const appear = (h.tsuzuki ? 1 : Math.min(h.time / 2, 1)) * h.fade;
       const breathe = 1 + Math.sin(clockTime * 1.1 + s.pos.x) * 0.05;
       s.halo.scale.setScalar(6 * appear * breathe * (1 + s.glow * 0.7 + s.aim * 0.35));
       s.core.scale.setScalar(2.0 * appear * (1 + s.glow * 0.5 + s.aim * 0.2));
@@ -7883,9 +8024,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   // 奉納の舞への入り口と出口
   document.getElementById('open-hounou-start').addEventListener('click', () => openHounou('start'));
   document.getElementById('hounou-start').addEventListener('click', () => {
-    save.seenHounouIntro = true;
-    persist();
-    startHounou();
+    startKeiko();   // はじめての人は、おけいこから
   });
   document.getElementById('hounou-cancel').addEventListener('click', () => {
     if (hounouReturn === 'after') { state = 'after'; showOverlay('after'); }
@@ -9442,7 +9581,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
     // 奉納の舞（closing中のフェードも含む）
     if (hounou) updateHounou(dt);
-    const maiHikari = hounou && !hounou.closing ? hounou.hits / hounou.notes.length * 0.34 : 0;   // 祝詞が届くほど、空が明るくなる（外れても下がらない）
+    const maiHikari = hounou && !hounou.closing && !hounou.keiko ? hounou.hits / hounou.notes.length * 0.34 : 0;   // 祝詞が届くほど、空が明るくなる（外れても下がらない）
     soraBoost += (maiHikari - soraBoost) * Math.min(dt * 0.8, 1);
     // 宇宙神社（参拝者の訪れと、設えの灯り）
     updateJinja(dt, bs);
@@ -9522,7 +9661,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       document.documentElement.classList.remove('op-first', 'op-kaeri');
       const y = new Date().getFullYear(), gan = hajimeTest.get('hajimete') === 'ganjitsu';
       clockOverride = hajimeTest.has('mai') ? y + 1 + '-01-20T20:00' : gan ? y + 1 + '-01-01T12:00' : y + '-12-31T20:00';
-      Object.assign(save, { born: 1, streak: 1, counts: { hi: 1 }, noritoHeld: hajimeTest.has('mai') ? 32 : 0, noritoTotal: 0, hounouCount: hajimeTest.has('mai') ? 2 : 0, seenHounouIntro: false,
+      Object.assign(save, { born: 1, streak: 1, counts: { hi: 1 }, noritoHeld: hajimeTest.has('mai') ? 32 : 0, noritoTotal: 0, hounouCount: hajimeTest.has('mai') ? 2 : 0, seenHounouIntro: hajimeTest.has('mai'),
         sodate: {}, yozora: {}, yozoraLast: '', tokuMita: {}, hatsumoude: gan ? { [hatsuYear()]: { id: 'hi', rarity: 0, date: localDate(nowDate()) } } : {}, mai: { day: localDate(nowDate()), n: hajimeTest.has('mai') ? 2 : 0 } });
       goKeidai();
     }, 1500);
@@ -9654,6 +9793,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     kaneTest: { tsukuruKane, narasuKane, kaneOut, T: KANE_T },   // テスト用: 鐘の音だけを書き出して、大きさを測る
     toku: () => { const k = tokuNow(); return k && k.hi; },
     maiOwari: (hits) => { startHounou(); hounou.hits = hits; finishHounou(); return { held: save.noritoHeld, total: save.noritoTotal, mai: save.mai.n }; },   // テスト用: ひと舞を、届いた数を決めて舞いおさめる
+    keiko: () => hounou && hounou.keiko && [hounou.keiko.n, hounou.keiko.fase, hounou.keiko.t],   // テスト用: おけいこの進み
     michi: () => { const m = michi(); return m && [m.k.hi, m.need]; },
     tsugi: () => { const k = tokuTsugi(); return k && k.hi; },   // テスト用: 今日の特別な夜
     yoru: (n) => { const o = []; for (let i = 0; i < n; i++) { const y = pickYoru(); save.yozora[y.id] = (save.yozora[y.id] || 0) + 1; save.yozoraLast = y.id; o.push(y.id); } return o; },   // テスト用: 夜の順番だけ
