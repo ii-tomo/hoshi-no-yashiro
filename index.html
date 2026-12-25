@@ -8648,13 +8648,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   function makeMure(k, N, id, o) {
     const geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), col = new Float32Array(N * 3), siz = new Float32Array(N), rot = new Float32Array(N);
     for (const [n, d, w] of [['position', pos, 3], ['col', col, 3], ['siz', siz, 1], ['rot', rot, 1]]) geo.setAttribute(n, new THREE.BufferAttribute(d, w));
-    const mat = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { h: hikariU.h, map: { value: shirushi(id) } },
-      vertexShader: 'attribute vec3 col; attribute float siz, rot; uniform float h; varying vec3 vC; varying vec2 vR; varying float vF; void main(){ vC = col; vR = vec2(sin(rot), cos(rot)); vF = sign(siz); vec4 m = modelViewMatrix * vec4(position, 1.); gl_PointSize = abs(siz) * h / max(-m.z, 1.); gl_Position = projectionMatrix * m; }',
-      fragmentShader: 'uniform sampler2D map; varying vec3 vC; varying vec2 vR; varying float vF; void main(){ vec2 q = gl_PointCoord - .5; q = vec2(q.x * vR.y - q.y * vR.x, q.x * vR.x + q.y * vR.y); q.y *= -vF; if (max(abs(q.x), abs(q.y)) > .5) discard; vec4 m = texture2D(map, q + .5); m.rgb *= m.a; gl_FragColor = vec4(vC * m.r + vec3(1., .94, .8) * m.g * max(vC.r, max(vC.g, vC.b)), 1.); }' });
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { h: hikariU.h, T: k.U.T, muki: { value: 1 }, hane: { value: 0 }, map: { value: shirushi(id) } },   // muki: -1で左右を返す ／ hane: 羽ばたき
+      vertexShader: 'attribute vec3 col; attribute float siz, rot; uniform float h, T, hane; varying vec3 vC; varying vec2 vR; varying float vF, vH; void main(){ vC = col; vH = 1. - hane * (.5 + .5 * sin(T * 5.2 + float(gl_VertexID) * 1.9)); vR = vec2(sin(rot), cos(rot)); vF = sign(siz); vec4 m = modelViewMatrix * vec4(position, 1.); gl_PointSize = abs(siz) * h / max(-m.z, 1.); gl_Position = projectionMatrix * m; }',
+      fragmentShader: 'uniform sampler2D map; uniform float muki; varying vec3 vC; varying vec2 vR; varying float vF, vH; void main(){ vec2 q = gl_PointCoord - .5; q.x *= muki; q = vec2(q.x * vR.y - q.y * vR.x, q.x * vR.x + q.y * vR.y); q.y *= -vF; if (q.y > -.13) q.y = -.13 + (q.y + .13) / mix(1., vH, smoothstep(.34, .22, abs(q.x))); if (max(abs(q.x), abs(q.y)) > .5) discard; vec4 m = texture2D(map, q + .5); m.rgb *= m.a; gl_FragColor = vec4(vC * m.r + vec3(1., .94, .8) * m.g * max(vC.r, max(vC.g, vC.b)), 1.); }' });
     const pts = new THREE.Points(geo, mat);
     pts.frustumCulled = false; pts.renderOrder = o;
     k.group.add(pts); k.geos.push(geo); k.mats.push(mat);
     const M = { N, put(i, x, y, s, c, a, r) { pos[i*3] = x; pos[i*3+1] = y; pos[i*3+2] = 0; siz[i] = s; rot[i] = r || 0; for (let j = 0; j < 3; j++) col[i*3+j] = c[j] * a; }, ok() { for (const n of ['position', 'col', 'siz', 'rot']) geo.attributes[n].needsUpdate = true; } };
+    M.un = mat.uniforms;
     return M;
   }
   // 大きな面に、景色を描く。中心 (0, cy)。式のなかの p は、景色の座標
@@ -8674,10 +8675,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     // 大晦日: 鐘が九つ鳴るたびに十二の星がひろがって、百八の星の輪になる
     oomisoka(k) {
       const kane = ichimai(k, 'kane', 11.5, 15.3, -4, 1, true), M = makeMure(k, 108, 'hoshi', -5), hoshi = kagayaki(k, -5), col = [[1, .8, .42], [1, .95, .82], [1, .62, .34]];
-      const wa = men(k, 300, 100, RYUSEI.hz + 50, -8, { hi: { value: new Array(9).fill(-1) } }, `uniform float hi[9]; void main(){ vec2 p = vP + vec2(0., cy); float s = 0.; for (int i = 0; i < 9; i++) { float a = T - hi[i]; if (a > 0. && a < 7.) { float r = length(p - vec2(0., -9.)) - a * 17.; s += (exp(-r * r * .5) + exp(-max(-r, 0.) * .16) * step(r, 0.) * .16) * exp(-a * .62); } } gl_FragColor = vec4(vec3(1., .78, .45) * s * .5 * A, 1.); }`);
+      const wa = men(k, 300, 100, RYUSEI.hz + 50, -8, { hi: { value: new Array(9).fill(-1) } }, `uniform float hi[9]; void main(){ vec2 p = vP + vec2(0., cy); float s = 0.; for (int i = 0; i < 9; i++) { float a = T - hi[i]; if (a > 0. && a < 7.) { float r = length(p - vec2(0., -9.)) - a * 17.; s += (exp(-r * r * .5) + exp(-max(-r, 0.) * .16) * step(r, 0.) * .16) * exp(-a * .62) * (i % 2 == 0 ? 1.2 : .4); } } gl_FragColor = vec4(vec3(1., .78, .45) * s * .5 * A, 1.); }`);
       wa.material.uniforms.hi.value = KANE_T;
       return (t, A) => {
-        const last = KANE_T.filter(x => x <= t).pop();
+        const last = KANE_T.filter((x, i) => x <= t && i % 2 === 0).pop();   // 遠くのお寺の鐘のときは、ゆれない
         kane.position.set(0, -11.4, 0); kane.rotation.z = last == null ? 0 : Math.sin((t - last) * 2.4) * .07 * Math.exp(-(t - last) * .5); kane.material.uniforms.al.value = .8 + (last == null ? 0 : .7 * Math.exp(-(t - last) * 1.3));
         const mw = s01(18.6, 24, t);
         for (let i = 0; i < 108; i++) {
@@ -8702,28 +8703,34 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         vec3 f = mix(vec3(.07, .07, .20), vec3(.26, .13, .30), u) * (.75 + .5 * hida); f = mix(f, mix(vec3(.42, .48, .82), vec3(1., .74, .66), u) * (.62 + .5 * hida), yuki); f += vec3(1., .62, .30) * exp(-max(fy - p.y, 0.) * .55) * ho * .7; f = mix(f, vec3(.9, .45, .36) * (.15 + .6 * u), exp(-hh * .16) * .75);
         gl_FragColor = vec4(mix(c, f, m), max(m, (1. - .8 * smoothstep(.3, 1., h) * (1. - u * .75)) * (.3 + .7 * u)) * A); gl_FragColor.a = max(gl_FragColor.a, smoothstep(R + 5., R, r) * ho * A * (1. - m)); }`, true);
       const dia = kagayaki(k, -7), M = makeMure(k, 9, 'tsuru', 1);
+      M.un.muki.value = k.g;   // 絵は左向き。左から右へ渡るときは、返す
+      M.un.hane.value = .55;
       return (t, A) => {
         const u = s01(9, 21, t), sy = PK - 12 + 24 * s01(13.5, 26.5, t), ho = s01(PK - 7, PK - 2, sy);
         un.u.value = u; un.sy.value = sy; un.ho.value = ho;
         k.U.tuki.value = ho * 1.2; k.U.mi.value.set(.35 + .75 * u, .42 + .25 * u, .8 - .42 * u);
         dia.at(0, PK + .6, 120, 1.5 * Math.exp(-Math.pow((sy - PK + 3.6) / 2.6, 2)));
-        for (let i = 0; i < 9; i++) { const a = (t - 15.6 - i * .42) / 11, near = .7 + seeded(i, 2) * .7; M.put(i, k.g * (1 - a * 2.1) * (HABA() + 12), 26 + seeded(i, 3) * 26 + Math.sin(t * .8 + i * 2) * 2 + a * 8, 10 * near * (k.g > 0 ? 1 : 1), [1, .82, .46], a > 0 && a < 1 ? A * .95 : 0, Math.sin(t * .9 + i) * .12); }
+        for (let i = 0; i < 9; i++) { const a = (t - 15.6 - i * .42) / 11, near = .7 + seeded(i, 2) * .7; M.put(i, k.g * (1 - a * 2.1) * (HABA() + 12), 30 + seeded(i, 3) * 24 + Math.sin(t * .8 + i * 2) * 2 + a * 8, 11.5 * near, [1, .82, .46], a > 0 && a < 1 ? A * .95 : 0, Math.sin(t * .9 + i) * .12); }
         M.ok();
       };
     },
     // 節分: はじけた福の豆があつまって、空に「福」の字
     setsubun(k) {
       men(k, 240, 100, RYUSEI.hz + 50, -9, {}, `void main(){ vec2 d = vP + vec2(0., cy + 8.); float r = length(d), a = atan(d.y, d.x); float s = (smoothstep(.1, .9, sin(a * 18. + T * .10)) * .5 + .18) * exp(-r * .022) * smoothstep(4., 9., T); gl_FragColor = vec4(mix(vec3(1., .72, .30), vec3(.9, .22, .24), smoothstep(8., 70., r)) * s * .42 * A, 1.); }`);
-      const cv = document.createElement('canvas'), N = 520, P = []; cv.width = cv.height = 96;
-      const x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.font = '700 86px ' + SHARE_SERIF; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('福', 48, 51);
-      const d = x.getImageData(0, 0, 96, 96).data, all = []; for (let i = 0; i < 9216; i++) if (d[i*4+3] > 130) all.push(i);
-      for (let i = 0; i < N; i++) { const c = all[Math.floor((i + seeded(i, 5) * .9) / N * all.length)] || 0; P.push([(c % 96 - 48) / 96 + (seeded(i, 6) - .5) * .008, (48 - Math.floor(c / 96)) / 96]); }
-      const M = makeMure(k, N, 'hoshi', -4), C = [[1, .76, .30], [1, .92, .62], [1, .58, .24]], flare = kagayaki(k, -5);
+      // 「福」を、書き順どおりに一画ずつ。書体の形を星で埋めると、画がくっついて読めない（2026-12-25 本人「くっついちゃってる…細くするとか？」）ので、細い線で書く
+      const KAKU = [[[-.33, .47], [-.25, .38]], [[-.46, .27], [-.13, .27], [-.20, .14], [-.32, .01], [-.48, -.10]], [[-.28, .06], [-.28, -.48]], [[-.21, .04], [-.12, -.07]],
+        [[-.01, .44], [.47, .44]], [[.07, .31], [.07, .12]], [[.07, .31], [.40, .31], [.40, .12]], [[.07, .12], [.40, .12]],
+        [[0, -.02], [0, -.48]], [[0, -.02], [.47, -.02], [.47, -.48]], [[.235, -.02], [.235, -.48]], [[0, -.25], [.47, -.25]], [[0, -.48], [.47, -.48]]];
+      const P = [], AIDA = .0105;   // P: 場所と、書かれる順（0〜1）
+      let naga = 0;
+      for (const K of KAKU) { for (let j = 1; j < K.length; j++) { const [x0, y0] = K[j-1], [x1, y1] = K[j], L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / AIDA); for (let i = j > 1 ? 1 : 0; i <= n; i++) P.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, naga + L * i / n]); naga += L; } naga += .12; }
+      for (let i = 0; i < P.length; i++) { const s = .0065 + .004 * Math.sin(P[i][2] * 9); P[i][1] += P[i][0] * .07 + rnd(i, 21) * s; P[i][0] += rnd(i, 22) * s; }   // 右あがりと、筆のゆらぎ
+      const N = P.length, M = makeMure(k, N, 'hoshi', -4), C = [[1, .76, .30], [1, .92, .62], [1, .58, .24]], flare = kagayaki(k, -5);
       return (t, A) => {
-        const Z = Math.min(54, HABA() * 1.5);
-        for (let i = 0; i < N; i++) { const t0 = 12.6 + seeded(i, 1) * 3.6, u = easeInOut(clamp01((t - t0) / 2.4)), w = (1 - u) * 26, a = seeded(i, 2) * 6.28 + u * 3; M.put(i, P[i][0] * Z * u + Math.cos(a) * w * u, -12 + (47 + P[i][1] * Z) * u + Math.sin(a) * w * u, (2.4 + seeded(i, 3) * 1.6) * (1 + .5 * Math.exp(-Math.pow(t - 18.6, 2) * 2)), C[i % 3], t > t0 ? A * (.72 + .22 * Math.sin(t * 2.4 + i) + .5 * Math.exp(-Math.pow(t - 18.6, 2))) : 0); }
+        const Z = Math.min(56, HABA() * 1.46), pk = Math.exp(-Math.pow(t - 18.8, 2) * 1.6);
+        for (let i = 0; i < N; i++) { const oo = seeded(i, 7) > .74, t0 = 9.6 + P[i][2] / naga * 6.6, u = easeInOut(clamp01((t - t0) / 1.9)), w = (1 - u) * 24, a = seeded(i, 2) * 6.28 + u * 3; M.put(i, P[i][0] * Z * u + Math.cos(a) * w * u, -12 + (46 + P[i][1] * Z) * u + Math.sin(a) * w * u, (oo ? 3 + seeded(i, 3) * 1.7 : 1.5 + seeded(i, 3) * .6) * (1 + .2 * pk), C[i % 3], t > t0 ? A * ((oo ? .72 : .66) + (oo ? .28 : .1) * Math.sin(t * 2.6 + i * 2.3) + .25 * pk) : 0); }
         M.ok();
-        flare.at(0, 35, 110, .8 * Math.exp(-Math.pow((t - 18.6) / 1.1, 2)));
+        flare.at(0, 34, 120, .14 * pk);
       };
     },
     // ひな祭り: ぼんぼりが、手前から鳥居へ、ひとつずつ灯る
@@ -8805,19 +8812,48 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     },
   };
   const KANE_T = [3, 4.9, 6.8, 8.7, 10.6, 12.5, 14.4, 16.3, 18.2];
-  // 除夜の鐘: 低く、ながく尾をひく
-  function playKane() {
-    if (!audioCtx || !soundOn) return;
-    const t0 = audioCtx.currentTime + .02, out = audioCtx.createGain();
-    out.gain.value = .5; out.connect(audioCtx.destination);
-    [[1, .30, 6.5], [1.012, .22, 6], [2.02, .16, 4.2], [2.74, .10, 3], [3.76, .07, 2.1], [5.1, .045, 1.2], [7.3, .03, .5]].forEach(([m, v, d]) => {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.value = 112 * m; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
-      o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + d + .05);
+  // 除夜の鐘（2026-12-25 作り直し。本人「ゴーンっていう鐘の音がちっちゃい…もっとかっこよく、響くような音」）
+  // スマホの小さなスピーカーは低い音がほとんど鳴らないので、240〜1000Hz の響きを厚く重ねて、低い鐘に聞こえさせる。
+  // 近い二つの音を重ねて「ウォン、ウォン」とうならせ、お堂のような余韻をつける。はじめに一度だけ作っておく
+  let kaneBuf = null;
+  function tsukuruKane() {
+    if (kaneBuf) return kaneBuf;
+    const sr = 44100, D = 12, C = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new C(2, sr * D, sr);
+    const mix = c.createGain(), sh = c.createWaveShaper(), cv = c.createConvolver(), wet = c.createGain(), dry = c.createGain();
+    const cu = new Float32Array(1024); for (let i = 0; i < 1024; i++) cu[i] = Math.tanh((i / 511.5 - 1) * 1.7); sh.curve = cu;
+    const ir = c.createBuffer(2, sr * 5, sr);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let y = 0; for (let i = 0; i < d.length; i++) { const s = i / sr; y += ((Math.random() * 2 - 1) - y) * (.05 + .3 * Math.exp(-s * 2.2)); d[i] = s < .03 ? 0 : y * Math.exp(-s * 1.25); } }
+    cv.buffer = ir; mix.gain.value = .5; dry.gain.value = 1; wet.gain.value = .55;
+    mix.connect(sh); sh.connect(dry); sh.connect(cv); cv.connect(wet); dry.connect(c.destination); wet.connect(c.destination);
+    // [高さHz, 強さ, のびる秒, うなり（一秒に何度）]
+    for (const [f, v, d, u] of [[122, .55, 24, .45], [243, .62, 21, .8], [320, .34, 15, .65], [431, .44, 13, 1.1], [562, .26, 8.5, 1.4], [695, .22, 5.5, 0], [848, .16, 3.6, 0], [1013, .12, 1.8, 0], [1244, .09, 1.1, 0], [1598, .07, .6, 0], [2160, .05, .3, 0]]) for (const k of u ? [0, 1] : [0]) {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f + k * u;
+      g.gain.setValueAtTime(.0001, 0); g.gain.exponentialRampToValueAtTime(v * (k ? .55 : 1), .006); g.gain.exponentialRampToValueAtTime(.0001, d);
+      o.connect(g); g.connect(mix); o.start(0); o.stop(Math.min(D, d + .05));
+    }
+    // 撞木（しゅもく）の当たる音
+    const n = c.createBuffer(1, sr * .12, sr), nd = n.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / nd.length, 4);
+    const ns = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(); ns.buffer = n; bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = .7; ng.gain.value = 1.5; ns.connect(bp); bp.connect(ng); ng.connect(mix); ns.start(0);
+    return kaneBuf = new Promise((ok) => { c.oncomplete = (e) => ok(e.renderedBuffer); const q = c.startRendering(); if (q && q.catch) q.catch(() => {}); }).then((b) => {
+      let mx = 0; for (let ch = 0; ch < 2; ch++) for (const v of b.getChannelData(ch)) mx = Math.max(mx, Math.abs(v));
+      for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch), N = d.length; for (let i = 0; i < N; i++) d[i] *= .95 / mx * Math.min(1, (N - i) / 44100); }
+      return b;
     });
   }
+  // toki: 1 近くの鐘 ／ 0 遠くのお寺の、こたえる鐘 ／ 2 おしまいのひとつ
+  function narasuKane(ctx, b, toki, t0, out) {
+    const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    s.buffer = b; s.playbackRate.value = [1.26, 1, .92][toki]; g.gain.value = [.30, .85, 1][toki]; f.type = 'lowpass'; f.frequency.value = toki ? 9000 : 620;
+    s.connect(f); f.connect(g); g.connect(out); s.start(t0);
+  }
+  const kaneOut = (ctx) => { const c = ctx.createDynamicsCompressor(); c.threshold.value = -9; c.knee.value = 6; c.ratio.value = 9; c.attack.value = .004; c.release.value = .25; c.connect(ctx.destination); return c; };
+  let kaneMichi = null;
+  function playKane(toki) {
+    if (!audioCtx || !soundOn) return;
+    tsukuruKane().then((b) => { if (!soundOn) return; kaneMichi = kaneMichi || kaneOut(audioCtx); narasuKane(audioCtx, b, toki, audioCtx.currentTime + .01, kaneMichi); });
+  }
   const TOKU_OTO = {
-    oomisoka: KANE_T.map(t => [t, playKane]),
+    oomisoka: [...KANE_T.map((t, i) => [t, () => playKane(i === 8 ? 2 : i % 2 ? 0 : 1)]), [21.5, () => playSuzu(true)]],
     setsubun: [...Array(9)].map((_, i) => [6.4 + i * 1.28, () => playTaiko(i % 3 === 0)]),
     obon: [[4, () => playSho(7)], [8.5, () => playSuzu(true)], [12.5, () => playSho(7)], [17, () => playSuzu(true)], [20.5, () => playSho(6)]],
   };
@@ -8916,6 +8952,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       mai.hk.pts.renderOrder = 3;
       scene.add(mai.hk.pts);
     }
+    if (y.toku && y.toku.id === 'oomisoka' && !calmSora) tsukuruKane();
     const butai = y.toku && BUTAI[y.toku.id]({ add, add2, vert, U, group, geos, mats, g });   // その日だけの景色
     scene.add(group);
     ryusei = { butai, t: 0, U, group, geos, mats, oto: 0, owari: false, amt: 0, y, g, mai, tsuki, ryu: null, hajimete, honto: hontoNow() };
@@ -8976,7 +9013,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if (ko && !still) { if (g.oto < ko.length && t > ko[g.oto][0]) ko[g.oto++][1](); if (toku.shizuka || toku.id === 'oomisoka') g.sho = g.sho || 1; }
     if (!ko && !still && g.oto < oto.length && t > oto[g.oto]) { if (g.oto === 4) playDaikichiChime(); else playSuzu(g.oto > 2); g.oto++; }
     if (!g.sho && t > 6.4) { g.sho = 1; playSho(8); }
-    if (g.sho === 1 && t > 18.3 && !(toku && toku.shizuka)) { g.sho = 2; playBirthChime(true); playSho(6); }
+    if (g.sho === 1 && t > 18.3 && !(toku && (toku.shizuka || toku.id === 'oomisoka'))) { g.sho = 2; playBirthChime(true); playSho(6); }
     if (t >= end && !g.fuda) {
       g.fuda = true;
       g.e = drawRyuseiCard();
@@ -9474,9 +9511,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     sodate: (id, n) => { if (id === 'all') { for (const k of metAll()) save.sodate[k.id] = n; } else if (id) save.sodate[id] = n; persist(); return save.sodate; },   // テスト用: 星の段
     sasage: (id, to) => { const s = seiza && seiza.stars.find(x => x.k.id === id); if (s) startSasage(s, to); return sasage && sasage.t; },
     ryusei: (kata, sora) => { startRyusei(kata === 'toku' ? TOKU_YORU[sora] : kata && { kata, sora: sora || 'shizuka', id: kata + '-' + (sora || 'shizuka') }); return ryusei && ryusei.y.id; },
+    kaneTest: { tsukuruKane, narasuKane, kaneOut, T: KANE_T },   // テスト用: 鐘の音だけを書き出して、大きさを測る
     toku: () => { const k = tokuNow(); return k && k.hi; },   // テスト用: 今日の特別な夜
     yoru: (n) => { const o = []; for (let i = 0; i < n; i++) { const y = pickYoru(); save.yozora[y.id] = (save.yozora[y.id] || 0) + 1; save.yozoraLast = y.id; o.push(y.id); } return o; },   // テスト用: 夜の順番だけ
-    gi: () => ({ sasage: sasage && +sasage.t.toFixed(1), ryusei: ryusei && +ryusei.t.toFixed(1), cam: +soraCam.amt.toFixed(2), fuda: fudaOpen(), reveal: grEl.className }),
+    gi: () => ({ sasage: sasage && +sasage.t.toFixed(1), ryusei: ryusei && +ryusei.t.toFixed(1), cam: +soraCam.amt.toFixed(2), g: ryusei && ryusei.g, fuda: fudaOpen(), reveal: grEl.className }),
     hoshiE: async (id) => (await drawHoshiCard([...KAMI, ...MUSUBI, ...SEKKI].find(k => k.id === id))).toDataURL('image/jpeg', .9),
     ryuseiE: async () => (await drawRyuseiCard()).toDataURL('image/jpeg', .9),
     seizaCard: async () => (await drawSeizaCard()).toDataURL('image/png'),   // テスト用: わたしの星座の一枚
