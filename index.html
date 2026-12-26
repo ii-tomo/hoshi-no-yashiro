@@ -1635,6 +1635,7 @@
       <div class="k-go" id="open-ryu-start" style="display:none;"><i data-ic="uroko"></i>龍神様と、<br>空をゆく</div>
       <a class="k-go" id="open-omamori-start" href="omamori/" style="display:none;"><i data-ic="mamori"></i>きょうの御守</a>
       <a class="k-go" id="open-guide-start" href="./guide.html"><i data-ic="fuda"></i>参拝のしおり</a>
+      <a class="k-go" id="open-ema-start" href="./kansou.html"><i data-ic="ema"></i>感想帳</a>
     </div>
     <div class="touro" id="touro"></div>
   </div>
@@ -4299,6 +4300,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     mamori: '<path d="M10 10l6-5 6 5v17H10z"/><path d="M10 10h12"/><rect x="13" y="14" width="6" height="9" rx=".8"/>',
     fuda: '<rect x="5.5" y="5" width="21" height="12" rx="1"/><path d="M9.5 9h13M9.5 13h9M16 17v11M11 28h10"/>',   // 立て札（遊び方）
     hoshi: '<path d="M16 4Q17.6 14.4 28 16Q17.6 17.6 16 28Q14.4 17.6 4 16Q14.4 14.4 16 4z"/>',
+    ema: '<path d="M5.5 13L16 6.5L26.5 13V26H5.5z"/><path d="M12.5 9.5Q16 4 19.5 9.5"/><path d="M10 17.5h12M10 21.5h8"/>',   // 絵馬（感想帳）
   };
   function icSvg(k) { return '<svg class="ic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg>'; }
   document.querySelectorAll('#start i[data-ic]').forEach(el => { el.outerHTML = icSvg(el.dataset.ic); });
@@ -4382,6 +4384,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   let oharaeSaki = null;    // 知らせにふれたときの行き先
   document.getElementById('oharae-note').addEventListener('click', () => { if (oharaeSaki) oharaeSaki(); });
   document.getElementById('oharae-note').addEventListener('keydown', (e) => { if (oharaeSaki && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); oharaeSaki(); } });
+  function emaShiraseDue() {   // 感想帳の知らせ: 通った日が3日から。出した日（save.emaShirase）が過ぎたら、もう出さない。奉納の御守を授かった人にも出さない
+    if (!(save.born > 0) || ((save.kayoi && save.kayoi.n) || 0) < 3) return false;
+    if (save.emaShirase && save.emaShirase !== localDate(nowDate())) return false;
+    try { const h = (JSON.parse(localStorage.getItem('kyou-no-omamori') || '{}') || {}).hounou; if (Array.isArray(h) && h.length) return false; } catch (e) {}
+    return true;
+  }
   function populateOharae() {
     const omo = omamoriOpen();
     document.getElementById('open-omamori-start').style.display = omo ? '' : 'none';
@@ -4424,6 +4432,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       html = note('冬至', 'いちばん長い夜', ['冬至の神は、', '夜ふけ（22時〜1時ごろ）に降りてきます']);
     } else if (omoNew && back) {   // 札は境内にある。はじめての人には境内がまだないので、出さない
       html = note('きょうの御守', 'ひらきました', ['毎日ひと柱の神様から、', '御守をいただけます']);
+    } else if (emaShiraseDue()) {   // 3日通った人に、一度だけ（その日のうちは出しつづける）。正本は CONCEPT.md「奉納の御守」
+      if (!save.emaShirase) { save.emaShirase = localDate(now); persist(); }
+      html = note('感想帳', '絵馬をかけてみませんか', ['絵馬をかけてくださった方に、', '奉納の御守をお返しします', '<span class="o-saki">感想帳へ ›</span>']);
+      oharaeSaki = () => { try { sessionStorage.setItem('hoshi-shiori', '1'); } catch (e) {} location.href = './kansou.html'; };
     }
     el.style.display = html ? '' : 'none';
     el.innerHTML = html;
@@ -4630,7 +4642,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     }, 2100);
     setTimeout(() => op.addEventListener('click', finish), 400);   // しおりから戻ったときのタップが、そのまま閉じないように
   }
-  ['open-guide-start', 'guide-mini'].forEach(id =>
+  ['open-guide-start', 'guide-mini', 'open-ema-start'].forEach(id =>   // 感想帳から戻ったときも、しおりと同じく
     document.getElementById(id).addEventListener('click', () => { try { sessionStorage.setItem('hoshi-shiori', '1'); } catch (e) {} }));
   function shioriKaeri() {
     let m = null;

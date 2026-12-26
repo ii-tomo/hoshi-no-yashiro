@@ -1020,7 +1020,7 @@
     mHounou = -1; kiraRun++; ugokuP = null;
     itadakuBtn.textContent = '御守をいただく'; ugokuBtn.style.display = 'none'; techoBtn.style.display = '';
   }
-  async function openHounou(i, sazukaru) {   // 奉納の御守。sazukaru: 感想帳から来て、いま授かったところ（演出つき）
+  async function openHounou(i, sazukaru, sumi) {   // 奉納の御守。sazukaru: 感想帳から来て、いま授かったところ（演出つき）。sumi: 今月はもう授かっていた（演出なし）
     const r0 = save.hounou[i];
     if (!r0 || !KAMI[r0.id]) return openIriguchi();
     hounouIgai();
@@ -1032,7 +1032,7 @@
     itadakuBtn.textContent = '待ち受け用';
     techoBtn.style.display = mFrom === 'yashiro' ? 'none' : '';   // 感想帳から来た人は、星の社へもどる
     const note = document.getElementById('m-note');
-    note.textContent = sazukaru ? '奉納の御守を、授かりました' : hiduke(r0.ymd) + '　奉納の御守';
+    note.textContent = sumi ? '今月の奉納の御守は、もう授かっています' : sazukaru ? '奉納の御守を、授かりました' : hiduke(r0.ymd) + '　奉納の御守';
     if (mCv && ugokuKata()) {
       ugokuBtn.style.display = ''; ugokuBtn.disabled = true; ugokuBtn.textContent = '動く御守（つくっています）';
       const fname = 'hounou-omamori-' + r0.ymd + '-' + r0.id;
@@ -1040,7 +1040,7 @@
       p.then(() => { if (ugokuP === p) { ugokuBtn.disabled = false; ugokuBtn.textContent = '動く御守'; } },
              () => { if (ugokuP === p) ugokuBtn.style.display = 'none'; });
     }
-    if (mCv && sazukaru && !calm) {
+    if (mCv && sazukaru && !sumi && !calm) {
       const cv = document.createElement('canvas'); cv.width = 540; cv.height = 960;
       card.appendChild(cv);
       const c = cv.getContext('2d'), run = ++kiraRun, t0 = performance.now();
@@ -1154,6 +1154,8 @@
     let machi = null;
     try { machi = localStorage.getItem('hoshi-hounou-machi'); localStorage.removeItem('hoshi-hounou-machi'); } catch {}
     if (machi) {
+      const j = save.hounou.findIndex(r => r.ymd.slice(0, 7) === today.slice(0, 7));
+      if (j >= 0) return openHounou(j, true, true);   // 奉納の御守は、ひと月に一枚（本人と決めた・正本は CONCEPT.md「奉納の御守」）
       const t = kamiOfDay(today);
       save.hounou.push({ ymd: today, id: t.id, w: t.w }); persist();
       return openHounou(save.hounou.length - 1, true);
