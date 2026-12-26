@@ -72,9 +72,6 @@
     background: radial-gradient(circle, #fff 0%, rgba(var(--gc), .85) 18%, rgba(var(--gc), .2) 46%, transparent 70%); opacity: 0; transform: scale(.2); }
   #omairi.tomoru #o-hikari { animation: o-tomoru 4.2s ease-out forwards; }
   @keyframes o-tomoru { 0% { opacity: 0; transform: scale(.2); } 40% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(2.6); } }
-  #o-wa { position: absolute; left: 50%; top: 40%; width: 64vmin; height: 64vmin; margin: -32vmin 0 0 -32vmin; border-radius: 50%; pointer-events: none;
-    border: 2px solid rgba(var(--gc), .55); box-shadow: 0 0 30px rgba(var(--gc), .35), inset 0 0 30px rgba(var(--gc), .2); opacity: 0; transition: opacity 2s; }
-  #omairi.iki #o-wa { opacity: 1; }
   #o-ui { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 20px calc(24px + env(safe-area-inset-bottom)); text-align: center;
     background: linear-gradient(to top, rgba(4,4,15,.94) 40%, rgba(4,4,15,0)); opacity: 0; transition: opacity 2.6s; }
   #omairi.arawa #o-ui { opacity: 1; }
@@ -82,13 +79,21 @@
   #o-name { font-size: clamp(24px, 7vw, 30px); letter-spacing: .3em; text-indent: .3em; margin: 6px 0; text-shadow: 0 0 18px rgba(var(--gc), .9); opacity: 0; transition: opacity 2s; }
   #o-mine { font-size: 16px; letter-spacing: .14em; color: #ffe09e; min-height: 22px; opacity: 0; transition: opacity 2s; }
   #o-name.nagai { font-size: clamp(19px, 5.4vw, 24px); letter-spacing: .12em; text-indent: .12em; }
+  #o-mine:empty { display: none; }
+  #o-mei { text-shadow: 0 0 8px #04040f, 0 0 14px #04040f, 0 1px 3px #04040f; }
   #omairi.nanori #o-mei, #omairi.nanori #o-name, #omairi.nanori #o-mine { opacity: 1; }
-  #o-iki { font-size: clamp(28px, 8vw, 34px); letter-spacing: .4em; text-indent: .4em; min-height: 46px; margin-top: 12px; opacity: 0; transition: opacity 1.2s; }
-  #omairi.iki #o-iki { opacity: 1; }
-  #o-tama { display: flex; justify-content: center; gap: 12px; min-height: 14px; margin: 8px 0 4px; opacity: 0; transition: opacity 1.2s; }
-  #omairi.iki #o-tama { opacity: 1; }
-  #o-tama i { width: 11px; height: 11px; border-radius: 50%; background: rgba(200,200,240,.25); transition: background 1s, box-shadow 1s; }
-  #o-tama i.on { background: rgb(var(--gc)); box-shadow: 0 0 10px rgba(var(--gc), .9); }
+  #omairi.iki #o-mei { opacity: 0; }   /* 呼吸のあいだは、お姿と名前と丸だけに */
+  /* 呼吸の丸: 神様の名の下で、吸うとふくらみ、吐くとしぼむ（2026-12-26 本人「下のところに丸とか出せる？」。前はお姿の上の大きな輪で、金色の神様だと見えなかった） */
+  #o-maru { --d: clamp(112px, min(38vw, 21.5vh), 190px); position: relative; width: var(--d); height: var(--d); margin: 14px auto 12px; opacity: 0; transition: opacity 1.6s; }
+  #omairi.iki #o-maru { opacity: 1; }
+  #o-maru::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(var(--gc), .3); }
+  #o-hana, #o-wa { position: absolute; inset: 7.5%; border-radius: 50%; pointer-events: none; transform: scale(.56); }
+  #o-wa { border: 2.5px solid rgba(var(--gc), .95); box-shadow: 0 0 34px rgba(var(--gc), .75), 0 0 9px rgba(255,255,255,.4), inset 0 0 30px rgba(var(--gc), .6);
+    background: radial-gradient(circle, rgba(4,4,15,.5) 0%, rgba(4,4,15,.22) 50%, rgba(var(--gc), .26) 100%); }
+  #o-hana i { position: absolute; inset: 21%; border-radius: 50%; background: radial-gradient(circle, rgba(var(--gc), .1) 20%, rgba(var(--gc), .5) 100%); border: 1px solid rgba(255,255,255,.22); mix-blend-mode: screen; }
+  #o-iki { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; font-size: clamp(24px, 7vw, 28px); letter-spacing: .2em; text-indent: .2em; text-shadow: 0 0 10px #04040f, 0 0 18px #04040f, 0 1px 3px #04040f; }
+  #o-tama i { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: #23233f; border: 1px solid rgba(var(--gc), .55); box-sizing: border-box; transition: background 1s, box-shadow 1s; }
+  #o-tama i.on { background: radial-gradient(circle, #fff 10%, rgb(var(--gc)) 70%); box-shadow: 0 0 14px 3px rgba(var(--gc), .9); }
   #o-yameru { margin-top: 6px; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
   #omairi.iki #o-yameru { opacity: 1; pointer-events: auto; }
 
@@ -124,6 +129,13 @@
   #oto.on { display: block; }
 
   @media (min-width: 560px) { #o-img { -webkit-mask-image: radial-gradient(ellipse 49.6% 49.6% at 50% 50%, #000 56%, transparent 100%); mask-image: radial-gradient(ellipse 49.6% 49.6% at 50% 50%, #000 56%, transparent 100%); } }
+  /* 横に長い画面では、お姿を左、名前と丸を右に */
+  @media (min-aspect-ratio: 6/5) {
+    #o-img { width: auto; height: 86%; max-width: none; max-height: none; right: 42%; top: 5%; }
+    #o-hikari { left: 29%; }
+    #o-ui { left: 54%; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 50px 16px 16px; background: none; }
+    #o-maru { --d: clamp(112px, 34vh, 230px); margin: 16px 0 14px; }
+  }
   @media (max-height: 600px) { #i-hikari { width: 104px; height: 104px; margin: 14px auto; } #i-msg { margin-bottom: 12px; } }
   @media (prefers-reduced-motion: reduce) { #i-hikari, #i-hikari::before, #sora-kumo { animation: none; } }
 </style>
@@ -151,13 +163,11 @@
   <div id="o-back"></div>
   <img id="o-img" alt="">
   <div id="o-hikari"></div>
-  <div id="o-wa"></div>
   <div id="o-ui">
     <div id="o-mei">今日の神様</div>
     <div id="o-name"></div>
     <div id="o-mine"></div>
-    <div id="o-iki"></div>
-    <div id="o-tama"></div>
+    <div id="o-maru"><div id="o-hana"></div><div id="o-wa"></div><div id="o-tama"></div><div id="o-iki"></div></div>
     <button class="link" id="o-yameru" type="button">ここまでにする</button>
   </div>
 </div>
@@ -632,7 +642,7 @@
     },
     ganjitsu(c) {   // 初日の出と、二羽の鶴
       c.save(); c.shadowColor = 'rgba(255,214,140,.7)'; c.shadowBlur = 26;
-      tsuru(c, 236, 400, 346, .16, false, .1); tsuru(c, 868, 1060, 262, .1, false, .42);
+      tsuru(c, 232, 1206, 306, .16, false, .1); tsuru(c, 884, 1140, 226, .1, false, .42);   // お姿の下の夜空に（小槌や釣り竿を隠さない。2026-12-26 本人）
       c.restore();
     },
     setsubun(c) {   // 福の字と梅
@@ -644,13 +654,13 @@
         c.shadowColor = f > 1 ? 'rgba(40,10,0,.8)' : 'rgba(255,190,80,.9)'; c.shadowBlur = bl; kata2(c, [...A, ...B], k);
       }
       c.shadowBlur = 0;
-      edaHana(c, [10, 60, 190, 90, 330, 330], 9, 46, '255,104,140', '196,20,70', false, 11);
+      edaHana(c, [10, 60, 176, 110, 138, 430], 8, 45, '255,104,140', '196,20,70', false, 11);
       edaHana(c, [1078, 1010, 960, 1090, 900, 1290], 6, 40, '255,240,240', '255,120,150', false, 31);
       for (let i = 0; i < 34; i++) { const a = tane(i, 1) * 1080, b = 420 + tane(i, 2) * 820, s = 7 + tane(i, 3) * 6; if (Math.abs(a - 540) < 250) continue; moya(c, a, b, s * 3, '255,190,90', .5); c.fillStyle = '#f0cf90'; c.beginPath(); c.ellipse(a, b, s, s * .8, tane(i, 4) * 3, 0, 7); c.fill(); c.fillStyle = 'rgba(255,250,225,.8)'; c.beginPath(); c.arc(a - s * .3, b - s * .3, s * .28, 0, 7); c.fill(); }   // 福豆
     },
     momo(c) {   // 桃の花と、ぼんぼり
       edaHana(c, [0, 130, 230, 60, 450, 190], 11, 50, '255,150,190', '236,60,120', true, 5);
-      edaHana(c, [1080, 40, 960, 200, 930, 470], 8, 44, '255,176,206', '240,80,136', true, 21);
+      edaHana(c, [1080, 40, 975, 130, 1000, 340], 6, 44, '255,176,206', '240,80,136', true, 21);
       for (const [a, s] of [[132, 1], [948, 1]]) {
         const y = 1010; moya(c, a, y, 210, '255,180,110', .55);
         const g = c.createRadialGradient(a, y + 8, 6, a, y, 78); g.addColorStop(0, '#fff6d8'); g.addColorStop(.5, '#ffd08a'); g.addColorStop(1, '#f08a5a');
@@ -851,6 +861,12 @@
   const IKI = { suu: 4, haku: 6, kai: 6 };
   const oImg = document.getElementById('o-img');
   let ikiRun = 0, ikiSkip = null;
+  const oHana = document.getElementById('o-hana'), oWa = document.getElementById('o-wa');
+  function maru(s, sec) {   // 呼吸の丸を、sec 秒かけて s の大きさに。花びらの光は、ひらきながらすこし回る
+    for (const e of [oWa, oHana]) e.style.transition = 'transform ' + sec + 's ease-in-out';
+    oWa.style.transform = 'scale(' + s + ')';
+    oHana.style.transform = 'scale(' + s + ') rotate(' + (s < 1 ? 0 : 60) + 'deg)';
+  }
   async function omairi() {
     audioUnlock();
     const run = ++ikiRun;
@@ -865,7 +881,10 @@
     document.getElementById('o-mine').textContent = mine ? 'あなたの守護神です' : '';
     document.getElementById('o-iki').textContent = '';
     const tama = document.getElementById('o-tama');
-    tama.innerHTML = '<i></i>'.repeat(IKI.kai);
+    // 丸のまわりに、呼吸の数だけの珠。ひと呼吸ごとに、上から時計まわりに灯る
+    tama.innerHTML = Array.from({ length: IKI.kai }, (_, i) => '<i style="transform:rotate(' + i * 360 / IKI.kai + 'deg) translateY(calc(var(--d) / -2))"></i>').join('');
+    oHana.innerHTML = Array.from({ length: 6 }, (_, i) => '<i style="transform:rotate(' + (i * 60 + 30) + 'deg) translateY(-37%)"></i>').join('');
+    maru(.56, 0);
     show('omairi');
     try { await oImg.decode(); } catch {}
     await wait(900); if (run !== ikiRun) return;
@@ -884,14 +903,12 @@
       ikiEl.textContent = '吸って';
       oImg.style.transition = 'opacity 3.2s, filter 3.2s, transform ' + IKI.suu + 's ease-in-out';
       oImg.style.transform = 'scale(1.05)';
-      document.getElementById('o-wa').style.transition = 'opacity 2s, transform ' + IKI.suu + 's ease-in-out';
-      document.getElementById('o-wa').style.transform = 'scale(1.18)';
+      maru(1, IKI.suu);
       if (await Promise.race([wait(IKI.suu * 1000).then(() => 0), skipped.then(() => 1)]) || run !== ikiRun) break;
       ikiEl.textContent = '吐いて';
       oImg.style.transition = 'opacity 3.2s, filter 3.2s, transform ' + IKI.haku + 's ease-in-out';
       oImg.style.transform = 'scale(1)';
-      document.getElementById('o-wa').style.transition = 'opacity 2s, transform ' + IKI.haku + 's ease-in-out';
-      document.getElementById('o-wa').style.transform = 'scale(.82)';
+      maru(.56, IKI.haku);
       if (await Promise.race([wait(IKI.haku * 1000).then(() => 0), skipped.then(() => 1)]) || run !== ikiRun) break;
       tama.children[i].classList.add('on');
     }
