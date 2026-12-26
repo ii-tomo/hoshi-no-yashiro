@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>きょうの御守 — 星の社</title>
+<meta name="description" content="毎日1分、その日の神様のお姿としらべの中で呼吸をして、御守を一枚いただく。待ち受けにもなります。">
+<meta property="og:title" content="きょうの御守 — 星の社">
+<meta property="og:description" content="毎日1分、その日の神様のお姿としらべの中で呼吸をして、御守を一枚いただく。待ち受けにもなります。">
+<meta property="og:image" content="https://hoshi-no-yashiro.pages.dev/ogp-omamori.jpg">
+<meta property="og:url" content="https://hoshi-no-yashiro.pages.dev/omamori/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04040f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icon-192.png">
@@ -23,18 +30,28 @@
   .btn.sub { font-size: 16px; padding: 12px 22px; border-color: rgba(200,200,240,.45); box-shadow: none; }
   .link { background: none; border: none; font: inherit; font-size: 16px; letter-spacing: .12em; color: #c8c8ec; cursor: pointer; padding: 10px; text-decoration: underline; text-underline-offset: 5px; }
 
-  /* 星の空（どの画面にも） */
-  #sora { position: fixed; inset: 0; z-index: 0; }
+  /* 星の空（どの画面にも）。奥＝星雲と天の川（一度だけ描いた絵が、ゆっくりただよう）／手前＝またたく星 */
+  #sora-kumo { position: fixed; left: -9%; top: -9%; width: 118%; height: 118%; z-index: 0; opacity: 0; transition: opacity 2.4s; animation: kumo 110s ease-in-out infinite alternate; }
+  #sora-kumo.on { opacity: 1; }
+  @keyframes kumo { from { transform: translate(-3%, 2.4%) scale(1); } to { transform: translate(3%, -2.4%) scale(1.06); } }
+  #sora { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
 
   /* 入口 */
   #iriguchi { z-index: 2; }
   #iriguchi .naka { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 30px 24px calc(30px + env(safe-area-inset-bottom)); text-align: center; gap: 10px; }
-  #i-hi { font-size: 18px; letter-spacing: .2em; color: #c8c8ec; }
+  #iriguchi .naka > * { text-shadow: 0 0 12px rgba(4,4,15,.9), 0 0 3px rgba(4,4,15,.8); }
+  #i-hi { font-size: 18px; letter-spacing: .2em; color: #d6d6f2; }
   #i-title { font-size: clamp(30px, 9vw, 40px); letter-spacing: .3em; text-indent: .3em; margin: 6px 0 2px; font-weight: normal; }
-  #i-hikari { width: 120px; height: 120px; border-radius: 50%; margin: 26px auto;
-    background: radial-gradient(circle, #fff 0%, rgba(var(--gc), .9) 20%, rgba(var(--gc), .25) 48%, transparent 70%);
+  #i-hikari { position: relative; flex: none; width: 128px; height: 128px; border-radius: 50%; margin: 24px auto; mix-blend-mode: screen;
+    background: radial-gradient(circle, #fff 0%, #fff 7%, rgba(var(--gc), .95) 17%, rgba(var(--gc), .38) 32%, rgba(var(--gc), .12) 50%, transparent 68%);
     animation: i-iki 6s ease-in-out infinite; }
+  #i-hikari::before { content: ''; position: absolute; inset: -46%; border-radius: 50%;   /* 光の筋 */
+    background: repeating-conic-gradient(from 0deg, rgba(var(--gc), 0) 0deg, rgba(var(--gc), .34) 5deg, rgba(var(--gc), 0) 11deg, rgba(var(--gc), 0) 22.5deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 9%, #000 20%, transparent 68%); mask-image: radial-gradient(circle, transparent 9%, #000 20%, transparent 68%);
+    animation: i-mawaru 80s linear infinite; }
+  #i-hikari::after { content: ''; position: absolute; inset: 1%; border-radius: 50%; border: 1px solid rgba(var(--gc), .5); box-shadow: 0 0 16px rgba(var(--gc), .45), inset 0 0 16px rgba(var(--gc), .3); }
+  @keyframes i-mawaru { to { transform: rotate(360deg); } }
   @keyframes i-iki { 0%, 100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.1); opacity: 1; } }
   #i-msg { font-size: 19px; letter-spacing: .14em; line-height: 1.9; margin-bottom: 22px; }
   #i-kyou { display: none; width: min(62vw, 260px); aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; margin: 10px auto 18px;
@@ -43,11 +60,11 @@
   .i-btns { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
   /* お参り（顕現と呼吸） */
-  #omairi { z-index: 3; background: #04040f; }
+  #omairi { z-index: 3; }   /* 神様は、星の空のなかから現れる */
   #o-back { position: absolute; inset: -8%; background-size: cover; background-position: center; filter: blur(34px) brightness(.38); opacity: 0; transition: opacity 3s; }
   #o-img { position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; width: 100%; max-width: 560px; max-height: 78%; object-fit: contain; opacity: 0;
-    -webkit-mask-image: radial-gradient(ellipse 58% 54% at 50% 50%, #000 58%, transparent 100%);
-            mask-image: radial-gradient(ellipse 58% 54% at 50% 50%, #000 58%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 56% 49.6% at 50% 50%, #000 56%, transparent 100%);
+            mask-image: radial-gradient(ellipse 56% 49.6% at 50% 50%, #000 56%, transparent 100%);
     transition: opacity 3.2s, filter 3.2s; filter: brightness(2.2) blur(10px); transform-origin: 50% 55%; }
   #omairi.arawa #o-back { opacity: 1; }
   #omairi.arawa #o-img { opacity: 1; filter: none; }
@@ -59,7 +76,8 @@
     border: 2px solid rgba(var(--gc), .55); box-shadow: 0 0 30px rgba(var(--gc), .35), inset 0 0 30px rgba(var(--gc), .2); opacity: 0; transition: opacity 2s; }
   #omairi.iki #o-wa { opacity: 1; }
   #o-ui { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 20px calc(24px + env(safe-area-inset-bottom)); text-align: center;
-    background: linear-gradient(to top, rgba(4,4,15,.94) 40%, rgba(4,4,15,0)); }
+    background: linear-gradient(to top, rgba(4,4,15,.94) 40%, rgba(4,4,15,0)); opacity: 0; transition: opacity 2.6s; }
+  #omairi.arawa #o-ui { opacity: 1; }
   #o-mei { font-size: 16px; letter-spacing: .3em; text-indent: .3em; color: rgb(var(--gc)); min-height: 22px; opacity: 0; transition: opacity 2s; }
   #o-name { font-size: clamp(24px, 7vw, 30px); letter-spacing: .3em; text-indent: .3em; margin: 6px 0; text-shadow: 0 0 18px rgba(var(--gc), .9); opacity: 0; transition: opacity 2s; }
   #o-mine { font-size: 16px; letter-spacing: .14em; color: #ffe09e; min-height: 22px; opacity: 0; transition: opacity 2s; }
@@ -75,7 +93,7 @@
   #omairi.iki #o-yameru { opacity: 1; pointer-events: auto; }
 
   /* 御守 */
-  #omamori { z-index: 4; background: rgba(4,4,15,.6); }
+  #omamori { z-index: 4; background: rgba(4,4,15,.34); }
   #omamori .naka { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
     padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
   #m-card { height: min(64vh, 150vw); aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; border: 1px solid rgba(var(--gc), .7);
@@ -85,14 +103,17 @@
   .m-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
   /* 御守帳 */
-  #techo { z-index: 5; background: rgba(4,4,15,.94); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #techo { z-index: 5; background: rgba(4,4,15,.62); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #techo h2 { font-weight: normal; font-size: 26px; letter-spacing: .3em; text-indent: .3em; text-align: center; margin: 30px 0 6px; }
-  #t-kazu { text-align: center; font-size: 16px; letter-spacing: .12em; color: #c8c8ec; margin-bottom: 18px; }
+  #t-kazu { text-align: center; font-size: 16px; letter-spacing: .12em; line-height: 1.9; color: #d6d6f2; margin-bottom: 18px; }
+  #t-kazu small { font-size: 14px; color: #b4b4d8; }
   #t-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 14px; max-width: 560px; margin: 0 auto; }
   .t-k { position: relative; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background-size: cover; background-position: center 30%; cursor: pointer;
     border: 1px solid rgba(200,200,240,.3); }
   .t-k span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 4px 6px; text-align: center; font-size: 14px; letter-spacing: .04em;
     background: linear-gradient(to top, rgba(4,4,15,.92) 45%, rgba(4,4,15,0)); }
+  .t-k.toku { border: 2px solid #e8bc62 !important; box-shadow: 0 0 14px rgba(255,200,100,.45); }
+  .t-k b { position: absolute; top: 6px; right: 6px; padding: 4px 3px; border-radius: 3px; background: #c8281e; color: #fff1dc; font-size: 13px; line-height: 1.12; writing-mode: vertical-rl; letter-spacing: .04em; }
   #t-nashi { text-align: center; font-size: 17px; line-height: 2; color: #c8c8ec; padding: 30px 20px; }
   .t-btns { text-align: center; padding: 24px 0 calc(34px + env(safe-area-inset-bottom)); }
 
@@ -102,10 +123,13 @@
     color: #f4f2ff; background: rgba(20,20,48,.8); border: 1px solid rgba(var(--gc), .7); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
   #oto.on { display: block; }
 
-  @media (prefers-reduced-motion: reduce) { #i-hikari { animation: none; } }
+  @media (min-width: 560px) { #o-img { -webkit-mask-image: radial-gradient(ellipse 49.6% 49.6% at 50% 50%, #000 56%, transparent 100%); mask-image: radial-gradient(ellipse 49.6% 49.6% at 50% 50%, #000 56%, transparent 100%); } }
+  @media (max-height: 600px) { #i-hikari { width: 104px; height: 104px; margin: 14px auto; } #i-msg { margin-bottom: 12px; } }
+  @media (prefers-reduced-motion: reduce) { #i-hikari, #i-hikari::before, #sora-kumo { animation: none; } }
 </style>
 </head>
 <body>
+<canvas id="sora-kumo"></canvas>
 <canvas id="sora"></canvas>
 <button id="oto" type="button">音を止める</button>
 
@@ -254,25 +278,170 @@
     try { const s = JSON.parse(localStorage.getItem('hoshi-no-yashiro')); return s && s.guardian ? +s.guardian : 0; } catch { return 0; }
   }
 
-  // ===== 星の空 =====
+  const om = document.getElementById('omairi');
+  let matsuriNow = null;   // 今日が特別な日なら、その日
+
+  // ===== 星の空（2026-12-26 星の社の新しい空にそろえた） =====
+  // 奥の星雲と天の川は、はじめに一度だけ描いて、あとはその一枚がただよう（毎フレームは軽い）。雲の形は日ごとにちがい、その日の神様の色がほんのり差す。
+  // WebGL が使えない端末では、奥の絵を出さず、星だけの空になる
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;   // 動きを減らす設定の人には、またたき・流れ星・舞うものを出さない
+  const tane = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };   // いつも同じ場所に置くための乱数
+  const OBI = [.5, -.866];   // 天の川の流れる向き（左下から右上へ）
+  function kumoEgaku(iro, n) {
+    const el = document.getElementById('sora-kumo');
+    const as = innerWidth / innerHeight, H = Math.min(1500, Math.round(Math.min(innerHeight * 1.18 * Math.min(devicePixelRatio || 1, 2), 1300 / Math.max(as, .6)))), W = Math.round(H * as);
+    const gc = document.createElement('canvas');
+    gc.width = W; gc.height = H;
+    const gl = gc.getContext('webgl', { antialias: false, preserveDrawingBuffer: true });
+    if (!gl) return;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; varying vec2 v; void main(){ v = a * .5; gl_Position = vec4(a, 0., 1.); }'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `
+      precision highp float; varying vec2 v; uniform vec2 ooki, zure; uniform vec3 kami;
+      float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.0-15.0)+10.0);
+        return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float a = .5, s = 0.; mat2 r = mat2(.8,.6,-.6,.8);
+        for (int i = 0; i < 6; i++) { s += a * n(p); p = r * p * 2.03 + 17.1; a *= .5; } return s; }
+      void main(){
+        vec2 q = v * ooki, p = q + zure, d = vec2(.5, .866);
+        float al = dot(p, d), ac = dot(q, vec2(d.y, -d.x));
+        vec2 w = vec2(fbm(p * 1.3 + 3.), fbm(p * 1.3 + 31.));
+        float f1 = fbm(p * 2.1 + w * 1.7), f2 = fbm(p * 3.6 - w * 1.4 + 9.);
+        float c = ac + (w.x - .5) * .55;
+        float band = exp(-c * c / .20), heart = exp(-c * c / .035) * smoothstep(.2, .75, fbm(vec2(al * .9, 4.)) + .15);
+        float dust = smoothstep(.46, .70, fbm(p * 2.8 + w * 2.2 + 50.)) * exp(-c * c / .06);
+        vec3 col = vec3(.030, .036, .125) * (.5 + f1);
+        col += vec3(.20, .22, .42) * band * pow(f1, 1.5) * 1.5;
+        col += mix(vec3(.52, .40, .34), kami, .35) * heart * f2 * .62;
+        col += vec3(.34, .10, .44) * pow(smoothstep(.40, .82, f2), 1.3) * (.22 + band) * .85;
+        col += vec3(.03, .27, .36) * pow(smoothstep(.44, .84, fbm(p * 1.7 + 70. + w)), 1.2) * .6;
+        col += kami * pow(smoothstep(.40, .80, fbm(p * 1.9 + 120. + w * 1.3)), 1.3) * (.30 + band) * .62;   // その日の神様の色の雲
+        col *= 1. - dust * .72;
+        col = mix(vec3(dot(col, vec3(.3, .5, .2))), col, .92);
+        float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5;   // なだらかな変わり目が縞に見えないように
+        gl_FragColor = vec4(col * .66 + g / 180., 1.);
+      }`));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
+    gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
+    const u = (k) => gl.getUniformLocation(pr, k), rgb = kin(iro).split(',').map(x => x / 255), mx = Math.max(...rgb), mn = Math.min(...rgb);
+    gl.uniform2f(u('ooki'), 3.1 * as, 3.1);
+    gl.uniform2f(u('zure'), tane(n, 1) * 9, tane(n, 2) * 9);
+    gl.uniform3f(u('kami'), ...rgb.map(x => Math.pow((x - mn * .55) / (mx - mn * .55), 1.5) * .5));   // 淡い色も、雲にして色と分かるように
+    gl.viewport(0, 0, W, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    el.width = W; el.height = H;
+    el.getContext('2d').drawImage(gc, 0, 0);
+    const ex = gl.getExtension('WEBGL_lose_context');   // 描き終えたら、すぐ返す
+    if (ex) ex.loseContext();
+    el.classList.add('on');
+  }
   const sora = document.getElementById('sora'), sc = sora.getContext('2d');
-  let hoshi = [];
-  function soraSize() {
-    const r = Math.min(devicePixelRatio || 1, 2);
-    sora.width = innerWidth * r; sora.height = innerHeight * r;
-    hoshi = Array.from({ length: Math.round(innerWidth * innerHeight / 3200) }, () => ({
-      x: Math.random() * sora.width, y: Math.random() * sora.height, s: (Math.random() * 1.3 + .3) * r, p: Math.random() * 6.3, v: .4 + Math.random() * .9 }));
-  }
-  function soraDraw(t) {
-    sc.fillStyle = '#04040f'; sc.fillRect(0, 0, sora.width, sora.height);
-    for (const h of hoshi) {
-      sc.globalAlpha = .35 + .45 * (0.5 + 0.5 * Math.sin(t / 1000 * h.v + h.p));
-      sc.fillStyle = '#e8e6ff'; sc.fillRect(h.x, h.y, h.s, h.s);
+  const hikariKeep = {};
+  function hikariE(iro, juji) {   // 星の光の絵（色ごとに一度だけ描く）
+    const key = iro + juji;
+    if (hikariKeep[key]) return hikariKeep[key];
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = 96;
+    const m = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    m.addColorStop(0, '#fff'); m.addColorStop(.06, '#fff'); m.addColorStop(.13, 'rgba(' + iro + ',.85)'); m.addColorStop(.32, 'rgba(' + iro + ',.2)'); m.addColorStop(.7, 'rgba(' + iro + ',.04)'); m.addColorStop(1, 'rgba(' + iro + ',0)');
+    g.fillStyle = m; g.fillRect(0, 0, 96, 96);
+    if (juji) for (const a of [0, Math.PI / 2]) {   // 十字の光芒
+      g.save(); g.translate(48, 48); g.rotate(a);
+      const l = g.createLinearGradient(-46, 0, 46, 0);
+      l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = l; g.beginPath(); g.moveTo(-46, 0); g.lineTo(0, -1.5); g.lineTo(46, 0); g.lineTo(0, 1.5); g.fill();
+      g.restore();
     }
-    sc.globalAlpha = 1;
-    requestAnimationFrame(soraDraw);
+    return (hikariKeep[key] = c);
   }
-  addEventListener('resize', soraSize); soraSize(); requestAnimationFrame(soraDraw);
+  const HOSHI_IRO = ['255,255,255', '255,255,255', '207,220,255', '180,200,255', '255,232,196', '255,207,160', '230,212,255'];
+  let hoshi = [], mine = [], sr = 1;
+  const obiXY = (al, ac) => [sora.width / 2 + al * OBI[0] - ac * OBI[1], sora.height / 2 + al * OBI[1] + ac * OBI[0]];
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  function soraSize() {
+    sr = Math.min(devicePixelRatio || 1, 2);
+    sora.width = innerWidth * sr; sora.height = innerHeight * sr;
+    const W = sora.width, H = sora.height, L = Math.hypot(W, H), N = Math.min(620, Math.round(innerWidth * innerHeight / 720));
+    hoshi = Array.from({ length: N }, (_, i) => {
+      const big = i < N * .035, oku = () => i % 2 ? obiXY((Math.random() - .5) * L, gauss() * Math.min(W, H) * .42) : [Math.random() * W, Math.random() * H];
+      let [x, y] = oku();
+      if (big) for (let k = 0; k < 30 && (x < 0 || x > W || y < 0 || y > H || (Math.abs(x / W - .5) < .37 && y > H * .13 && y < H * .87)); k++) [x, y] = oku();   // 大きな星は、字の上に重ねない
+      const s = big ? 13 + Math.random() * 13 : Math.random() < .1 ? 1.7 + Math.random() * .6 : .7 + Math.random() * .7;
+      const c = HOSHI_IRO[Math.floor(Math.random() * HOSHI_IRO.length)];
+      return { x, y, s: s * sr, big, c: big ? hikariE(c, i % 2 === 0) : 'rgb(' + c + ')', p: Math.random() * 6.3, v: .5 + Math.random() * 1.5 };
+    });
+    mineSize();
+  }
+  // いただいた御守の星: 御守一枚ごとに、天の川に、その神様の色の星がひとつ灯る（場所はいつも同じ。いちばん新しい星だけ、十字に光る）
+  function mineSize() {
+    const L = Math.hypot(sora.width, sora.height), S = Math.min(sora.width, sora.height), days = Object.keys(save.days).filter(d => KAMI[save.days[d].id]).sort().slice(-600);
+    mine = days.map((d, i) => {
+      const n = nichisuu(d), [x, y] = obiXY((tane(n, 3) - .5) * L * .92, (tane(n, 4) + tane(n, 5) + tane(n, 6) - 1.5) * S * .36), last = i === days.length - 1;
+      return { x, y, s: (last ? 34 : 17 + tane(n, 7) * 8) * sr, c: hikariE(KAMI[save.days[d].id].color, last), p: tane(n, 8) * 6.3, last };
+    });
+  }
+  // 特別な日だけ、空に舞うもの（雪・金箔・花びら・のぼる灯）
+  const MAAU = {
+    yuki: { n: 46, e: (x) => moya(x, 32, 32, 30, '255,255,255', 1), s: [3, 9], v: [.035, .05], yure: .02 },
+    kin: { n: 30, e: (x) => { const g = x.createLinearGradient(8, 8, 56, 56); g.addColorStop(0, '#fff3c4'); g.addColorStop(.5, '#e8b24a'); g.addColorStop(1, '#b97b26'); kata2(x, [[10, 24], [38, 8], [56, 36], [24, 54]], g); }, s: [3, 6], v: [.028, .04], yure: .03, mawaru: 1 },
+    ume: { n: 26, e: (x) => hanabira(x, 32, 32, 27, 0, '255,130,160', 1), s: [5, 9], v: [.035, .05], yure: .05, mawaru: 1 },
+    momo: { n: 28, e: (x) => hanabira(x, 32, 32, 27, 0, '255,176,206', 1), s: [5, 10], v: [.03, .05], yure: .05, mawaru: 1 },
+    tomoshibi: { n: 26, e: (x) => { moya(x, 32, 32, 31, '255,170,80', .9); moya(x, 32, 32, 11, '255,244,200', 1); }, s: [6, 13], v: [-.02, -.03], yure: .015 },
+    hoshi: { n: 0 },
+  };
+  let maau = null;
+  function maauDraw(t) {
+    if (!maau) { const d = matsuriNow && MAAU[matsuriNow.maau]; maau = d && d.n ? { ...d, e: e(64, 64, d.e) } : { n: 0 }; }
+    for (let i = 0; i < maau.n; i++) {
+      const q = (k) => tane(i, 60 + k), v = maau.v[0] + q(1) * maau.v[1], u = (((q(2) + t / 1000 * v) % 1) + 1) % 1, s = (maau.s[0] + Math.pow(q(3), 2) * maau.s[1]) * sr;
+      const x = (q(4) + Math.sin(t / 1000 * (.3 + q(5) * .5) + q(6) * 6.3) * maau.yure + u * .06) * sora.width, y = (u * 1.1 - .05) * sora.height;
+      sc.globalAlpha = (.45 + q(7) * .5) * Math.min(1, u * 6, (1 - u) * 6);
+      sc.save(); sc.translate(x, y);
+      if (maau.mawaru) { const a = t / 1000 * (.4 + q(8)) + q(9) * 6.3; sc.rotate(a); sc.scale(1, .35 + .65 * Math.abs(Math.sin(a * 1.3))); }   // ひらひらと、うらがえる
+      sc.drawImage(maau.e, -s, -s, s * 2, s * 2);
+      sc.restore();
+    }
+  }
+  const nagare = { t: 1, wait: 4, x: 0, y: 0, dx: 0, dy: 0 };   // 流れ星。入口と御守帳で、ときどきひとすじ
+  function nagareDraw(dt) {
+    if (nagare.t >= 1) {
+      nagare.wait -= dt;
+      if (nagare.wait > 0 || om.classList.contains('in')) return;
+      const s = Math.random() < .5 ? -1 : 1, W = sora.width, H = sora.height;
+      Object.assign(nagare, { t: 0, wait: matsuriNow && matsuriNow.maau === 'hoshi' ? 1.5 + Math.random() * 3 : 8 + Math.random() * 9, x: W * (.5 + s * (.1 + Math.random() * .4)), y: H * (.04 + Math.random() * .3), dx: -s * (.7 + Math.random() * .4), dy: .4 + Math.random() * .4 });
+    }
+    nagare.t += dt / 1.1;
+    const u = Math.min(1, nagare.t), k = Math.hypot(sora.width, sora.height) * .5, l = Math.min(1, u * 3) * .3, x = nagare.x + nagare.dx * k * u, y = nagare.y + nagare.dy * k * u;
+    const g = sc.createLinearGradient(x, y, x - nagare.dx * k * l, y - nagare.dy * k * l);
+    g.addColorStop(0, 'rgba(255,250,235,.95)'); g.addColorStop(.25, 'rgba(170,200,255,.45)'); g.addColorStop(1, 'rgba(120,160,255,0)');
+    sc.globalAlpha = Math.min(1, u * 6) * Math.min(1, (1 - u) * 2.5);
+    sc.strokeStyle = g; sc.lineWidth = 1.7 * sr; sc.lineCap = 'round';
+    sc.beginPath(); sc.moveTo(x, y); sc.lineTo(x - nagare.dx * k * l, y - nagare.dy * k * l); sc.stroke();
+  }
+  let soraT = 0;
+  function soraDraw(t) {
+    requestAnimationFrame(soraDraw);
+    const dt = Math.min(.1, (t - soraT) / 1000 || 0);
+    soraT = t;
+    if (om.classList.contains('iki')) return;   // 呼吸のあいだは、お姿のうしろに隠れているので描かない
+    sc.clearRect(0, 0, sora.width, sora.height);
+    const ma = (v, p, f) => calm ? 1 - f / 2 : 1 - f * (.5 + .5 * Math.sin(t / 1000 * v + p));
+    for (const h of hoshi) {
+      sc.globalAlpha = (h.big ? .9 : .82) * ma(h.v, h.p, h.big ? .35 : .6);
+      if (h.big) sc.drawImage(h.c, h.x - h.s, h.y - h.s, h.s * 2, h.s * 2);
+      else { sc.fillStyle = h.c; sc.fillRect(h.x, h.y, h.s, h.s); }
+    }
+    for (const h of mine) { const m = ma(h.last ? 1.4 : .8, h.p, .3); sc.globalAlpha = m; sc.drawImage(h.c, h.x - h.s, h.y - h.s, h.s * 2, h.s * 2); }
+    if (!calm) { nagareDraw(dt); maauDraw(t); }
+    sc.globalAlpha = 1;
+  }
 
   // ===== 画面の切りかえ =====
   function show(id) {
@@ -281,7 +450,11 @@
       else if (el.classList.contains('on')) { el.classList.remove('in'); const e2 = el; setTimeout(() => { if (!e2.classList.contains('in')) e2.classList.remove('on'); }, 1400); }
     }
   }
-  function setColor(c) { document.body.style.setProperty('--gc', c); }
+  const kin = (c) => {   // 黄みの強い金は、夜の空の上でうぐいす色ににごって見えるので、すこし赤みへ
+    const [r, g, b] = c.split(',').map(Number);
+    return r > 225 && g > r * .74 && b < r * .5 ? r + ',' + Math.round(g * .92) + ',' + b : c;
+  };
+  function setColor(c) { document.body.style.setProperty('--gc', kin(c)); }
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   function loadImg(src) { const i = new Image(); i.src = src; return i.decode().then(() => i); }
 
@@ -331,6 +504,255 @@
     document.getElementById('oto').textContent = otoOn ? '音を止める' : '音を鳴らす';
   });
 
+  // ===== 特別な日の御守（2026-12-26） =====
+  // 一年に八つの特別な日（星の社の「特別な夜」と同じ日）は、金の縁・金砂子・その日の飾り・朱印のついた一枚になる。神様とことばは、ふだんと同じめぐり
+  // 飾りの絵（鶴・鐘・うさぎ・すすき・笹・福）は、星の社の SHIRUSHI・FUKU の写し
+  const JUGOYA = '0925 0915 1003 0922 0912 1001 0919 0908 0927 0916 1004 0924 0913 1002 0921 0910 0928 0917 1005 0925 0915 1004 0922 0911 0930'.split(' ');   // 2026年から2050年の、中秋の名月
+  const MATSURI = [
+    { id: 'oomisoka', hi: '大晦日', maau: 'yuki', aru: () => ['1231', '1231'] },
+    { id: 'ganjitsu', hi: '元日', maau: 'kin', aru: () => ['0101', '0101'] },
+    { id: 'ganjitsu', hi: 'お正月', in: '正月', maau: 'kin', aru: () => ['0102', '0103'] },
+    { id: 'setsubun', hi: '節分', maau: 'ume', aru: (y) => y % 4 === 1 ? ['0202', '0202'] : ['0203', '0203'] },
+    { id: 'momo', hi: 'ひな祭り', in: '桃花', maau: 'momo', aru: () => ['0303', '0303'] },
+    { id: 'tanabata', hi: '七夕', maau: 'hoshi', aru: () => ['0707', '0707'] },
+    { id: 'obon', hi: 'お盆', in: '灯籠', maau: 'tomoshibi', aru: () => ['0813', '0816'] },
+    { id: 'jugoya', hi: '十五夜', maau: 'hoshi', aru: (y) => { const d = JUGOYA[y - 2026]; return d ? [d, d] : ['x', 'x']; } },
+    { id: 'toji', hi: '冬至', maau: 'kin', aru: (y) => y % 4 === 0 ? ['1221', '1221'] : ['1222', '1222'] },
+  ];
+  function matsuriOf(ymd) {
+    const y = +ymd.slice(0, 4), md = ymd.slice(5).replace('-', '');
+    return MATSURI.find(m => { const [a, b] = m.aru(y); return a <= md && md <= b; }) || null;
+  }
+  const FUKU = [[[-.33, .47], [-.24, .385]], [[-.47, .27], [-.13, .27], [-.20, .14], [-.32, .01], [-.49, -.10]], [[-.28, .05], [-.28, -.49]], [[-.20, .05], [-.11, -.06]],
+    [[-.03, .445], [.48, .445]], [[.06, .315], [.06, .115]], [[.06, .315], [.40, .315], [.40, .115]], [[.06, .115], [.40, .115]],
+    [[-.01, -.02], [-.01, -.49]], [[-.01, -.02], [.47, -.02], [.47, -.49]], [[.23, -.02], [.23, -.47]], [[-.01, -.25], [.47, -.25]], [[-.01, -.475], [.47, -.475]]];
+  function fudeAto(K, u) {   // u: 0〜1。[x, y, 太さの半分, 横向きx, 横向きy]
+    let L = 0; const D = []; for (let j = 1; j < K.length; j++) { const d = Math.hypot(K[j][0] - K[j-1][0], K[j][1] - K[j-1][1]); D.push(d); L += d; }
+    let s = u * L, j = 0; while (j < D.length - 1 && s > D[j]) s -= D[j++];
+    const f = s / D[j], dx = (K[j+1][0] - K[j][0]) / D[j], dy = (K[j+1][1] - K[j][1]) / D[j], x = K[j][0] + (K[j+1][0] - K[j][0]) * f, y = K[j][1] + (K[j+1][1] - K[j][1]) * f;
+    const yoko = Math.abs(dx) > Math.abs(dy) * 3, w = (yoko ? .021 : .031) * (.86 + .34 * Math.pow(Math.abs(u * 2 - 1), 3)) * (K.length > 4 && u > .55 ? 1.25 - (u - .55) * 1.7 : 1);
+    return [x, y + x * .05, w, -dy, dx];
+  }
+
+  const e = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+  const moya = (x, cx, cy, r, c, a) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(' + c + ',' + a + ')'); g.addColorStop(.5, 'rgba(' + c + ',' + a * .3 + ')'); g.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+  const kata2 = (x, p, c) => { x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = c; x.fill(); };
+  const KAZARI = {
+    tancho: () => e(1024, 768, (x) => {   // 丹頂鶴。上の段＝ひろげた翼（左が付け根・上が前）、下の段＝からだ（左を向く）
+      const hane = (bx, by, r, L, w, c, e) => { x.save(); x.translate(bx, by); x.rotate(r); x.beginPath(); x.moveTo(-w * .32, 0); x.bezierCurveTo(-w * .6, L * .45, -w * .55, L * .86, 0, L); x.bezierCurveTo(w * .55, L * .9, w * .55, L * .4, w * .32, 0); x.closePath(); x.fillStyle = c; x.fill(); x.strokeStyle = e; x.lineWidth = 2; x.stroke(); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, L * .93); x.globalAlpha = .5; x.stroke(); x.restore(); };
+      const mae = (s) => 92 - 58 * Math.sin(Math.PI * Math.min(1, s / .92) * .9);   // 翼の前のふち
+      for (let i = 0; i < 10; i++) { const f = i / 9, s = .665 - f * .17; hane(s * 1024, mae(s) + 20, -(1.40 - f * 1.02), 372 - Math.abs(f - .35) * 90, 40, i % 2 ? '#f7f5ff' : '#ffffff', '#b9b2d0'); }   // 風切り羽（白）
+      for (let i = 0; i < 17; i++) { const f = i / 16, s = .50 - f * .475; hane(s * 1024, mae(s) + 56, -.34 + f * .30, 300 + 60 * f * f - 30 * Math.sin(f * 3), 44, i % 2 ? '#1b1722' : '#120f18', '#4a4258'); }   // 次列の風切り羽（黒）
+      for (const [n, dy, L, w] of [[17, 40, 158, 46], [18, 26, 104, 40], [19, 12, 62, 34]]) for (let i = 0; i < n; i++) { const f = i / (n - 1), s = .63 - f * .61; hane(s * 1024, mae(s) + dy, -.62 + f * .56, L * (1 - .25 * (1 - f)), w, i % 2 ? '#ffffff' : '#f3f0fb', '#cfc9e0'); }   // 雨おおい（白）
+      x.strokeStyle = '#fff'; x.lineWidth = 26; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i <= 30; i++) { const s = .012 + i / 30 * .66; x.lineTo(s * 1024, mae(s) + 14); } x.stroke();
+      // からだ
+      x.save(); x.translate(0, 512);
+      x.strokeStyle = '#3a3440'; x.lineCap = 'round'; for (const d of [0, 9]) { x.lineWidth = 7; x.beginPath(); x.moveTo(620, 146 + d); x.quadraticCurveTo(800, 150 + d, 940, 138 + d); x.stroke(); x.lineWidth = 4; for (const e of [-7, 0, 7]) { x.beginPath(); x.moveTo(940, 138 + d); x.lineTo(1008, 134 + d + e); x.stroke(); } }
+      for (let i = 0; i < 6; i++) hane(610, 118 + i * 9, -1.62 + i * .05, 128 - i * 7, 30, '#ffffff', '#cfc9e0');   // 尾
+      const g = x.createLinearGradient(0, 84, 0, 200); g.addColorStop(0, '#ffffff'); g.addColorStop(.55, '#f6f2fc'); g.addColorStop(1, '#b8aecb');
+      x.fillStyle = g; x.beginPath(); x.moveTo(300, 122); x.bezierCurveTo(380, 80, 540, 88, 670, 128); x.bezierCurveTo(610, 182, 470, 206, 380, 186); x.bezierCurveTo(330, 174, 300, 156, 300, 122); x.fill();
+      x.fillStyle = '#16121c'; x.beginPath(); x.moveTo(352, 116); x.bezierCurveTo(280, 112, 190, 86, 116, 80); x.lineTo(96, 100); x.bezierCurveTo(180, 112, 262, 150, 344, 164); x.bezierCurveTo(372, 150, 372, 126, 352, 116); x.fill();   // 首（黒）
+      x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(352, 113); x.bezierCurveTo(280, 108, 190, 80, 118, 74); x.bezierCurveTo(108, 82, 112, 88, 124, 89); x.bezierCurveTo(200, 98, 270, 122, 340, 128); x.fill();   // うなじ（白）
+      x.fillStyle = '#f4f0fa'; x.beginPath(); x.ellipse(110, 88, 24, 14, .12, 0, 7); x.fill(); x.fillStyle = '#16121c'; x.beginPath(); x.ellipse(98, 95, 17, 9, .1, 0, 7); x.fill();
+      x.fillStyle = '#ee1c2e'; x.beginPath(); x.ellipse(105, 77, 18, 7.5, .1, 0, 7); x.fill(); x.fillStyle = '#b9a878'; kata2(x, [[88, 86], [86, 100], [12, 104]], '#b9a878'); x.fillStyle = '#fff'; x.beginPath(); x.arc(99, 89, 2.6, 0, 7); x.fill();
+      x.restore(); }),
+    kane: () => e(192, 256, (x) => {   // 梵鐘
+      const g = x.createLinearGradient(30, 0, 162, 0); g.addColorStop(0, '#3a2408'); g.addColorStop(.28, '#e8b458'); g.addColorStop(.42, '#fff0c0'); g.addColorStop(.6, '#b47a2c'); g.addColorStop(1, '#2c1a06');
+      x.strokeStyle = '#d8a24a'; x.lineWidth = 9; x.beginPath(); x.arc(96, 22, 15, Math.PI, 0); x.stroke(); x.beginPath(); x.moveTo(52, 62); x.bezierCurveTo(54, 24, 138, 24, 140, 62); x.bezierCurveTo(146, 130, 150, 190, 164, 238); x.lineTo(28, 238); x.bezierCurveTo(42, 190, 46, 130, 52, 62); x.fillStyle = g; x.fill();
+      x.strokeStyle = 'rgba(50,28,4,.75)'; x.lineWidth = 3; for (const y of [66, 118, 126, 184, 192, 226]) { const w = 44 + (y - 60) * .12 + Math.max(0, y - 180) * .16; x.beginPath(); x.moveTo(96 - w, y); x.lineTo(96 + w, y); x.stroke(); }
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) if (c !== 2 && c !== 3) moya(x, 62 + c * 13.6, 78 + r * 14, 5, '255,236,180', .9);
+      moya(x, 96, 188, 15, '255,240,190', 1); }),
+    usagi: () => e(128, 128, (x) => {   // 月の、うさぎと臼
+      x.fillStyle = '#fff'; const el = (a, b, c, d, r) => { x.beginPath(); x.ellipse(a, b, c, d, r || 0, 0, 7); x.fill(); };
+      el(48, 76, 15, 19, .25); el(54, 52, 10, 9); el(47, 33, 4, 14, -.22); el(57, 32, 4, 14, .12); el(38, 94, 13, 6, .1); el(62, 70, 9, 3.6, -.5); el(34, 82, 5, 5);
+      x.lineWidth = 6; x.lineCap = 'round'; x.strokeStyle = '#fff'; x.beginPath(); x.moveTo(70, 34); x.lineTo(80, 78); x.stroke(); el(70, 36, 6, 9, -.25); kata2(x, [[68, 80], [98, 80], [92, 100], [74, 100]], '#fff'); el(83, 80, 15, 4); }),
+    susuki: () => e(512, 640, (x) => {   // すすき
+      x.lineCap = 'round';
+      for (let i = 0; i < 15; i++) {
+        const q = (k) => tane(i, 40 + k), bx = 110 + q(1) * 200, tx = bx + (q(2) - .28) * 260, ty = 60 + q(3) * 230, cx = bx + (tx - bx) * .2, cy = ty + 60, li = .45 + q(4) * .5;
+        x.strokeStyle = 'rgba(190,150,80,' + li * .8 + ')'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, 640); x.quadraticCurveTo(cx, cy, tx, ty); x.stroke();
+        const dir = tx > bx ? 1 : -1;
+        for (let j = 0; j < 90; j++) { const u = tane(j, i + 3), v = 1 - u * .3, px = (1 - v) * (1 - v) * bx + 2 * (1 - v) * v * cx + v * v * tx, py = (1 - v) * (1 - v) * 640 + 2 * (1 - v) * v * cy + v * v * ty, L = 26 + tane(j, i + 9) * 46; x.strokeStyle = 'rgba(' + (tane(j, i) > .5 ? '255,236,190' : '236,200,130') + ',' + li * .5 + ')'; x.lineWidth = 1.7; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + dir * L * .55, py - 6, px + dir * L, py + L * .45); x.stroke(); }
+      } }),
+    sasa: () => e(512, 512, (x) => {   // 笹
+      x.lineCap = 'round';
+      const ha = (a, b, r, L, c) => { x.save(); x.translate(a, b); x.rotate(r); x.fillStyle = c; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(L * .4, -L * .13, L, 0); x.quadraticCurveTo(L * .4, L * .13, 0, 0); x.fill(); x.restore(); };
+      const eda = (P, n, s) => { x.strokeStyle = 'rgba(120,190,110,.8)'; x.lineWidth = 5; x.beginPath(); x.moveTo(P[0], P[1]); x.quadraticCurveTo(P[2], P[3], P[4], P[5]); x.stroke(); for (let j = 0; j < n; j++) { const v = .12 + j / n * .88, px = (1 - v) * (1 - v) * P[0] + 2 * (1 - v) * v * P[2] + v * v * P[4], py = (1 - v) * (1 - v) * P[1] + 2 * (1 - v) * v * P[3] + v * v * P[5]; for (let k = 0; k < 3; k++) ha(px, py, .5 + k * .55 + (tane(j, s + k) - .5) * .5, 62 + tane(j, s + k + 5) * 42, 'rgba(' + (k === 1 ? '150,226,140' : '78,160,104') + ',' + (.45 + tane(j, s + k + 8) * .35) + ')'); } };
+      eda([0, 40, 230, 30, 400, 190], 9, 1); eda([0, 0, 200, -10, 480, 60], 9, 20); eda([0, 90, 130, 120, 210, 330], 7, 40); }),
+  };
+  const kazariKeep = {};
+  const kazari = (id) => kazariKeep[id] || (kazariKeep[id] = KAZARI[id]());
+  function hana(x, cx, cy, r, rot, c1, c2, togari) {   // 花（togari: 桃のように先がとがる）
+    x.save(); x.translate(cx, cy); x.rotate(rot);
+    x.shadowColor = 'rgba(' + c1 + ',.55)'; x.shadowBlur = r * .5;
+    for (let i = 0; i < 5; i++) {
+      x.save(); x.rotate(i / 5 * 6.28318);
+      const g = x.createRadialGradient(0, 0, r * .1, 0, -r * .5, r);
+      g.addColorStop(0, 'rgb(' + c2 + ')'); g.addColorStop(.45, 'rgb(' + c1 + ')'); g.addColorStop(1, '#fff6f4');
+      x.fillStyle = g; x.beginPath(); x.moveTo(0, 0);
+      if (togari) { x.bezierCurveTo(-r * .62, -r * .3, -r * .5, -r * .86, 0, -r * 1.06); x.bezierCurveTo(r * .5, -r * .86, r * .62, -r * .3, 0, 0); }
+      else { x.bezierCurveTo(-r * .3, -r * .2, -r * .62, -r * .5, -r * .42, -r * .82); x.bezierCurveTo(-r * .24, -r * 1.06, r * .24, -r * 1.06, r * .42, -r * .82); x.bezierCurveTo(r * .62, -r * .5, r * .3, -r * .2, 0, 0); }
+      x.fill(); x.shadowBlur = 0; x.strokeStyle = 'rgba(' + c2 + ',.35)'; x.lineWidth = Math.max(1, r * .025); x.stroke();
+      x.restore();
+    }
+    x.strokeStyle = 'rgba(255,238,190,.95)'; x.fillStyle = '#ffd766'; x.lineWidth = Math.max(1, r * .03);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28318 + .2, l = r * (.3 + tane(i, 3) * .22); x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.stroke(); x.beginPath(); x.arc(Math.cos(a) * l, Math.sin(a) * l, r * .045, 0, 7); x.fill(); }
+    x.restore();
+  }
+  function edaHana(x, P, n, r, c1, c2, togari, s) {   // 花のついた枝
+    const at = (v) => [(1 - v) * (1 - v) * P[0] + 2 * (1 - v) * v * P[2] + v * v * P[4], (1 - v) * (1 - v) * P[1] + 2 * (1 - v) * v * P[3] + v * v * P[5]];
+    x.lineCap = 'round';
+    for (let i = 0; i < 40; i++) { const [a, b] = at(i / 40), [c, d] = at((i + 1) / 40); x.lineWidth = r * (.42 - i / 40 * .32); x.strokeStyle = '#5a3a2a'; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); x.lineWidth *= .3; x.strokeStyle = 'rgba(255,214,150,.55)'; x.beginPath(); x.moveTo(a, b - r * .07); x.lineTo(c, d - r * .07); x.stroke(); }
+    for (let i = 0; i < n; i++) {
+      const v = .1 + (i + .5) / n * .9, [a, b] = at(v), sd = i % 2 ? 1 : -1, L = r * (.7 + tane(i, s) * 1.6), th = sd * (1 + tane(i, s + 1) * .6) + .5, ex = a + Math.cos(th) * L, ey = b + Math.sin(th) * L;
+      x.lineWidth = r * .1; x.strokeStyle = '#6a4632'; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo((a + ex) / 2 + r * .2, (b + ey) / 2, ex, ey); x.stroke();
+      if (tane(i, s + 2) < .28) { moya(x, ex, ey, r * .7, c1, .5); x.fillStyle = 'rgb(' + c1 + ')'; x.beginPath(); x.ellipse(ex, ey, r * .22, r * .3, th + 1.57, 0, 7); x.fill(); }   // つぼみ
+      else hana(x, ex, ey, r * (.62 + tane(i, s + 3) * .45), tane(i, s + 4) * 6, c1, c2, togari);
+    }
+  }
+  function tsuru(x, cx, cy, w, rot, flip, ago) {   // はばたく丹頂鶴。w: からだの長さ／ago: 翼の上げぐあい
+    const im = kazari('tancho'), k = w / 1000;
+    x.save(); x.translate(cx, cy); x.scale(flip ? -k : k, k); x.rotate(rot);
+    const hane = (r, sx, sy, dx, b) => { x.save(); x.translate(430 + dx - 512, 138 - 128); x.rotate(r); x.scale(sx, sy); if (b && 'filter' in x) x.filter = 'brightness(' + b + ')'; x.drawImage(im, 0, 0, 1024, 505, -14, -112, 1024, 505); x.restore(); };
+    hane(-1.05 - ago, .74, .78, 60, .72);
+    x.drawImage(im, 0, 512, 1024, 256, -512, -128, 1024, 256);
+    hane(-.62 - ago, .8, .84, 0, 0);
+    x.restore();
+  }
+  const kinSen = (c, a) => { const g = c.createLinearGradient(0, 0, 1080, 1920); [[0, '#8a5a1a'], [.12, '#ffe9a8'], [.26, '#c98f34'], [.42, '#fff4cc'], [.56, '#b97b26'], [.72, '#ffe49a'], [.86, '#a8701f'], [1, '#ffedb4']].forEach(([p, k]) => g.addColorStop(p, k)); return g; };
+  // 一枚の上にのせる飾り（日ごとに一度だけ描く）
+  const MATSURI_E = {
+    oomisoka(c) {   // 除夜の鐘と、雪
+      for (let i = 1; i < 6; i++) { c.strokeStyle = 'rgba(255,220,140,' + (.42 - i * .06) + ')'; c.lineWidth = 3.4 - i * .4; c.beginPath(); c.arc(192, 250, 100 + i * 62, 0, 7); c.stroke(); }
+      moya(c, 192, 250, 330, '255,190,90', .42);
+      c.strokeStyle = '#b9853a'; c.lineWidth = 9; c.beginPath(); c.moveTo(192, 36); c.lineTo(192, 128); c.stroke();
+      c.drawImage(kazari('kane'), 92, 112, 200, 266);
+      for (let i = 0; i < 150; i++) { const s = 3 + Math.pow(tane(i, 1), 3) * 15; moya(c, tane(i, 2) * 1080, tane(i, 3) * 1880, s * 1.7, '255,255,255', .35 + tane(i, 4) * .5); }
+      for (let i = 0; i < 9; i++) yukiE(c, 90 + tane(i, 5) * 900, [560, 700, 820, 960, 1090, 1230, 640, 1010, 460][i], 26 + tane(i, 7) * 26, tane(i, 8), .85);
+    },
+    ganjitsu(c) {   // 初日の出と、二羽の鶴
+      c.save(); c.shadowColor = 'rgba(255,214,140,.7)'; c.shadowBlur = 26;
+      tsuru(c, 236, 400, 346, .16, false, .1); tsuru(c, 868, 1060, 262, .1, false, .42);
+      c.restore();
+    },
+    setsubun(c) {   // 福の字と梅
+      moya(c, 858, 238, 270, '255,170,60', .5);
+      const px = (v) => 858 + v * 262, py = (v) => 244 - v * 262;
+      for (const [f, k, bl] of [[2.25, 'rgba(74,24,0,.8)', 18], [1.72, '#ffdf8e', 14]]) for (const K of FUKU) {
+        const A = [], B = [];
+        for (let i = 0; i <= 50; i++) { const [a, b, w, nx, ny] = fudeAto(K, i / 50); A.push([px(a + nx * w * f), py(b + ny * w * f)]); B.unshift([px(a - nx * w * f), py(b - ny * w * f)]); }
+        c.shadowColor = f > 1 ? 'rgba(40,10,0,.8)' : 'rgba(255,190,80,.9)'; c.shadowBlur = bl; kata2(c, [...A, ...B], k);
+      }
+      c.shadowBlur = 0;
+      edaHana(c, [10, 60, 190, 90, 330, 330], 9, 46, '255,104,140', '196,20,70', false, 11);
+      edaHana(c, [1078, 1010, 960, 1090, 900, 1290], 6, 40, '255,240,240', '255,120,150', false, 31);
+      for (let i = 0; i < 34; i++) { const a = tane(i, 1) * 1080, b = 420 + tane(i, 2) * 820, s = 7 + tane(i, 3) * 6; if (Math.abs(a - 540) < 250) continue; moya(c, a, b, s * 3, '255,190,90', .5); c.fillStyle = '#f0cf90'; c.beginPath(); c.ellipse(a, b, s, s * .8, tane(i, 4) * 3, 0, 7); c.fill(); c.fillStyle = 'rgba(255,250,225,.8)'; c.beginPath(); c.arc(a - s * .3, b - s * .3, s * .28, 0, 7); c.fill(); }   // 福豆
+    },
+    momo(c) {   // 桃の花と、ぼんぼり
+      edaHana(c, [0, 130, 230, 60, 450, 190], 11, 50, '255,150,190', '236,60,120', true, 5);
+      edaHana(c, [1080, 40, 960, 200, 930, 470], 8, 44, '255,176,206', '240,80,136', true, 21);
+      for (const [a, s] of [[132, 1], [948, 1]]) {
+        const y = 1010; moya(c, a, y, 210, '255,180,110', .55);
+        const g = c.createRadialGradient(a, y + 8, 6, a, y, 78); g.addColorStop(0, '#fff6d8'); g.addColorStop(.5, '#ffd08a'); g.addColorStop(1, '#f08a5a');
+        c.fillStyle = g; c.beginPath(); c.moveTo(a - 38, y - 76); c.bezierCurveTo(a - 84, y - 30, a - 76, y + 40, a - 34, y + 74); c.lineTo(a + 34, y + 74); c.bezierCurveTo(a + 76, y + 40, a + 84, y - 30, a + 38, y - 76); c.fill();
+        c.strokeStyle = 'rgba(150,60,30,.35)'; c.lineWidth = 2; for (const k of [-.55, 0, .55]) { c.beginPath(); c.moveTo(a + 38 * k, y - 76); c.quadraticCurveTo(a + 88 * k, y, a + 34 * k, y + 74); c.stroke(); }
+        c.fillStyle = kinSen(c); for (const [w, h, dy] of [[92, 9, -84], [84, 9, 74], [9, 170, 83], [104, 10, 250]]) c.fillRect(a - w / 2, y + dy, w, h);
+        hana(c, a, y + 82, 24, .3, '255,150,190', '236,60,120', true);
+      }
+      for (let i = 0; i < 26; i++) hanabira(c, tane(i, 1) * 1080, 460 + tane(i, 2) * 860, 12 + tane(i, 3) * 13, tane(i, 4) * 6, '255,170,200', .55 + tane(i, 5) * .4);
+    },
+    tanabata(c) {   // 笹と短冊
+      const tz = (a, b, r, k, s) => { c.save(); c.translate(a, b); c.rotate(r); c.strokeStyle = 'rgba(255,240,200,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -34 * s); c.lineTo(0, 0); c.stroke(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 12; const g = c.createLinearGradient(-24 * s, 0, 24 * s, 0); g.addColorStop(0, k[0]); g.addColorStop(1, k[1]); c.fillStyle = g; c.fillRect(-24 * s, 0, 48 * s, 168 * s); c.shadowBlur = 0; c.strokeStyle = 'rgba(255,232,170,.75)'; c.strokeRect(-19 * s, 6 * s, 38 * s, 156 * s); c.fillStyle = 'rgba(255,240,190,.9)'; c.save(); c.translate(0, 38 * s); juji(c, 15 * s); c.restore(); c.restore(); };
+      const K = [['#e05a78', '#b8324e'], ['#4f86d8', '#2c56a4'], ['#e8b84c', '#c08a24'], ['#8a62c8', '#5f3b9c'], ['#4aa884', '#2a7a5c']];
+      c.save(); c.shadowColor = 'rgba(130,230,150,.45)'; c.shadowBlur = 18; c.drawImage(kazari('sasa'), 20, 24, 560, 560); c.translate(1080, 0); c.scale(-1, 1); c.drawImage(kazari('sasa'), 20, 24, 420, 420); c.restore();
+      tz(118, 300, .08, K[0], 1); tz(232, 226, -.06, K[1], .9); tz(330, 300, .1, K[2], .8); tz(980, 250, -.08, K[3], .9); tz(884, 180, .06, K[4], .78); tz(72, 520, -.05, K[3], .7);
+      for (let i = 0; i < 90; i++) { const v = tane(i, 1), a = 60 + v * 960, b = 1290 - v * 560 + (tane(i, 2) + tane(i, 3) - 1) * 210; if (Math.abs(a - 540) < 240 && b < 1150) continue; c.globalAlpha = .35 + tane(i, 4) * .6; const s = 8 + Math.pow(tane(i, 5), 4) * 44; c.drawImage(hikariE(['207,220,255', '255,255,255', '230,212,255', '255,232,196'][i % 4], s > 26), a - s, b - s, s * 2, s * 2); }
+      for (const [a, b, k] of [[128, 1130, '255,190,214'], [952, 760, '170,214,255']]) { c.globalAlpha = 1; c.drawImage(hikariE(k, true), a - 88, b - 88, 176, 176); }   // 織姫と彦星
+      c.globalAlpha = 1;
+    },
+    obon(c) {   // 灯籠流し
+      const toro = (a, b, s) => { moya(c, a, b, 150 * s, '255,160,70', .6); c.save(); c.translate(a, b); c.scale(s, s);
+        const g = c.createRadialGradient(0, 18, 4, 0, 0, 76); g.addColorStop(0, '#fffbe0'); g.addColorStop(.42, '#ffd27a'); g.addColorStop(1, '#d9682a');
+        kata2(c, [[-44, -62], [44, -62], [52, 58], [-52, 58]], g); c.strokeStyle = 'rgba(88,36,12,.85)'; c.lineWidth = 3.4;
+        for (const k of [-1, -.34, .34, 1]) { c.beginPath(); c.moveTo(44 * k, -62); c.lineTo(52 * k, 58); c.stroke(); } for (const y of [-62, -2, 58]) { const w = 44 + (y + 62) / 15; c.beginPath(); c.moveTo(-w, y); c.lineTo(w, y); c.stroke(); }
+        c.fillStyle = '#4a240e'; c.fillRect(-64, 58, 128, 13); c.restore();
+        c.save(); c.globalAlpha = .5; for (let i = 0; i < 9; i++) { const y = b + (84 + i * 15) * s, w = (58 - i * 5) * s * (.7 + tane(i, a) * .6); const q = c.createLinearGradient(a - w, 0, a + w, 0); q.addColorStop(0, 'rgba(255,170,80,0)'); q.addColorStop(.5, 'rgba(255,200,120,' + (.8 - i * .08) + ')'); q.addColorStop(1, 'rgba(255,170,80,0)'); c.fillStyle = q; c.fillRect(a - w, y, w * 2, 4 * s); } c.restore(); };
+      for (const [a, b, s] of [[300, 900, .34], [812, 930, .38], [180, 985, .55], [912, 1035, .66], [330, 1130, .62], [770, 1165, .78], [150, 1185, 1.05]]) toro(a, b, s);
+      for (let i = 0; i < 60; i++) { const s = 3 + tane(i, 3) * 8; moya(c, tane(i, 1) * 1080, 140 + tane(i, 2) * 1000, s * 2.4, '255,196,110', .7); }   // のぼっていく灯
+    },
+    jugoya(c) {   // 満月とうさぎ、すすき
+      moya(c, 838, 262, 560, '255,226,160', .62);
+      const g = c.createRadialGradient(790, 215, 20, 838, 262, 190); g.addColorStop(0, '#fffdf0'); g.addColorStop(.6, '#ffeebc'); g.addColorStop(1, '#eec67c');
+      c.fillStyle = g; c.beginPath(); c.arc(838, 262, 176, 0, 7); c.fill();
+      c.save(); c.beginPath(); c.arc(838, 262, 176, 0, 7); c.clip(); for (let i = 0; i < 12; i++) moya(c, 700 + tane(i, 1) * 280, 110 + tane(i, 2) * 300, 30 + tane(i, 3) * 70, '190,138,66', .42);
+      const us = e(128, 128, (x) => { x.drawImage(kazari('usagi'), 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#b98a44'; x.fillRect(0, 0, 128, 128); }); c.globalAlpha = .62; c.drawImage(us, 728, 146, 232, 232); c.restore();
+      const su = e(512, 640, (x) => { x.drawImage(kazari('susuki'), 0, 0); x.globalCompositeOperation = 'destination-in'; const m = x.createLinearGradient(0, 380, 0, 620); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = m; x.fillRect(0, 0, 512, 640); });   // 根もとは、闇にとかす
+      c.save(); for (const x of [0, 1080]) { const g2 = c.createRadialGradient(x, 1240, 0, x, 1240, 430); g2.addColorStop(0, 'rgba(8,14,30,.78)'); g2.addColorStop(1, 'rgba(8,14,30,0)'); c.fillStyle = g2; c.fillRect(x ? 640 : 0, 800, 440, 880); }
+      c.shadowColor = 'rgba(255,214,130,.55)'; c.shadowBlur = 12; for (let k = 0; k < 2; k++) c.drawImage(su, -96 - k * 40, 700 + k * 90, 520, 650); c.translate(1080, 0); c.scale(-1, 1); for (let k = 0; k < 2; k++) c.drawImage(su, -110 - k * 40, 820 + k * 80, 440, 550); c.restore();
+    },
+    toji(c) {   // よみがえる日と、柚子
+      const yuzu = (a, b, s, r) => { moya(c, a, b, s * 2.1, '255,190,60', .5); c.save(); c.translate(a, b); c.rotate(r); const g = c.createRadialGradient(-s * .35, -s * .4, s * .05, 0, 0, s); g.addColorStop(0, '#fff3a8'); g.addColorStop(.4, '#ffd23e'); g.addColorStop(1, '#d98a12'); c.fillStyle = g; c.beginPath(); for (let i = 0; i <= 60; i++) { const h = i / 60 * 6.28318, k = s * (1 + .018 * Math.sin(h * 7) + .012 * Math.sin(h * 11 + 1)); c.lineTo(Math.cos(h) * k * 1.05, Math.sin(h) * k * .95); } c.fill();
+        c.fillStyle = 'rgba(160,96,0,.22)'; for (let i = 0; i < 46; i++) { const h = tane(i, 1) * 6.283, k = Math.sqrt(tane(i, 2)) * s * .9; c.beginPath(); c.arc(Math.cos(h) * k, Math.sin(h) * k, s * .022, 0, 7); c.fill(); }
+        c.fillStyle = '#5c7a2a'; c.beginPath(); c.arc(0, -s * .74, s * .1, 0, 7); c.fill(); for (const h of [-.5, .75]) { c.save(); c.translate(0, -s * .78); c.rotate(h - .4); const q = c.createLinearGradient(0, 0, s, 0); q.addColorStop(0, '#2f6a34'); q.addColorStop(1, '#86bf5a'); c.fillStyle = q; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * .5, -s * .42, s * 1.05, 0); c.quadraticCurveTo(s * .5, s * .3, 0, 0); c.fill(); c.restore(); } c.restore(); };
+      yuzu(150, 1150, 78, -.2); yuzu(268, 1218, 52, .4); yuzu(930, 1178, 70, .25); yuzu(826, 1236, 44, -.5);
+    },
+  };
+  const MATSURI_HIKARI = {   // 飾りの下に、足す光（うしろの絵が、くすまない）
+    ganjitsu(c) {   // 下からのぼる、初日の光
+      if ('filter' in c) c.filter = 'blur(7px)';
+      for (let i = 0; i < 30; i++) {
+        const a = -Math.PI * (.10 + .80 * (i + tane(i, 1)) / 30), tate = Math.pow(Math.sin(-a), 1.6), l = (520 + tane(i, 2) * 620) * (.55 + .45 * tate), h = .010 + tane(i, 3) * .034, q = c.createRadialGradient(540, 1330, 0, 540, 1330, l);
+        q.addColorStop(0, 'rgba(255,190,100,0)'); q.addColorStop(.16, 'rgba(255,206,120,' + .42 * tate + ')'); q.addColorStop(1, 'rgba(255,150,70,0)');
+        c.fillStyle = q; c.beginPath(); c.moveTo(540, 1330); c.arc(540, 1330, l, a - h, a + h); c.fill();
+      }
+      if ('filter' in c) c.filter = 'none';
+      c.save(); c.translate(540, 1300); c.scale(1, .42); moya(c, 0, 0, 1000, '255,120,60', .5); moya(c, 0, 0, 460, '255,206,130', .4); c.restore();
+    },
+    toji(c) {   // 上からさす、よみがえる光
+      for (let i = 0; i < 46; i++) { const a = (i + tane(i, 1) * .7) / 46 * Math.PI, l = 820 + tane(i, 2) * 700, h = .012 + tane(i, 3) * .024, q = c.createRadialGradient(540, -30, 60, 540, -30, l); q.addColorStop(0, 'rgba(255,214,140,.5)'); q.addColorStop(1, 'rgba(255,170,80,0)'); c.fillStyle = q; c.beginPath(); c.moveTo(540, -30); c.arc(540, -30, l, a - h, a + h); c.fill(); }
+      moya(c, 540, -30, 640, '255,200,110', .7);
+    },
+  };
+  function juji(c, s) { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28318, k = i % 2 ? s * .2 : s; c.lineTo(Math.sin(a) * k, -Math.cos(a) * k); } c.closePath(); c.fill(); }
+  function hanabira(c, a, b, s, r, k, al) { c.save(); c.translate(a, b); c.rotate(r); c.scale(1, .5 + Math.abs(Math.sin(r * 3)) * .5); c.globalAlpha = al; const g = c.createLinearGradient(0, -s, 0, s); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgb(' + k + ')'); c.fillStyle = g; c.beginPath(); c.moveTo(0, s); c.bezierCurveTo(-s * .9, s * .2, -s * .6, -s, 0, -s * .85); c.bezierCurveTo(s * .6, -s, s * .9, s * .2, 0, s); c.fill(); c.restore(); }
+  function yukiE(c, a, b, s, r, al) {   // 雪の結晶
+    c.save(); c.translate(a, b); c.rotate(r); c.globalAlpha = al; c.strokeStyle = '#fff'; c.lineCap = 'round'; c.shadowColor = 'rgba(190,220,255,.9)'; c.shadowBlur = 10;
+    for (let i = 0; i < 6; i++) { c.rotate(Math.PI / 3); c.lineWidth = Math.max(1, s * .06); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -s); for (const [k, l] of [[.42, .3], [.68, .24]]) { c.moveTo(0, -s * k); c.lineTo(-s * l * .8, -s * (k + l * .62)); c.moveTo(0, -s * k); c.lineTo(s * l * .8, -s * (k + l * .62)); } c.stroke(); }
+    c.restore();
+  }
+  // 金砂子と金の縁・朱印
+  function kinFuchi(c, m, F) {
+    c.save();
+    for (let i = 0; i < 1500; i++) {   // 金砂子。隅ほど濃く、まん中には散らさない
+      const u = i % 4, d = Math.pow(tane(i, 1), 2.1), th = tane(i, 2) * Math.PI / 2, a = Math.cos(th) * d * 560, b = Math.sin(th) * d * 640, x = u & 1 ? 1080 - a : a, y = u & 2 ? 1920 - b : b, s = 1.4 + Math.pow(tane(i, 3), 5) * 13;
+      c.globalAlpha = Math.pow(1 - d, .7) * (s > 6 ? .55 + tane(i, 4) * .45 : .45 + tane(i, 4) * .55); if (d > .62 && s > 5) continue; c.fillStyle = ['#ffe7a0', '#e2ad4c', '#fff6d6', '#c98f34'][i % 4];
+      c.save(); c.translate(x, y); c.rotate(tane(i, 5) * 3); c.beginPath(); c.moveTo(-s, -s * .3); c.lineTo(s * .2, -s * .8); c.lineTo(s, s * .2); c.lineTo(-s * .2, s * .7); c.closePath(); c.fill(); c.restore();
+    }
+    c.globalAlpha = 1;
+    const k = kinSen(c);
+    c.strokeStyle = k; c.lineJoin = 'miter'; c.shadowColor = 'rgba(255,200,100,.55)'; c.shadowBlur = 16;
+    c.lineWidth = 11; c.strokeRect(27, 27, 1026, 1866);
+    c.shadowBlur = 0; c.lineWidth = 2.5; c.strokeRect(46, 46, 988, 1828);
+    for (const [x, y, sx, sy] of [[46, 46, 1, 1], [1034, 46, -1, 1], [46, 1874, 1, -1], [1034, 1874, -1, -1]]) {   // 四隅の、雷文と花びら
+      c.save(); c.translate(x, y); c.scale(sx, sy); c.lineWidth = 5; c.strokeStyle = k;
+      c.beginPath(); c.moveTo(14, 126); c.lineTo(14, 14); c.lineTo(126, 14); c.moveTo(30, 96); c.lineTo(30, 30); c.lineTo(96, 30); c.lineTo(96, 66); c.lineTo(66, 66); c.lineTo(66, 48); c.stroke();
+      c.lineWidth = 3; c.beginPath(); c.arc(14, 142, 6, 0, 7); c.moveTo(148, 14); c.arc(142, 14, 6, 0, 7); c.stroke();
+      c.restore();
+    }
+    // 朱印
+    c.save(); c.translate(936, 1786); c.rotate(-.05);
+    const j = m.in || m.hi, n = j.length, W = 96, H = n > 2 ? 142 : 116;
+    c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 14; c.fillStyle = '#c8281e'; c.beginPath(); c.roundRect ? c.roundRect(-W / 2, -H / 2, W, H, 9) : c.rect(-W / 2, -H / 2, W, H); c.fill(); c.shadowBlur = 0;
+    c.strokeStyle = '#fff1dc'; c.lineWidth = 3; c.strokeRect(-W / 2 + 7, -H / 2 + 7, W - 14, H - 14);
+    c.fillStyle = '#fff1dc'; c.textAlign = 'center'; c.textBaseline = 'middle'; if ('letterSpacing' in c) c.letterSpacing = '0px'; c.font = 'bold ' + (n > 2 ? 40 : 45) + 'px ' + F;
+    [...j].forEach((ch, i) => c.fillText(ch, 0, (i - (n - 1) / 2) * (n > 2 ? 41 : 47) + 2));
+    c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 40; i++) { c.globalAlpha = .5; c.beginPath(); c.arc((tane(i, 1) - .5) * W, (tane(i, 2) - .5) * H, .6 + tane(i, 3) * 1.6, 0, 7); c.fill(); }   // 朱のかすれ
+    c.restore();
+    c.restore();
+  }
+  const matsuriKeep = {};
+  const matsuriE = (m, F) => matsuriKeep[m.hi] || (matsuriKeep[m.hi] = e(1080, 1920, (c) => { c.save(); MATSURI_E[m.id](c); c.restore(); kinFuchi(c, m, F); }));
+
   // ===== 御守の一枚（待ち受け用 1080×1920） =====
   function oriKotoba(w) {   // 「、」「。」のところでだけ折る
     return w.split(/(?<=[、。])/).reduce((rows, p) => {
@@ -363,11 +785,15 @@
     c.drawImage(tmp, 0, iy);
     // 字
     const F = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
+    const m = matsuriOf(ymd);
+    if (m && MATSURI_HIKARI[m.id]) { c.save(); c.globalCompositeOperation = 'screen'; MATSURI_HIKARI[m.id](c); c.restore(); }
+    if (m) c.drawImage(matsuriE(m, F), 0, 0);
     c.textAlign = 'center'; c.textBaseline = 'middle';
     const sp = (s, px) => { if ('letterSpacing' in c) c.letterSpacing = px + 'px'; return s; };
     let y = 1340;
-    c.fillStyle = 'rgb(' + k.color + ')'; c.font = '44px ' + F;
-    c.fillText(sp(mine ? '今日の神様・あなたの守護神' : '今日の神様', 8), W / 2, y);
+    if (m) { c.fillStyle = '#ffe7a6'; c.font = (mine ? 46 : 54) + 'px ' + F; c.shadowColor = 'rgba(60,20,0,.95)'; c.shadowBlur = 16; }
+    else { c.fillStyle = 'rgb(' + k.color + ')'; c.font = '44px ' + F; }
+    c.fillText(sp((m ? m.hi + 'の御守' : '今日の神様') + (mine ? '・あなたの守護神' : ''), m && !mine ? 16 : 8), W / 2, y - (m ? 8 : 0));
     y += 90;
     c.shadowColor = 'rgba(' + k.color + ',.9)'; c.shadowBlur = 30;
     c.fillStyle = '#f4f2ff'; c.font = (k.name.length > 8 ? 66 : 84) + 'px ' + F;
@@ -378,6 +804,7 @@
     for (const row of oriKotoba(word)) { c.fillText(sp(row, 4), W / 2, y, 940); y += 86; }   // 長い行（16字）も御守の縁の内に
     c.fillStyle = 'rgba(220,220,245,.8)'; c.font = '40px ' + F;
     c.fillText(sp(hiduke(ymd) + '　星の社', 6), W / 2, 1830);
+    if (m) return cv;
     // 御守の縁
     c.strokeStyle = 'rgba(' + k.color + ',.55)'; c.lineWidth = 3;
     c.strokeRect(34, 34, W - 68, H - 68);
@@ -392,6 +819,17 @@
 
   // ===== 入口 =====
   const today = kyou();
+  matsuriNow = matsuriOf(today);
+  soraSize();
+  requestAnimationFrame(soraDraw);
+  const kumo = () => { try { kumoEgaku(KAMI[kamiOfDay(today).id].color, nichisuu(today)); } catch {} };
+  kumo();
+  let muki = innerWidth > innerHeight, oldW = innerWidth;
+  addEventListener('resize', () => {   // スマホは、アドレス欄が出入りするだけでも大きさが変わる。空を描きなおすのは、幅や向きが変わったときだけ
+    if (innerWidth === oldW && muki === innerWidth > innerHeight) return;
+    oldW = innerWidth; muki = innerWidth > innerHeight;
+    soraSize(); kumo();
+  });
   async function openIriguchi() {
     const t = kamiOfDay(today);
     setColor(KAMI[t.id].color);
@@ -399,7 +837,7 @@
     const kyouEl = document.getElementById('i-kyou'), done = !!save.days[today];
     document.getElementById('i-hikari').style.display = done ? 'none' : '';
     kyouEl.style.display = done ? 'block' : 'none';
-    document.getElementById('i-msg').innerHTML = done ? '今日の御守を、いただきました<br>また明日、お待ちしています' : '今日の神様が、お待ちです';
+    document.getElementById('i-msg').innerHTML = done ? (matsuriNow ? matsuriNow.hi : '今日') + 'の御守を、いただきました<br>また明日、お待ちしています' : matsuriNow ? '今日は、' + matsuriNow.hi + '<br>特別な御守の日です' : '今日の神様が、お待ちです';
     document.getElementById('i-mairu').textContent = done ? 'もう一度お参りする' : 'お参りする';
     if (done) {
       kyouEl.innerHTML = '';
@@ -411,7 +849,7 @@
 
   // ===== お参り（顕現 → 1分の呼吸） =====
   const IKI = { suu: 4, haku: 6, kai: 6 };
-  const om = document.getElementById('omairi'), oImg = document.getElementById('o-img');
+  const oImg = document.getElementById('o-img');
   let ikiRun = 0, ikiSkip = null;
   async function omairi() {
     audioUnlock();
@@ -460,7 +898,7 @@
     if (run !== ikiRun) return;
     ikiSkip = null;
     ikiEl.textContent = '';
-    if (!save.days[today]) { save.days[today] = { id: t.id, w: t.w }; persist(); }
+    if (!save.days[today]) { save.days[today] = { id: t.id, w: t.w }; persist(); mineSize(); }
     stopShirabe(4);   // お参りが終わったら、しらべはゆっくり消える（2026-12-04 本人「戻るを押すまでずっと音楽鳴りっぱなし」）
     await openOmamori(today, true);
   }
@@ -506,7 +944,7 @@
   // ===== 御守帳 =====
   function openTecho() {
     const days = Object.keys(save.days).sort().reverse();
-    document.getElementById('t-kazu').textContent = days.length ? 'いただいた御守　' + days.length + '枚' : '';
+    document.getElementById('t-kazu').innerHTML = days.length ? 'いただいた御守　' + days.length + '枚<br><small>一枚ごとに、空に星がひとつ灯ります</small>' : '';
     document.getElementById('t-nashi').style.display = days.length ? 'none' : '';
     const list = document.getElementById('t-list');
     list.innerHTML = '';
@@ -517,7 +955,9 @@
       el.className = 't-k';
       el.style.backgroundImage = "url('" + k.img + "')";
       el.style.borderColor = 'rgba(' + k.color + ',.6)';
-      el.innerHTML = '<span>' + hidukeMijikai(ymd) + '</span>';
+      const m = matsuriOf(ymd);
+      if (m) el.classList.add('toku');
+      el.innerHTML = (m ? '<b>' + m.hi + '</b>' : '') + '<span>' + hidukeMijikai(ymd) + '</span>';
       el.addEventListener('click', () => openOmamori(ymd));
       list.appendChild(el);
     }
@@ -527,7 +967,7 @@
   document.getElementById('t-modoru').addEventListener('click', () => { stopShirabe(); openIriguchi(); });
 
   // 確かめ用（手元と試し用のアドレス）
-  window._omamori = { iki: () => ikiSkip && ikiSkip(), save: () => save, kamiOfDay, now: () => oto ? oto.id + ' ' + oto.src.loopStart.toFixed(3) + '-' + oto.src.loopEnd.toFixed(3) : 'off' };
+  window._omamori = { e: omamoriCanvas, matsuriOf, iki: () => ikiSkip && ikiSkip(), save: () => save, kamiOfDay, now: () => oto ? oto.id + ' ' + oto.src.loopStart.toFixed(3) + '-' + oto.src.loopEnd.toFixed(3) : 'off' };
 
   openIriguchi();
 })();

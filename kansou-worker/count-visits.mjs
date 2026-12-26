@@ -17,15 +17,17 @@ const out = execSync(
 );
 const keys = JSON.parse(out.slice(out.indexOf('[')));
 
+const MOTO = { line: 'LINE', x: 'X', threads: 'Threads', instagram: 'インスタ', facebook: 'Facebook', note: 'note', substack: 'Substack', youtube: 'YouTube', kensaku: '検索', hoka: 'ほかのサイト' };
 const byDay = new Map();
 for (const k of keys) {
   const m = k.metadata || {};
   const day = m.day || k.name.split(':')[1];
-  const d = byDay.get(day) || { all: 0, first: 0, shugoshin: 0, hatsumoude: 0 };
+  const d = byDay.get(day) || { all: 0, first: 0, shugoshin: 0, hatsumoude: 0, moto: {} };
   d.all++;
   if (m.first) d.first++;
   if (m.via === 'shugoshin') d.shugoshin++;
   if (m.via === 'hatsumoude') d.hatsumoude++;
+  if (MOTO[m.moto]) { const c = d.moto[m.moto] ||= { all: 0, first: 0 }; c.all++; if (m.first) c.first++; }
   byDay.set(day, d);
 }
 
@@ -38,3 +40,10 @@ for (const [day, d] of rows) {
 }
 const total = rows.reduce((s, [, d]) => s + d.first, 0);
 console.log('\n新しく来た人の合計（この表の範囲）: ' + total);
+
+// どこから来たか（LINE・X など、サイトの種類だけ。2026-12-26 より前の分と、じかに開いた人は入らない）
+const kara = {};
+for (const [, d] of rows) for (const [k, c] of Object.entries(d.moto)) { const s = kara[k] ||= { all: 0, first: 0 }; s.all += c.all; s.first += c.first; }
+const jun = Object.entries(kara).sort((a, b) => b[1].all - a[1].all);
+console.log('\nどこから来たか: ' + (jun.length ? jun.map(([k, c]) => MOTO[k] + ' ' + c.all + '人（うち新しく ' + c.first + '）').join('　') : 'まだ記録がありません'));
+for (const [day, d] of rows) if (Object.keys(d.moto).length) console.log('  ' + day + '  ' + Object.entries(d.moto).sort((a, b) => b[1].all - a[1].all).map(([k, c]) => MOTO[k] + ' ' + c.all).join('　'));

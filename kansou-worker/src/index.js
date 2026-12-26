@@ -6,6 +6,9 @@ const ALLOWED = [
   'http://127.0.0.1:8936',
 ];
 
+// 来たサイトの種類（アプリの MOTO とそろえる）。空は、じかに開いた人
+const MOTO = ['line', 'x', 'threads', 'instagram', 'facebook', 'note', 'substack', 'youtube', 'kensaku', 'hoka'];
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -49,6 +52,7 @@ export default {
         day: /^\d{4}-\d{2}-\d{2}$/.test(data.day) ? data.day : new Date().toISOString().slice(0, 10),  // 端末の日付
         first: data.first === true,                                        // この端末ではじめて開いた
         via: ['shugoshin', 'hatsumoude'].includes(data.via) ? data.via : '', // どの入口から来たか
+        moto: MOTO.includes(data.moto) ? data.moto : '',                   // どのサイトから来たか（種類の名だけ。アドレスは受け取らない）
       };
       await env.KANSOU.put('visit:' + r.day + ':' + Math.random().toString(36).slice(2, 10), '1', { metadata: r });
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
