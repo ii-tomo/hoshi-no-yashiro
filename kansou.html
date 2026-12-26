@@ -100,7 +100,7 @@
   #done .d-yashiro { display: block; }
 
   /* ===== 絵馬掛け（正本は docs/CONCEPT.md「奉納の御守」の 絵馬掛け）===== */
-  .ema { position: relative; width: 70px; height: 76px; flex: none; transform-origin: 50% 0; }
+  .ema { position: relative; width: 72px; height: 86px; flex: none; transform-origin: 50% 0; }
   .ema .himo { position: absolute; left: 50%; top: 0; width: 14px; height: 16px; margin-left: -7px;
     border: 2px solid #c8423a; border-bottom: none; border-radius: 7px 7px 0 0; }
   .ema .ita { position: absolute; left: 0; right: 0; top: 13px; bottom: 0;
@@ -110,9 +110,15 @@
       linear-gradient(180deg, #f0d7a6, #d9b07a 70%, #c99c62);
     box-shadow: inset 0 0 0 2px rgba(110,60,25,.35); }
   .ema .hoshi { position: absolute; left: 50%; top: 18%; width: 9px; height: 9px; margin-left: -4.5px; color: #b8862e; font-size: 9px; line-height: 9px; text-align: center; }
-  .ema .moji { position: absolute; left: 6px; right: 6px; top: 34%; bottom: 7px; overflow: hidden;
+  .ema .moji { position: absolute; left: 6px; right: 6px; top: 33%; bottom: 17px; overflow: hidden;
     font-size: 9.5px; line-height: 1.45; letter-spacing: .02em; color: #2b1a0e; text-align: center; word-break: break-all;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .ema .tsuki { position: absolute; left: 0; right: 0; bottom: 4px; font-size: 9px; line-height: 11px; letter-spacing: .15em; color: #7a4a22; text-align: center; }
+  .ema .kanau { position: absolute; right: -6px; top: 10px; width: 19px; height: 19px; border: 1.5px solid #c8423a; border-radius: 3px; color: #c8423a;
+    font-size: 12px; line-height: 16px; text-align: center; transform: rotate(8deg); background: #f6e3c8; display: none; }
+  .ema.kanai .kanau { display: block; }
+  .ema.kanai .ita { box-shadow: inset 0 0 0 2px rgba(200,150,40,.7); }
+  .ema.kanai { filter: drop-shadow(0 0 8px rgba(255,210,110,.75)); }
   .ema .moji.hounou-dake { font-size: 15px; letter-spacing: .3em; text-indent: .3em; line-height: 1.6; padding-top: 2px; }
 
   .dan { position: relative; display: flex; justify-content: center; gap: 8px; padding-top: 9px; margin-bottom: 6px; }
@@ -138,13 +144,22 @@
   #scene .kage::before { top: 0; } #scene .kage::after { top: 48px; }
   #scene .kage .ema { position: absolute; width: 34px; height: 38px; opacity: .55; filter: brightness(.42) blur(.4px);
     animation: yure-kage 5s ease-in-out infinite alternate; }
-  #scene .kage .ema .moji, #scene .kage .ema .hoshi { display: none; }
+  #scene .kage .ema .moji, #scene .kage .ema .hoshi, #scene .kage .ema .tsuki { display: none; }
   #scene .kage .ema .himo { width: 9px; height: 10px; margin-left: -4.5px; border-width: 1.5px; }
   #scene .kage .ema .ita { top: 8px; }
   #scene .mae { position: absolute; left: 12%; right: 12%; top: 128px; }
   @keyframes yure-kage { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
   .yoru-hikari { position: absolute; left: 50%; top: 150px; width: 260px; height: 160px; margin: -80px 0 0 -130px; pointer-events: none;
     background: radial-gradient(ellipse at center, rgba(255,214,140,.22), rgba(255,214,140,0) 70%); }
+  #my-kake .k-ttl b { font-weight: normal; color: #fff1cc; margin-left: 10px; letter-spacing: .1em; }
+  .kanai-shirase { margin: 0 0 14px; padding: 12px 14px; border: 1px solid rgba(255,214,140,.7); border-radius: 10px; background: rgba(60,40,15,.45);
+    color: #ffe9a8; font-size: 15px; letter-spacing: .15em; line-height: 1.9; box-shadow: 0 0 18px rgba(255,200,110,.25); }
+  .kanai-shirase small { display: block; color: #f3e6c8; font-size: 13.5px; letter-spacing: .08em; }
+  .q-sub { font-size: 11.5px; color: #c9b98a; letter-spacing: .1em; margin-top: 6px; }
+  .mae-onaji { margin: -10px 0 34px; padding: 12px 14px; border: 1px solid rgba(160,160,220,.3); border-radius: 10px; font-size: 13px; color: #b8b8dd; letter-spacing: .1em; line-height: 1.9; }
+  .mae-onaji small { display: block; color: #8a8ab8; font-size: 12px; }
+  .mae-onaji button { margin-top: 6px; background: none; border: 1px solid rgba(160,160,220,.45); border-radius: 18px; color: #d8d8f2; font-family: inherit; font-size: 13px; letter-spacing: .15em; padding: 5px 16px; cursor: pointer; }
+  .mae-kakusu .mae-q { display: none; }
   #done .ato { opacity: 0; transition: opacity 1.2s; }
   #done .ato.mieru { opacity: 1; }
 </style>
@@ -159,17 +174,24 @@
   </div>
 
   <div id="my-kake" style="display:none;">
-    <div class="k-ttl">あなたの絵馬掛け</div>
+    <div class="kanai-shirase" id="kanai-shirase" style="display:none;"></div>
+    <div class="k-ttl">あなたの絵馬掛け<b id="my-kake-kazu"></b></div>
     <div id="my-kake-dan"></div>
     <div class="yomu" id="my-kake-yomu"></div>
   </div>
 
-  <div class="q">
+  <div class="mae-onaji" id="mae-onaji" style="display:none;">
+    前回と同じ答えで送ります
+    <small id="mae-onaji-naka"></small>
+    <button type="button" id="mae-kaeru">かえる</button>
+  </div>
+
+  <div class="q mae-q">
     <div class="q-title">おなまえ・ペンネーム<small>なくてもかまいません</small></div>
     <input type="text" id="f-name" maxlength="40" placeholder="">
   </div>
 
-  <div class="q">
+  <div class="q mae-q">
     <div class="q-title">お使いの機種は？</div>
     <div class="opts" id="f-device">
       <label><input type="radio" name="device" value="iPhone"><span>iPhone</span></label>
@@ -178,7 +200,7 @@
     </div>
   </div>
 
-  <div class="q">
+  <div class="q mae-q">
     <div class="q-title">ちゃんと動きましたか？</div>
     <div class="opts" id="f-moved">
       <label><input type="radio" name="moved" value="うごいた"><span>うごいた</span></label>
@@ -187,7 +209,7 @@
     </div>
   </div>
 
-  <div class="q">
+  <div class="q mae-q">
     <div class="q-title">いちばん好きだった遊びは？</div>
     <div class="opts" id="f-favorite">
       <label><input type="radio" name="favorite" value="お参り"><span>お参り（呼吸）</span></label>
@@ -205,11 +227,17 @@
   </div>
 
   <div class="q">
+    <div class="q-title">ねがい<small>こうなったらいいな、があれば</small></div>
+    <textarea id="f-negai" maxlength="1000" placeholder="なおしてほしいこと、ほしい遊び、なんでも"></textarea>
+    <div class="q-sub">かなえたときは、境内でお知らせします</div>
+  </div>
+
+  <div class="q">
     <div class="q-title">ひとこと感想<small>あれば</small></div>
     <textarea id="f-comment" maxlength="1000"></textarea>
   </div>
 
-  <div class="q">
+  <div class="q mae-q">
     <div class="q-title">いただいた感想は、制作の発信で紹介してもいいですか？</div>
     <div class="opts" id="f-consent">
       <label><input type="radio" name="consent" value="ペンネーム付きで紹介OK"><span>ペンネーム付きでOK</span></label>
@@ -255,16 +283,26 @@
   const emaYomu = () => { try { const a = JSON.parse(localStorage.getItem(EMA_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
   const kyouStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const hiStr = (ymd) => { const [y, m, d] = String(ymd).split('-').map(Number); return y + '年' + m + '月' + d + '日'; };
-  function emaKakeru(comment) {
-    const r = { ymd: kyouStr(), text: String(comment || '').slice(0, 200) };
-    const a = emaYomu(); a.push(r);
+  const TSUKI = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  const tsukiStr = (ymd) => TSUKI[(+String(ymd).slice(5, 7) || 1) - 1];
+  const emaId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+  // 絵馬はひと月に一枚。同じ月の2回目は、今月の絵馬の字を書きかえ、目印を足す（正本は CONCEPT.md）
+  function emaKakeru(text, id) {
+    const a = emaYomu(), ymd = kyouStr(), last = a[a.length - 1];
+    let r;
+    if (last && String(last.ymd).slice(0, 7) === ymd.slice(0, 7)) { r = last; r.ymd = ymd; r.text = text; r.ids = (r.ids || []).concat(id); }
+    else { r = { ymd, text, ids: [id] }; a.push(r); }
     try { localStorage.setItem(EMA_KEY, JSON.stringify(a)); } catch {}
     return r;
   }
+  // 願いが届きました: 採用した願いの目印（kanai.json・正本は CONCEPT.md）
+  const kanaiP = fetch('./kanai.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).then(a => Array.isArray(a) ? a : []).catch(() => []);
+  const kanaiOf = (r, list) => list.find(k => (r.ids || []).includes(k.id));
   function emaEl(r) {
     const el = document.createElement('div');
     el.className = 'ema';
-    el.innerHTML = '<i class="himo"></i><div class="ita"></div><span class="hoshi">✦</span><span class="moji"></span>';
+    el.innerHTML = '<i class="himo"></i><div class="ita"></div><span class="hoshi">✦</span><span class="moji"></span><span class="tsuki"></span><span class="kanau">叶</span>';
+    if (r.ymd) el.querySelector('.tsuki').textContent = tsukiStr(r.ymd);
     const m = el.querySelector('.moji');
     if (r.text) m.textContent = r.text; else { m.textContent = '奉納'; m.classList.add('hounou-dake'); }
     return el;
@@ -284,18 +322,34 @@
     const a = emaYomu();
     if (!a.length) return;
     const wrap = document.getElementById('my-kake'), dan = document.getElementById('my-kake-dan'), yomu = document.getElementById('my-kake-yomu');
+    document.getElementById('my-kake-kazu').textContent = a.length + '枚';
+    const els = [];
     dan.appendChild(danNi(a, (r) => {
       const el = emaEl(r);
+      els.push([el, r]);
       el.addEventListener('click', () => {
         wrap.querySelectorAll('.ema.erabi').forEach(x => x.classList.remove('erabi'));
         el.classList.add('erabi');
         yomu.innerHTML = '<small></small>';
-        yomu.querySelector('small').textContent = hiStr(r.ymd) + 'に掛けた絵馬';
+        yomu.querySelector('small').textContent = hiStr(r.ymd) + 'に掛けた絵馬' + (el.classList.contains('kanai') ? '（願いが届きました）' : '');
         yomu.appendChild(document.createTextNode(r.text || '奉納'));
       });
       return el;
     }));
     wrap.style.display = '';
+    kanaiP.then(list => {   // 採用された願いの絵馬に「叶」。はじめて見る人には、上にお知らせ
+      let mita = {};
+      try { mita = JSON.parse(localStorage.getItem('hoshi-kanai-mita') || '{}') || {}; } catch {}
+      let atarashii = null;
+      els.forEach(([el, r]) => { const k = kanaiOf(r, list); if (k) { el.classList.add('kanai'); if (!mita[k.id] || mita[k.id] === kyouStr()) atarashii = k; } });
+      if (!atarashii) return;
+      const box = document.getElementById('kanai-shirase');
+      box.textContent = 'あなたの願いが、届きました';
+      const sm = document.createElement('small'); sm.textContent = atarashii.dekita || ''; box.appendChild(sm);
+      box.style.display = '';
+      mita[atarashii.id] = mita[atarashii.id] || kyouStr();
+      try { localStorage.setItem('hoshi-kanai-mita', JSON.stringify(mita)); } catch {}
+    });
   })();
   // 送れたとき: 絵馬に字が浮かび、絵馬掛けへ上がって、紐でゆれる
   function emaEnshutsu(r) {
@@ -309,7 +363,7 @@
       el.style.animationDelay = (-rnd() * 5) + 's';
       kage.appendChild(el);
     }
-    const mae4 = emaYomu().slice(-RETSU);   // 前の段: いま掛けたものと、その前の数枚
+    const mae4 = emaYomu().slice(-RETSU);   // 同じ月の2回目は、今月の絵馬が書きかわって、もう一度掛かる   // 前の段: いま掛けたものと、その前の数枚
     let atarashii = null;
     mae.appendChild(danNi(mae4, (x, i) => { const el = emaEl(x); if (i === mae4.length - 1) atarashii = el; return el; }));
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -336,6 +390,27 @@
     setTimeout(() => ato.classList.add('mieru'), T + 300);
   }
   const btn = document.getElementById('send-btn');
+  // 2回目からは、選ぶ質問を前回の答えで埋めて畳む（hoshi-kansou-mae・正本は CONCEPT.md）
+  const MAE_KEY = 'hoshi-kansou-mae';
+  (function maeOnaji() {
+    let m = null;
+    try { m = JSON.parse(localStorage.getItem(MAE_KEY) || 'null'); } catch {}
+    if (!m || !m.device || !m.moved || !m.favorite || !m.consent) return;
+    document.getElementById('f-name').value = m.name || '';
+    ['device', 'moved', 'favorite', 'consent'].forEach(n => {
+      const el = document.querySelector('input[name="' + n + '"][value="' + m[n] + '"]');
+      if (el) el.checked = true;
+    });
+    if (!['device', 'moved', 'favorite', 'consent'].every(n => document.querySelector('input[name="' + n + '"]:checked'))) return;
+    const consentTxt = (document.querySelector('input[name="consent"]:checked').nextElementSibling || {}).textContent || m.consent;
+    document.getElementById('mae-onaji-naka').textContent = [m.name ? m.name + 'さん' : '', m.device, m.moved, m.favorite, '紹介は' + consentTxt].filter(Boolean).join('・');
+    document.getElementById('form-wrap').classList.add('mae-kakusu');
+    document.getElementById('mae-onaji').style.display = '';
+    document.getElementById('mae-kaeru').addEventListener('click', () => {
+      document.getElementById('form-wrap').classList.remove('mae-kakusu');
+      document.getElementById('mae-onaji').style.display = 'none';
+    });
+  })();
   const warn = document.getElementById('warn');
   const pick = (name) => {
     const el = document.querySelector('input[name="' + name + '"]:checked');
@@ -349,10 +424,14 @@
       favorite: pick('favorite'),
       trouble: document.getElementById('f-trouble').value.trim(),
       comment: document.getElementById('f-comment').value.trim(),
+      negai: document.getElementById('f-negai').value.trim(),
+      emaId: emaId(),
       consent: pick('consent'),
       hp: document.getElementById('f-hp').value,
     };
     if (!data.device || !data.moved || !data.favorite || !data.consent) {
+      document.getElementById('form-wrap').classList.remove('mae-kakusu');
+      document.getElementById('mae-onaji').style.display = 'none';
       warn.textContent = 'えらんでいない項目が、まだあるようです';
       return;
     }
@@ -367,7 +446,8 @@
       });
       if (!res.ok) throw new Error('http ' + res.status);
       try { localStorage.setItem('hoshi-hounou-machi', String(Date.now())); } catch {}   // 奉納の御守の「授かりまち」（omamori/ が一度読んで消す・正本は CONCEPT.md「奉納の御守」）
-      const ema = emaKakeru(data.comment);
+      const ema = emaKakeru((data.negai || data.comment).slice(0, 200), data.emaId);
+      try { localStorage.setItem(MAE_KEY, JSON.stringify({ name: data.name, device: data.device, moved: data.moved, favorite: data.favorite, consent: data.consent })); } catch {}
       try {   // 今月もう授かっていたら、ボタンの字をかえる（ひと月に一枚・omamori/ と同じ数え方）
         const d = new Date(), ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
         const h = (JSON.parse(localStorage.getItem('kyou-no-omamori') || '{}') || {}).hounou;

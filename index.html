@@ -4384,6 +4384,26 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   let oharaeSaki = null;    // 知らせにふれたときの行き先
   document.getElementById('oharae-note').addEventListener('click', () => { if (oharaeSaki) oharaeSaki(); });
   document.getElementById('oharae-note').addEventListener('keydown', (e) => { if (oharaeSaki && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); oharaeSaki(); } });
+  // 願いが届きました: 採用した願いの一覧（kanai.json）。書いた本人には一度（その日のうちは出す）、みんなには出した日から7日
+  let KANAI = [];
+  fetch('./kanai.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).then(a => {
+    if (Array.isArray(a) && a.length) { KANAI = a; populateOharae(); }
+  }).catch(() => {});
+  function kanaiNow() {
+    if (!KANAI.length || !(save.born > 0)) return null;
+    const t = localDate(nowDate());
+    let ids = [], mita = {};
+    try { (JSON.parse(localStorage.getItem('hoshi-ema') || '[]') || []).forEach(r => { ids = ids.concat((r && r.ids) || []); }); } catch (e) {}
+    try { mita = JSON.parse(localStorage.getItem('hoshi-kanai-mita') || '{}') || {}; } catch (e) {}
+    const mine = KANAI.find(k => ids.includes(k.id) && (!mita[k.id] || mita[k.id] === t));
+    if (mine) {
+      if (!mita[mine.id]) { mita[mine.id] = t; try { localStorage.setItem('hoshi-kanai-mita', JSON.stringify(mita)); } catch (e) {} }
+      return { k: mine, mine: true };
+    }
+    const hi = (ymd) => Math.round((Date.parse(t) - Date.parse(ymd)) / 864e5);
+    const k = KANAI.filter(x => x.ymd && hi(x.ymd) >= 0 && hi(x.ymd) < 7).pop();
+    return k ? { k, mine: false } : null;
+  }
   function emaShiraseDue() {   // 感想帳の知らせ: 通った日が3日から。出した日（save.emaShirase）が過ぎたら、もう出さない。奉納の御守を授かった人にも出さない
     if (!(save.born > 0) || ((save.kayoi && save.kayoi.n) || 0) < 3) return false;
     if (save.emaShirase && save.emaShirase !== localDate(nowDate())) return false;
@@ -4407,7 +4427,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     // 知らせは一度にひとつ・題と一行だけ（境内を1枚に収めるため）。line は「、」のところで折れるように分けて渡す
     const note = (name, small, line) => '<div class="o-name">' + name + ' <small>' + small + '</small></div>' +
       '<div class="o-line">' + line.map(x => '<span>' + x + '</span>').join('') + '</div>';
-    let html = '';
+    let html = '', kn = null;
     oharaeSaki = null;
     const mi = hatsumoudeDue() ? null : michi();   // お正月は、まず初詣から
     if (mi) {
@@ -4432,6 +4452,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       html = note('冬至', 'いちばん長い夜', ['冬至の神は、', '夜ふけ（22時〜1時ごろ）に降りてきます']);
     } else if (omoNew && back) {   // 札は境内にある。はじめての人には境内がまだないので、出さない
       html = note('きょうの御守', 'ひらきました', ['毎日ひと柱の神様から、', '御守をいただけます']);
+    } else if ((kn = kanaiNow())) {   // 願いが届きました（kanai.json・正本は CONCEPT.md「奉納の御守」）
+      html = note(kn.mine ? 'あなたの願いが、届きました' : (kn.k.na ? kn.k.na + 'さん' : 'ある参拝者さん') + 'の願いが、届きました', '',
+        [kn.k.dekita || '', '<span class="o-saki">感想帳へ ›</span>']);
+      oharaeSaki = () => { try { sessionStorage.setItem('hoshi-shiori', '1'); } catch (e) {} location.href = './kansou.html'; };
     } else if (emaShiraseDue()) {   // 3日通った人に、一度だけ（その日のうちは出しつづける）。正本は CONCEPT.md「奉納の御守」
       if (!save.emaShirase) { save.emaShirase = localDate(now); persist(); }
       html = note('感想帳', '絵馬をかけてみませんか', ['絵馬をかけてくださった方に、', '奉納の御守をお返しします', '<span class="o-saki">感想帳へ ›</span>']);

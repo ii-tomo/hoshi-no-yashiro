@@ -66,6 +66,8 @@ export default {
       favorite: clip(data.favorite, 20),  // 好きだった遊び
       trouble: clip(data.trouble, 1000),  // わかりにくかったところ（任意）
       comment: clip(data.comment, 1000),  // ひとこと感想（任意）
+      negai: clip(data.negai, 1000),      // ねがい・こうなったらいいな（任意・2026-12-26〜）
+      emaId: /^[a-z0-9]{6,16}$/.test(String(data.emaId || '')) ? data.emaId : '',  // 絵馬の目印（名前ではない・採用したら kanai.json に書く）
       consent: clip(data.consent, 30),    // 紹介の同意
       at: new Date().toISOString(),
       ua: clip(request.headers.get('User-Agent'), 200),
