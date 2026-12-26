@@ -2,6 +2,7 @@
 // 読み出しAPIは持たない（感想を見るのは wrangler kv 経由のみ。漏れる口を作らない）
 const ALLOWED = [
   'https://hoshi-no-yashiro.pages.dev',
+  'https://hounou-omamori.hoshi-no-yashiro.pages.dev',   // 試し用（奉納の御守・2026-12-26）。試しで届いた感想は消す
   'http://localhost:8936',
   'http://127.0.0.1:8936',
 ];
