@@ -98,6 +98,55 @@
   #done a.sazukaru { display: inline-block; margin-bottom: 34px; padding: 15px 30px; border: 1px solid rgba(255,214,140,.85); border-radius: 999px;
     color: #fff4d8; font-size: 16px; letter-spacing: .2em; background: rgba(40,30,20,.5); box-shadow: 0 0 22px rgba(255,200,110,.35); }
   #done .d-yashiro { display: block; }
+
+  /* ===== 絵馬掛け（正本は docs/CONCEPT.md「奉納の御守」の 絵馬掛け）===== */
+  .ema { position: relative; width: 70px; height: 76px; flex: none; transform-origin: 50% 0; }
+  .ema .himo { position: absolute; left: 50%; top: 0; width: 14px; height: 16px; margin-left: -7px;
+    border: 2px solid #c8423a; border-bottom: none; border-radius: 7px 7px 0 0; }
+  .ema .ita { position: absolute; left: 0; right: 0; top: 13px; bottom: 0;
+    clip-path: polygon(0 26%, 50% 0, 100% 26%, 100% 100%, 0 100%);
+    background:
+      repeating-linear-gradient(97deg, rgba(120,70,30,0) 0 5px, rgba(120,70,30,.10) 5px 6px, rgba(120,70,30,0) 6px 11px),
+      linear-gradient(180deg, #f0d7a6, #d9b07a 70%, #c99c62);
+    box-shadow: inset 0 0 0 2px rgba(110,60,25,.35); }
+  .ema .hoshi { position: absolute; left: 50%; top: 18%; width: 9px; height: 9px; margin-left: -4.5px; color: #b8862e; font-size: 9px; line-height: 9px; text-align: center; }
+  .ema .moji { position: absolute; left: 6px; right: 6px; top: 34%; bottom: 7px; overflow: hidden;
+    font-size: 9.5px; line-height: 1.45; letter-spacing: .02em; color: #2b1a0e; text-align: center; word-break: break-all;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .ema .moji.hounou-dake { font-size: 15px; letter-spacing: .3em; text-indent: .3em; line-height: 1.6; padding-top: 2px; }
+
+  .dan { position: relative; display: flex; justify-content: center; gap: 8px; padding-top: 9px; margin-bottom: 6px; }
+  .dan::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 7px; border-radius: 2px;
+    background: linear-gradient(180deg, #8a5a32, #5c3a1e); box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+  .dan .ema { margin-top: -2px; }
+
+  #my-kake { margin: -14px 0 38px; text-align: center; }
+  #my-kake .k-ttl { font-size: 13px; color: #e9cf94; letter-spacing: .3em; margin-bottom: 8px; }
+  #my-kake .ema { cursor: pointer; }
+  #my-kake .ema.erabi .ita { box-shadow: inset 0 0 0 2px rgba(110,60,25,.35), 0 0 0 2px #ffe09e; }
+  #my-kake .yomu { font-size: 13.5px; color: #e8e0c8; letter-spacing: .1em; line-height: 2; margin-top: 10px; white-space: pre-wrap; }
+  #my-kake .yomu small { display: block; font-size: 11.5px; color: #9a9ac8; }
+
+  #scene { position: relative; height: 250px; margin: 0 -10px 26px; }
+  #scene .yane { position: absolute; left: 4%; right: 4%; top: 6px; height: 16px;
+    clip-path: polygon(6% 100%, 0 100%, 8% 0, 92% 0, 100% 100%, 94% 100%);
+    background: linear-gradient(180deg, #3a2a1e, #24180f); }
+  #scene .hashira { position: absolute; top: 20px; bottom: 0; width: 7px; background: linear-gradient(90deg, #6b4526, #4a2e18); }
+  #scene .hashira.l { left: 9%; } #scene .hashira.r { right: 9%; }
+  #scene .kage { position: absolute; left: 12%; right: 12%; top: 26px; height: 96px; }
+  #scene .kage::before, #scene .kage::after { content: ''; position: absolute; left: -6%; right: -6%; height: 5px; border-radius: 2px; background: #3e2714; }
+  #scene .kage::before { top: 0; } #scene .kage::after { top: 48px; }
+  #scene .kage .ema { position: absolute; width: 34px; height: 38px; opacity: .55; filter: brightness(.42) blur(.4px);
+    animation: yure-kage 5s ease-in-out infinite alternate; }
+  #scene .kage .ema .moji, #scene .kage .ema .hoshi { display: none; }
+  #scene .kage .ema .himo { width: 9px; height: 10px; margin-left: -4.5px; border-width: 1.5px; }
+  #scene .kage .ema .ita { top: 8px; }
+  #scene .mae { position: absolute; left: 12%; right: 12%; top: 128px; }
+  @keyframes yure-kage { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+  .yoru-hikari { position: absolute; left: 50%; top: 150px; width: 260px; height: 160px; margin: -80px 0 0 -130px; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(255,214,140,.22), rgba(255,214,140,0) 70%); }
+  #done .ato { opacity: 0; transition: opacity 1.2s; }
+  #done .ato.mieru { opacity: 1; }
 </style>
 </head>
 <body>
@@ -107,6 +156,12 @@
     星の社を、遊んでくれてありがとうございます。<br>
     よかったら、あなたの声を絵馬にして掛けてください。
     <span class="hounou">絵馬をかけてくださった方に、<br>ひと月に一枚、奉納の御守をお返しします</span>
+  </div>
+
+  <div id="my-kake" style="display:none;">
+    <div class="k-ttl">あなたの絵馬掛け</div>
+    <div id="my-kake-dan"></div>
+    <div class="yomu" id="my-kake-yomu"></div>
   </div>
 
   <div class="q">
@@ -173,6 +228,13 @@
 </div>
 
 <div class="wrap" id="done">
+  <div id="scene">
+    <div class="yoru-hikari"></div>
+    <div class="yane"></div><div class="hashira l"></div><div class="hashira r"></div>
+    <div class="kage" id="scene-kage"></div>
+    <div class="mae" id="scene-mae"></div>
+  </div>
+  <div class="ato" id="done-ato">
   <div class="d-msg">とどきました</div>
   <div class="d-sub">
     あなたの声が、絵馬掛けにゆれています。<br>
@@ -181,11 +243,98 @@
   <a class="sazukaru" id="sazukaru" href="omamori/?hounou">奉納の御守を、授かる</a>
   <span class="d-sumi" id="d-sumi" style="display:none;">奉納の御守は、ひと月に一枚です。<br>来月も、お待ちしています</span>
   <span class="d-yashiro"><a href="./">星の社へもどる</a></span>
+  </div>
 </div>
 
 <script>
 (() => {
   const API = 'https://hoshi-kansou.banb358.workers.dev/';
+
+  // ===== 絵馬掛け: 掛けた絵馬は、この端末にだけ残る（localStorage hoshi-ema・正本は CONCEPT.md）=====
+  const EMA_KEY = 'hoshi-ema';
+  const emaYomu = () => { try { const a = JSON.parse(localStorage.getItem(EMA_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+  const kyouStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const hiStr = (ymd) => { const [y, m, d] = String(ymd).split('-').map(Number); return y + '年' + m + '月' + d + '日'; };
+  function emaKakeru(comment) {
+    const r = { ymd: kyouStr(), text: String(comment || '').slice(0, 200) };
+    const a = emaYomu(); a.push(r);
+    try { localStorage.setItem(EMA_KEY, JSON.stringify(a)); } catch {}
+    return r;
+  }
+  function emaEl(r) {
+    const el = document.createElement('div');
+    el.className = 'ema';
+    el.innerHTML = '<i class="himo"></i><div class="ita"></div><span class="hoshi">✦</span><span class="moji"></span>';
+    const m = el.querySelector('.moji');
+    if (r.text) m.textContent = r.text; else { m.textContent = '奉納'; m.classList.add('hounou-dake'); }
+    return el;
+  }
+  const RETSU = 4;   // 一段に4枚（スマホの幅）
+  function danNi(list, mk) {
+    const box = document.createDocumentFragment();
+    for (let i = 0; i < list.length; i += RETSU) {
+      const dan = document.createElement('div'); dan.className = 'dan';
+      list.slice(i, i + RETSU).forEach((r, j) => dan.appendChild(mk(r, i + j)));
+      box.appendChild(dan);
+    }
+    return box;
+  }
+  // 感想帳を開いたとき: これまでの絵馬。押すと、その日に書いたひとこと
+  (function myKake() {
+    const a = emaYomu();
+    if (!a.length) return;
+    const wrap = document.getElementById('my-kake'), dan = document.getElementById('my-kake-dan'), yomu = document.getElementById('my-kake-yomu');
+    dan.appendChild(danNi(a, (r) => {
+      const el = emaEl(r);
+      el.addEventListener('click', () => {
+        wrap.querySelectorAll('.ema.erabi').forEach(x => x.classList.remove('erabi'));
+        el.classList.add('erabi');
+        yomu.innerHTML = '<small></small>';
+        yomu.querySelector('small').textContent = hiStr(r.ymd) + 'に掛けた絵馬';
+        yomu.appendChild(document.createTextNode(r.text || '奉納'));
+      });
+      return el;
+    }));
+    wrap.style.display = '';
+  })();
+  // 送れたとき: 絵馬に字が浮かび、絵馬掛けへ上がって、紐でゆれる
+  function emaEnshutsu(r) {
+    const kage = document.getElementById('scene-kage'), mae = document.getElementById('scene-mae'), ato = document.getElementById('done-ato');
+    let tane = 7;
+    const rnd = () => (tane = (tane * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 14; i++) {   // ほかの人の絵馬の影（中身は出さない）
+      const el = emaEl({ text: '' });
+      el.style.left = (i % 7) * 14.2 + rnd() * 2 + '%';
+      el.style.top = (i < 7 ? 2 : 50) + 'px';
+      el.style.animationDelay = (-rnd() * 5) + 's';
+      kage.appendChild(el);
+    }
+    const mae4 = emaYomu().slice(-RETSU);   // 前の段: いま掛けたものと、その前の数枚
+    let atarashii = null;
+    mae.appendChild(danNi(mae4, (x, i) => { const el = emaEl(x); if (i === mae4.length - 1) atarashii = el; return el; }));
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!atarashii || calm || !atarashii.animate) { ato.classList.add('mieru'); return; }
+    // 画面のまん中で大きく → 字がにじむ → 絵馬掛けへ上がる → ゆれて止まる
+    const sc = document.getElementById('scene').getBoundingClientRect(), b = atarashii.getBoundingClientRect();
+    const dx = sc.left + sc.width / 2 - (b.left + b.width / 2), dy = sc.top + sc.height * .45 - (b.top + b.height / 2);
+    const moji = atarashii.querySelector('.moji');
+    const naka = 'translate(' + dx + 'px,' + dy + 'px) scale(2.3)';
+    const T = 3400;
+    atarashii.animate([
+      { transform: naka, opacity: 0, filter: 'drop-shadow(0 0 0 rgba(255,214,140,0))' },
+      { transform: naka, opacity: 1, offset: .12, filter: 'drop-shadow(0 0 14px rgba(255,214,140,.6))' },
+      { transform: naka, opacity: 1, offset: .52, filter: 'drop-shadow(0 0 14px rgba(255,214,140,.6))' },
+      { transform: 'translate(0,0) scale(1)', opacity: 1, offset: .82, filter: 'drop-shadow(0 0 6px rgba(255,214,140,.35))' },
+      { transform: 'translate(0,0) scale(1)', opacity: 1, filter: 'drop-shadow(0 0 0 rgba(255,214,140,0))' },
+    ], { duration: T, easing: 'ease-in-out', fill: 'backwards' });
+    moji.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 100% 0)', offset: .16 }, { clipPath: 'inset(0 0 0 0)', offset: .48 }, { clipPath: 'inset(0 0 0 0)' }],
+      { duration: T, easing: 'ease-out', fill: 'backwards' });
+    setTimeout(() => {   // 掛かったら、紐でゆれる
+      atarashii.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(9deg)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(3.5deg)' }, { transform: 'rotate(-1.5deg)' }, { transform: 'rotate(0)' }],
+        { duration: 2200, easing: 'ease-out' });
+    }, T);
+    setTimeout(() => ato.classList.add('mieru'), T + 300);
+  }
   const btn = document.getElementById('send-btn');
   const warn = document.getElementById('warn');
   const pick = (name) => {
@@ -217,7 +366,8 @@
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error('http ' + res.status);
-      try { localStorage.setItem('hoshi-hounou-machi', String(Date.now())); } catch {}
+      try { localStorage.setItem('hoshi-hounou-machi', String(Date.now())); } catch {}   // 奉納の御守の「授かりまち」（omamori/ が一度読んで消す・正本は CONCEPT.md「奉納の御守」）
+      const ema = emaKakeru(data.comment);
       try {   // 今月もう授かっていたら、ボタンの字をかえる（ひと月に一枚・omamori/ と同じ数え方）
         const d = new Date(), ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
         const h = (JSON.parse(localStorage.getItem('kyou-no-omamori') || '{}') || {}).hounou;
@@ -225,10 +375,11 @@
           document.getElementById('sazukaru').textContent = '今月の奉納の御守を、ひらく';
           document.getElementById('d-sumi').style.display = 'block';
         }
-      } catch {}   // 奉納の御守の「授かりまち」（omamori/ が一度読んで消す・正本は CONCEPT.md「奉納の御守」）
+      } catch {}
       document.getElementById('form-wrap').style.display = 'none';
       document.getElementById('done').style.display = 'block';
       window.scrollTo(0, 0);
+      emaEnshutsu(ema);
     } catch (e) {
       btn.disabled = false;
       btn.textContent = '絵馬を、かける';
