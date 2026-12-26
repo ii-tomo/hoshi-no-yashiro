@@ -1,5 +1,5 @@
 // 星の社 感想帳 — 送信を受けてKVにしまうだけの、ちいさな社務所
-// 読み出しAPIは持たない（感想を見るのは wrangler kv 経由のみ。漏れる口を作らない）
+// 読み出しAPIは持たない（感想を見るのは wrangler kv 経由と、届いたときの Discord の知らせだけ。漏れる口を作らない）
 const ALLOWED = [
   'https://hoshi-no-yashiro.pages.dev',
   'https://hounou-omamori.hoshi-no-yashiro.pages.dev',   // 試し用（奉納の御守・2026-12-26）。試しで届いた感想は消す
@@ -11,7 +11,7 @@ const ALLOWED = [
 const MOTO = ['line', 'x', 'threads', 'instagram', 'facebook', 'note', 'substack', 'youtube', 'kensaku', 'hoka'];
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     const cors = {
       'Access-Control-Allow-Origin': ALLOWED.includes(origin) ? origin : ALLOWED[0],
@@ -74,6 +74,33 @@ export default {
     };
     const key = 'kansou:' + rec.at + ':' + Math.random().toString(36).slice(2, 8);
     await env.KANSOU.put(key, JSON.stringify(rec));
+    // 届いたら Discord（#さとるん-レポート）へ知らせる（2026-12-26 本人「Discordに届くようにして」）。
+    // 送るのは、さとるん秘書の /alert から（同じ workers.dev どうしなのでサービスバインディング）。失敗しても感想はしまってある
+    if (env.SATORUN && env.SATORUN_TOKEN) ctx.waitUntil(shirase(env, rec).catch(() => {}));
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
   },
 };
+
+// Discord への知らせの文。書いてある欄だけ、大きく読みやすい順に並べる（端末のくわしい名前は送らない）
+async function shirase(env, r) {
+  const gyo = [];
+  const kaku = (mi, v) => { if (v) gyo.push(mi + '：' + v); };
+  kaku('お名前', (r.name || '（なし）') + (r.consent ? '（紹介：' + r.consent + '）' : ''));
+  kaku('ねがい', r.negai);
+  kaku('ひとこと', r.comment);
+  kaku('わかりにくかったところ', r.trouble);
+  kaku('好きだった遊び', r.favorite);
+  kaku('ちゃんと動きましたか', r.moved);
+  kaku('つかった端末', r.device);
+  if (r.emaId) gyo.push('（絵馬の目印 ' + r.emaId + '）');
+  const res = await env.SATORUN.fetch('https://satorun-secretary.banb358.workers.dev/alert', {
+    method: 'POST',
+    headers: {
+      authorization: 'Bearer ' + env.SATORUN_TOKEN,
+      'content-type': 'application/json',
+      'user-agent': 'hoshi-kansou/1.0',
+    },
+    body: JSON.stringify({ title: '星の社・感想が届きました', text: gyo.join('\n') }),
+  });
+  if (!res.ok) console.log('shirase', res.status);
+}
