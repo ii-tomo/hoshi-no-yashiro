@@ -106,6 +106,8 @@
   #m-card canvas { width: 100%; height: 100%; display: block; }
   #m-note { min-height: 22px; font-size: 15px; letter-spacing: .1em; color: #c8c8ec; text-align: center; }
   .m-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  #m-card { position: relative; }
 
   /* 御守帳 */
   #techo { z-index: 5; background: rgba(4,4,15,.62); overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -178,6 +180,7 @@
     <div id="m-note"></div>
     <div class="m-btns">
       <button class="btn" id="m-itadaku" type="button">御守をいただく</button>
+      <button class="btn" id="m-ugoku" type="button" style="display:none">動く御守</button>
       <button class="btn sub" id="m-techo" type="button">御守帳</button>
     </div>
     <button class="link" id="m-modoru" type="button">もどる</button>
@@ -283,6 +286,7 @@
   let save;
   try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { save = {}; }
   if (!save.days) save.days = {};
+  if (!Array.isArray(save.hounou)) save.hounou = [];   // 奉納の御守（感想帳に絵馬をかけた日ごとに一枚）: [{ ymd, id, w }]
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }
   function myGuardian() {   // 星の社で誕生日を入れていれば、その守護神（読むだけ）
     try { const s = JSON.parse(localStorage.getItem('hoshi-no-yashiro')); return s && s.guardian ? +s.guardian : 0; } catch { return 0; }
@@ -771,7 +775,7 @@
       return rows;
     }, []).map(s => s.replace(/。$/, ''));
   }
-  function drawOmamori(img, k, word, ymd, mine) {
+  function drawOmamori(img, k, word, ymd, mine, hounou) {
     const W = 1080, H = 1920, cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
@@ -795,15 +799,16 @@
     c.drawImage(tmp, 0, iy);
     // 字
     const F = '"Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif';
-    const m = matsuriOf(ymd);
+    const m = hounou ? null : matsuriOf(ymd), toku = m || hounou;
     if (m && MATSURI_HIKARI[m.id]) { c.save(); c.globalCompositeOperation = 'screen'; MATSURI_HIKARI[m.id](c); c.restore(); }
     if (m) c.drawImage(matsuriE(m, F), 0, 0);
+    if (hounou) kinFuchi(c, { hi: '奉納' }, F);   // 金の縁と「奉納」の朱印は、字の下に
     c.textAlign = 'center'; c.textBaseline = 'middle';
     const sp = (s, px) => { if ('letterSpacing' in c) c.letterSpacing = px + 'px'; return s; };
     let y = 1340;
-    if (m) { c.fillStyle = '#ffe7a6'; c.font = (mine ? 46 : 54) + 'px ' + F; c.shadowColor = 'rgba(60,20,0,.95)'; c.shadowBlur = 16; }
+    if (toku) { c.fillStyle = '#ffe7a6'; c.font = (mine ? 46 : 54) + 'px ' + F; c.shadowColor = 'rgba(60,20,0,.95)'; c.shadowBlur = 16; }
     else { c.fillStyle = 'rgb(' + k.color + ')'; c.font = '44px ' + F; }
-    c.fillText(sp((m ? m.hi + 'の御守' : '今日の神様') + (mine ? '・あなたの守護神' : ''), m && !mine ? 16 : 8), W / 2, y - (m ? 8 : 0));
+    c.fillText(sp((hounou ? '奉納の御守' : m ? m.hi + 'の御守' : '今日の神様') + (mine ? '・あなたの守護神' : ''), toku && !mine ? 16 : 8), W / 2, y - (toku ? 8 : 0));
     y += 90;
     c.shadowColor = 'rgba(' + k.color + ',.9)'; c.shadowBlur = 30;
     c.fillStyle = '#f4f2ff'; c.font = (k.name.length > 8 ? 66 : 84) + 'px ' + F;
@@ -812,6 +817,14 @@
     y += 116;
     c.fillStyle = '#f4f2ff'; c.font = '58px ' + F;
     for (const row of oriKotoba(word)) { c.fillText(sp(row, 4), W / 2, y, 940); y += 86; }   // 長い行（16字）も御守の縁の内に
+    if (hounou) {   // 奉納の御守: 下にお礼のことば、金の縁と「奉納」の朱印（2026-12-26 本人「いいね」・正本は CONCEPT.md「奉納の御守」）
+      c.fillStyle = '#ffe7a6'; c.font = '38px ' + F; c.shadowColor = 'rgba(30,10,0,1)'; c.shadowBlur = 18;
+      c.fillText(sp('ご奉納、ありがとうございます', 5), W / 2 - 20, 1766);
+      c.shadowBlur = 0;
+      c.fillStyle = 'rgba(220,220,245,.8)'; c.font = '34px ' + F;
+      c.fillText(sp(hiduke(ymd) + '　星の社', 6), W / 2, 1840);
+      return cv;
+    }
     c.fillStyle = 'rgba(220,220,245,.8)'; c.font = '40px ' + F;
     c.fillText(sp(hiduke(ymd) + '　星の社', 6), W / 2, 1830);
     if (m) return cv;
@@ -820,11 +833,89 @@
     c.strokeRect(34, 34, W - 68, H - 68);
     return cv;
   }
-  async function omamoriCanvas(ymd) {
-    const rec = save.days[ymd] || kamiOfDay(ymd);
+  async function omamoriCanvas(ymd, hounouRec) {
+    const rec = hounouRec || save.days[ymd] || kamiOfDay(ymd);
     const k = KAMI[rec.id], word = KOTOBA[rec.id][rec.w];
     const img = await loadImg(k.img);
-    return { cv: drawOmamori(img, k, word, ymd, k.guardian && k.guardian === myGuardian()), k, rec };
+    return { cv: drawOmamori(img, k, word, ymd, k.guardian && k.guardian === myGuardian(), !!hounouRec), k, rec };
+  }
+
+  // ===== 奉納の御守を授かる演出（金の粒がキラキラと集まり、後光がパーッとひろがって、落ち着く） =====
+  // 画面の演出と「動く御守」の動画は、同じこの絵の動きを使う。t は秒、W・H は描く大きさ
+  const KIRA_T = 4.6;
+  const KIRA = Array.from({ length: 76 }, (_, i) => ({
+    a: tane(i, 11) * 6.2832, r: .55 + tane(i, 12) * .55, d: tane(i, 13) * .9, s: .009 + tane(i, 14) * .015,
+    x: .5 + (tane(i, 15) - .5) * .72, y: .33 + (tane(i, 16) - .5) * .5, v: 2 + tane(i, 17) * 3, p: tane(i, 18) * 6.2832,
+  }));
+  const ease = (u) => 1 - Math.pow(1 - u, 3);
+  function kiraFrame(c, base, t, W, H) {
+    const hana = Math.max(0, Math.min(1, (t - 2.3) / .45)) * Math.max(0, Math.min(1, (3.9 - t) / 1.2));   // パーッと輝く強さ（0〜1）
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    c.fillStyle = '#04040f'; c.fillRect(0, 0, W, H);
+    c.globalAlpha = .3 + .7 * ease(Math.min(1, t / 2.4));
+    c.drawImage(base, 0, 0, W, H);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'lighter';
+    const cx = W * .5, cy = H * .36, L = Math.hypot(W, H);
+    if (hana > 0) {   // 後光
+      const R = L * (.12 + .55 * ease(Math.min(1, (t - 2.3) / 1.4)));
+      const g = c.createRadialGradient(cx, cy, 0, cx, cy, R);
+      g.addColorStop(0, 'rgba(255,250,230,' + .6 * hana + ')'); g.addColorStop(.35, 'rgba(255,214,140,' + .32 * hana + ')'); g.addColorStop(1, 'rgba(255,200,110,0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(255,226,160,' + .6 * hana + ')'; c.lineWidth = W * .006;   // ひろがる光の輪
+      c.beginPath(); c.arc(cx, cy, R * .8, 0, 6.2832); c.stroke();
+    }
+    const kie = Math.max(0, Math.min(1, (KIRA_T - t) / .9));   // 最後は粒が消えて、御守だけが残る
+    for (const k of KIRA) {
+      const u = Math.max(0, Math.min(1, (t - k.d * .9) / 1.5));
+      if (u <= 0) continue;
+      const e2 = ease(u), a = k.a + (1 - e2) * 1.6;
+      const sx = cx + Math.cos(a) * k.r * L * .55, sy = cy + Math.sin(a) * k.r * L * .55;
+      const x = sx + (k.x * W - sx) * e2, y = sy + (k.y * H - sy) * e2;
+      const tw = .55 + .45 * Math.sin(t * k.v + k.p);
+      const al = Math.min(1, u * 3) * (u < 1 ? 1 : tw) * kie;
+      if (al <= 0) continue;
+      const sz = k.s * W * (u < 1 ? 1 : .7 + .5 * tw) * (1 + hana * .8);
+      c.save(); c.translate(x, y); c.globalAlpha = al;
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, sz * 2.4);
+      g.addColorStop(0, 'rgba(255,236,180,.7)'); g.addColorStop(1, 'rgba(255,200,110,0)');
+      c.fillStyle = g; c.fillRect(-sz * 2.4, -sz * 2.4, sz * 4.8, sz * 4.8);
+      c.fillStyle = '#fff6d6'; c.rotate(k.p); juji(c, sz);
+      c.restore();
+    }
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  }
+  // 動く御守（短い動画）。端末の中で、上の演出を録って作る。形式は機種が録れるものにする（iPhone は mp4・Android は mp4 か webm）
+  function ugokuKata() {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
+    return ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+      .find(t => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || '';
+  }
+  async function ugokuTsukuru(base, fname) {
+    const kata = ugokuKata();
+    if (!kata) throw 0;
+    const W = 720, H = 1280, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';   // 画面の外に置くと録れない端末があるので、見えない大きさで置く
+    document.body.appendChild(cv);
+    const c = cv.getContext('2d');
+    kiraFrame(c, base, 0, W, H);
+    const st = cv.captureStream(30), parts = [];
+    const rec = new MediaRecorder(st, { mimeType: kata, videoBitsPerSecond: 5000000 });
+    rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) parts.push(ev.data); };
+    const owari = new Promise(r => { rec.onstop = r; });
+    rec.start(250);
+    const END = KIRA_T + .8, t0 = performance.now();
+    await new Promise(res => {
+      const f = () => { const t = (performance.now() - t0) / 1000; kiraFrame(c, base, Math.min(t, END), W, H); if (t < END) requestAnimationFrame(f); else res(); };
+      requestAnimationFrame(f);
+    });
+    rec.stop(); await owari;
+    st.getTracks().forEach(tr => tr.stop());
+    cv.remove();
+    const mime = kata.split(';')[0];
+    if (!parts.length) throw 0;
+    return new File(parts, fname + (mime === 'video/mp4' ? '.mp4' : '.webm'), { type: mime });
   }
 
   // ===== 入口 =====
@@ -923,8 +1014,63 @@
   document.getElementById('o-yameru').addEventListener('click', () => { if (ikiSkip) ikiSkip(); });
 
   // ===== 御守 =====
-  let mYmd = null, mCv = null, mFrom = 'iriguchi';
+  let mYmd = null, mCv = null, mFrom = 'iriguchi', mHounou = -1, kiraRun = 0, ugokuP = null;
+  const itadakuBtn = document.getElementById('m-itadaku'), ugokuBtn = document.getElementById('m-ugoku'), techoBtn = document.getElementById('m-techo');
+  function hounouIgai() {   // ふだんの御守の画面に戻す
+    mHounou = -1; kiraRun++; ugokuP = null;
+    itadakuBtn.textContent = '御守をいただく'; ugokuBtn.style.display = 'none'; techoBtn.style.display = '';
+  }
+  async function openHounou(i, sazukaru) {   // 奉納の御守。sazukaru: 感想帳から来て、いま授かったところ（演出つき）
+    const r0 = save.hounou[i];
+    if (!r0 || !KAMI[r0.id]) return openIriguchi();
+    hounouIgai();
+    mHounou = i; mYmd = r0.ymd;
+    mFrom = sazukaru ? 'yashiro' : document.getElementById('techo').classList.contains('in') ? 'techo' : 'iriguchi';
+    const card = document.getElementById('m-card');
+    card.innerHTML = '';
+    try { const r = await omamoriCanvas(r0.ymd, r0); mCv = r.cv; setColor(r.k.color); } catch { mCv = null; }
+    itadakuBtn.textContent = '待ち受け用';
+    techoBtn.style.display = mFrom === 'yashiro' ? 'none' : '';   // 感想帳から来た人は、星の社へもどる
+    const note = document.getElementById('m-note');
+    note.textContent = sazukaru ? '奉納の御守を、授かりました' : hiduke(r0.ymd) + '　奉納の御守';
+    if (mCv && ugokuKata()) {
+      ugokuBtn.style.display = ''; ugokuBtn.disabled = true; ugokuBtn.textContent = '動く御守（つくっています）';
+      const fname = 'hounou-omamori-' + r0.ymd + '-' + r0.id;
+      const p = ugokuP = ugokuTsukuru(mCv, fname);   // 押してすぐ渡せるように、先に作っておく
+      p.then(() => { if (ugokuP === p) { ugokuBtn.disabled = false; ugokuBtn.textContent = '動く御守'; } },
+             () => { if (ugokuP === p) ugokuBtn.style.display = 'none'; });
+    }
+    if (mCv && sazukaru && !calm) {
+      const cv = document.createElement('canvas'); cv.width = 540; cv.height = 960;
+      card.appendChild(cv);
+      const c = cv.getContext('2d'), run = ++kiraRun, t0 = performance.now();
+      const f = () => {
+        if (run !== kiraRun) return;
+        const t = (performance.now() - t0) / 1000;
+        if (t >= KIRA_T) { card.innerHTML = ''; card.appendChild(mCv); return; }
+        kiraFrame(c, mCv, t, 540, 960); requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    } else if (mCv) card.appendChild(mCv);
+    show('omamori');
+  }
+  ugokuBtn.addEventListener('click', async () => {
+    const note = document.getElementById('m-note');
+    if (!ugokuP) return;
+    try {
+      const file = await ugokuP;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); note.textContent = '写真に保存すると、いつでも見返せます'; return; }
+        catch (err) { if (err && err.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      note.textContent = '動く御守を、いただきました';
+    } catch { note.textContent = 'いまは、いただけませんでした。もう一度ためしてください'; }
+  });
   async function openOmamori(ymd, afterOmairi) {
+    hounouIgai();
     mYmd = ymd;
     if (!afterOmairi) mFrom = document.getElementById('techo').classList.contains('in') ? 'techo' : 'iriguchi';
     else mFrom = 'iriguchi';
@@ -940,8 +1086,8 @@
     try {
       const blob = await new Promise(r => mCv.toBlob(r, 'image/png'));
       if (!blob) throw 0;
-      const rec = save.days[mYmd] || kamiOfDay(mYmd);
-      const fname = 'omamori-' + mYmd + '-' + rec.id + '.png';
+      const rec = mHounou >= 0 ? save.hounou[mHounou] : save.days[mYmd] || kamiOfDay(mYmd);
+      const fname = (mHounou >= 0 ? 'hounou-omamori-' : 'omamori-') + mYmd + '-' + rec.id + '.png';
       const file = new File([blob], fname, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file] }); note.textContent = '「画像を保存」で、待ち受けにできます'; return; }
@@ -955,17 +1101,33 @@
   });
   document.getElementById('m-techo').addEventListener('click', openTecho);
   document.getElementById('m-modoru').addEventListener('click', () => {
+    if (mFrom === 'yashiro') { location.href = '../'; return; }
     if (mFrom === 'techo') openTecho(); else { stopShirabe(); openIriguchi(); }
   });
 
   // ===== 御守帳 =====
   function openTecho() {
-    const days = Object.keys(save.days).sort().reverse();
-    document.getElementById('t-kazu').innerHTML = days.length ? 'いただいた御守　' + days.length + '枚<br><small>一枚ごとに、空に星がひとつ灯ります</small>' : '';
-    document.getElementById('t-nashi').style.display = days.length ? 'none' : '';
+    hounouIgai();
+    const days = Object.keys(save.days).sort().reverse(), hn = save.hounou.filter(r => KAMI[r.id]).length;
+    document.getElementById('t-kazu').innerHTML = days.length || hn ? (days.length ? 'いただいた御守　' + days.length + '枚' : '') + (hn ? (days.length ? '<br>' : '') + '奉納の御守　' + hn + '枚' : '') + (days.length ? '<br><small>一枚ごとに、空に星がひとつ灯ります</small>' : '') : '';
+    document.getElementById('t-nashi').style.display = days.length || hn ? 'none' : '';
     const list = document.getElementById('t-list');
     list.innerHTML = '';
-    for (const ymd of days) {
+    const narabi = days.map(ymd => ({ ymd, i: -1 }));
+    save.hounou.forEach((r, i) => narabi.push({ ymd: r.ymd, i }));
+    narabi.sort((a, b) => a.ymd < b.ymd ? 1 : a.ymd > b.ymd ? -1 : a.i - b.i);
+    for (const { ymd, i } of narabi) {
+      if (i >= 0) {   // 奉納の御守
+        const r = save.hounou[i], k = KAMI[r.id];
+        if (!k) continue;
+        const el = document.createElement('div');
+        el.className = 't-k toku';
+        el.style.backgroundImage = "url('" + k.img + "')";
+        el.innerHTML = '<b>奉納</b><span>' + hidukeMijikai(ymd) + '</span>';
+        el.addEventListener('click', () => openHounou(i, false));
+        list.appendChild(el);
+        continue;
+      }
       const k = KAMI[save.days[ymd].id];
       if (!k) continue;
       const el = document.createElement('div');
@@ -984,9 +1146,21 @@
   document.getElementById('t-modoru').addEventListener('click', () => { stopShirabe(); openIriguchi(); });
 
   // 確かめ用（手元と試し用のアドレス）
-  window._omamori = { e: omamoriCanvas, matsuriOf, iki: () => ikiSkip && ikiSkip(), save: () => save, kamiOfDay, now: () => oto ? oto.id + ' ' + oto.src.loopStart.toFixed(3) + '-' + oto.src.loopEnd.toFixed(3) : 'off' };
+  window._omamori = { hounou: () => save.hounou, kira: kiraFrame, e: omamoriCanvas, matsuriOf, iki: () => ikiSkip && ikiSkip(), save: () => save, kamiOfDay, now: () => oto ? oto.id + ' ' + oto.src.loopStart.toFixed(3) + '-' + oto.src.loopEnd.toFixed(3) : 'off' };
 
-  openIriguchi();
+  // 感想帳で絵馬をかけた人は ?hounou で来る。感想帳が置いた「授かりまち」の印があれば、その場で一枚授かる（印は一度で消す）
+  (() => {
+    if (!params.has('hounou')) return openIriguchi();
+    let machi = null;
+    try { machi = localStorage.getItem('hoshi-hounou-machi'); localStorage.removeItem('hoshi-hounou-machi'); } catch {}
+    if (machi) {
+      const t = kamiOfDay(today);
+      save.hounou.push({ ymd: today, id: t.id, w: t.w }); persist();
+      return openHounou(save.hounou.length - 1, true);
+    }
+    if (save.hounou.length) return openHounou(save.hounou.length - 1, false);
+    openIriguchi();
+  })();
 })();
 </script>
 </body>
